@@ -25,9 +25,10 @@
         return Math.max(old, Math.floor(n)); }; mc.__w = 1; root.marchCapacity = mc; }
     // depo: en pahalı yapı bedelinin 3 katından az olamaz (wiki bedelleri depoya sığsın)
     if (typeof oCap === 'function' && !oCap.__w) {
-      var cf = function () { var s = root.s, old = oCap(), L = (s.l && s.l.ocak) || 1, D = root.WOS_BUILDINGS || {}, mx = 0;
+      var MX = {};
+      var cf = function () { var s = root.s, old = oCap(), L = (s.l && s.l.ocak) || 1, D = root.WOS_BUILDINGS || {}, mx = MX[L] || 0; if (mx) return Math.max(old, 3 * mx);
         for (var k in D) { var rows = D[k].rows, i = D[k].fc && L >= 30 ? Math.min(rows.length - 1, 30 + (L - 30) * 5 + 4) : Math.min(rows.length - 1, L); for (var j = 0; j <= i; j++) { var c = rows[j] && rows[j].c; if (c) for (var r in c) if (r === 'odun' || r === 'et') mx = Math.max(mx, c[r]); } }
-        return Math.max(old, 3 * mx); }; cf.__w = 1; root.cap = cf; }
+        MX[L] = mx; return Math.max(old, 3 * mx); }; cf.__w = 1; root.cap = cf; }
     // haritadaki mevcut kaynak noktalarının rezervi yeni hıza göre (80 saatlik); oyuncunun elindeki hiçbir şey azalmaz
     try { (root.s.nodes || []).forEach(function (n) { if (!n || !n.lv) return; var m = root.nrate(n.lv) * 80; if (n.max < m) { var f = n.max ? n.res / n.max : 1; n.max = m; n.res = Math.max(n.res, m * f); } }); } catch (e) {}
   };

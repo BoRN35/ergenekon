@@ -923,7 +923,9 @@
     if (document.hidden) return;
     try { winMode(); } catch (e) {}
     try { if (W.tab === 'm') { tuneWorld(); badges(Date.now()); } coordBar(Date.now()); } catch (e) {}
-    if (!document.documentElement.classList.contains('ao')) { try { tickVisual(); placeMarks(Date.now()); } catch (e) {} } /* 26.11: gizli 3D tarla işaretleri */
+    var ao = document.documentElement.classList.contains('ao');
+    try { if (!F.ready) initForest(); if (F.ready && ao) { var nw = Date.now(); if (nw - lastSettle > 1000) { lastSettle = nw; settleJobs(nw); } } } catch (e) {} /* 29.11: 2.5D obada da tarla işleri kurulur ve biter; yalnız 3D çizim atlanır */
+    if (!ao) { try { tickVisual(); placeMarks(Date.now()); } catch (e) {} }
   }
   function start() {
     if (!S() || typeof W.render !== 'function') { setTimeout(start, 400); return; }

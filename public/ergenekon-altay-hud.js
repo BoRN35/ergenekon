@@ -745,7 +745,7 @@
   var ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
   function rtier(n) { var t = (n.querySelector('.research-node-name') || {}).textContent || '', m = t.trim().match(/ ([IVX]+)$/); var i = m ? ROM.indexOf(m[1]) : 0; return i < 0 ? 0 : i; }
   function researchTiers() {
-    var tr = D.getElementById('tr'), cv = tr && tr.offsetHeight && tr.querySelector('.research-tree-canvas'); if (!cv) return;
+    if (W.tab !== 'r') return; var tr = D.getElementById('tr'), cv = tr && tr.offsetHeight && tr.querySelector('.research-tree-canvas'); if (!cv) return;
     var sc = cv.parentElement, nodes = [].slice.call(cv.querySelectorAll('.research-node')); if (!nodes.length) return;
     var br = ((tr.querySelector('.research-tree-toolbar span') || {}).textContent || '') + nodes.length;
     var tiers = nodes.map(rtier), max = Math.max.apply(null, tiers);
