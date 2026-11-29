@@ -171,12 +171,12 @@
     R.el.appendChild(R.home); R.el.appendChild(R.co);
     mv.insertBefore(R.el, mv.firstChild); mv.classList.add('has-world3d', 'ah-map');
     input(); R.built = true;
-    R.s = mv.clientWidth < 700 ? .62 : .8; center(50, 50, false);
+    R.s = mv.clientWidth < 700 ? .74 : .9; /* 30.11: yakın açı (kullanıcı); uzaktakiler kaydırarak / ARA ile */ center(50, 50, false);
     return true;
   }
-  function bounds() { var w = R.el.clientWidth || 400, h = R.el.clientHeight || 600; return { w: w, h: h, min: Math.max(.24, w / WS, h / WS), max: 1.3 }; }
+  function bounds() { var w = R.el.clientWidth || 400, h = R.el.clientHeight || 600; return { w: w, h: h, min: Math.max(.58, w / WS, h / WS), max: 1.3 }; }
   function clamp() { var b = bounds(); R.s = Math.max(b.min, Math.min(b.max, R.s)); var ww = WS * R.s; R.x = ww <= b.w ? (b.w - ww) / 2 : Math.min(0, Math.max(b.w - ww, R.x)); R.y = ww <= b.h ? (b.h - ww) / 2 : Math.min(0, Math.max(b.h - ww, R.y)); }
-  function apply() { R.world.style.transform = 'translate(' + R.x.toFixed(1) + 'px,' + R.y.toFixed(1) + 'px) scale(' + R.s.toFixed(4) + ')'; R.world.style.setProperty('--is', Math.max(1, Math.min(2.2, .66 / R.s)).toFixed(3)); hud(); }
+  function apply() { R.world.style.transform = 'translate(' + R.x.toFixed(1) + 'px,' + R.y.toFixed(1) + 'px) scale(' + R.s.toFixed(4) + ')'; R.world.style.setProperty('--is', Math.max(1, Math.min(1.4, .7 / R.s)).toFixed(3)); hud(); }
   // obaya uzaklık düğmesi (oba ekran dışındayken kenarda, yönünü gösterir) ve alt koordinat şeridi
   function hud() {
     if (!R.home) return; var b = bounds(), hx = R.x + px(50) * R.s, hy = R.y + (px(50) - 120) * R.s, cx = (b.w / 2 - R.x) / R.s / U + M0, cy = (b.h * .46 - R.y) / R.s / U + M0;
@@ -190,6 +190,7 @@
   var anim = 0;
   function center(lx, ly, smooth) {
     if (!R.built) { R.pend = [lx, ly]; return; }
+    var b0 = bounds(); R.s = Math.max(b0.min, Math.min(b0.max, R.s));
     var b = bounds(), op = D.getElementById('tm') && D.getElementById('tm').classList.contains('world-detail-open'), tx = b.w / 2 - px(lx) * R.s, ty = b.h * (op ? .3 : .46) - px(ly) * R.s;
     cancelAnimationFrame(anim);
     if (!smooth) { R.x = tx; R.y = ty; clamp(); apply(); return; }
