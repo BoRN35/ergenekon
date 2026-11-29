@@ -29,7 +29,8 @@
     var f = 1; try { f = W.factor() * W.pm() * W.ECO(); } catch (e) {}
     var g = Math.pow(1.095, lv);
     var p = k === 'odunluk' ? 0.3 * (0.5 + lv * g) : k === 'avci' ? 0.3 * (0.3 + 0.8 * lv * g) : 0.12 * lv * g;
-    return p * f * 3600 * 0.25;
+    var e0 = 1; try { e0 = W.ECO(); } catch (x) {} var wp = W.WP ? W.WP(PROD[k], lv) : 0; /* 29.11: wiki seviyesi üretim; eski değerin altına inmez */
+    return Math.max(p * f * 3600 * 0.25, wp * (f / e0) * 3600 * 0.25);
   }
   function accrue(now) {
     var e = ek(); if (!e) return;

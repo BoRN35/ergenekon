@@ -74,7 +74,7 @@
     setTimeout(function () { var s = S(); if ((s.tq && s.tq !== tq0) || (s.hq && s.hq !== hq0)) { if (ov && ov.isConnected) ov.remove(); toast(s.tq && s.tq !== tq0 ? '⚔ Eğitim başladı' : '🩹 İyileştirme başladı'); } }, 120);
   }, true);
   /* açılışta (ilk 20 sn) gelen eski savaş raporu pencere değil kısa bildirim olsun: girişte fazladan kapatma yok */
-  (function () { var mo = new MutationObserver(function () { var r = D.getElementById('ek-rep'); if (!r) return; if (performance.now() > 20000) { mo.disconnect(); return; }
+  (function () { var mo = new MutationObserver(function () { var r = D.getElementById('ek-rep'); if (!r || W.__ahUserRep || r.__ahu) return; if (performance.now() > 20000) { mo.disconnect(); return; }
     var t = r.querySelector('.yk-head h2'), w = r.querySelector('.rp-res b'); r.remove(); setTimeout(function () { toast('⚔ ' + (t ? t.textContent : 'Savaş') + (w ? ' · ' + w.textContent : '')); }, 300); });
     mo.observe(D.body || D.documentElement, { childList: true }); setTimeout(function () { mo.disconnect(); }, 21000); })();
   /* girişte tek düğme: "Topla" çevrim dışı gelir + giriş hediyesi + günlük sandık birlikte (ayrı sandık penceresi çıkmaz) */
@@ -846,6 +846,22 @@
     pageList(bar.__el, bar.__sel); fitAll();
   }, true);
   /* render() sonrası arayüz düzeni aynı karede uygulanır: eski görünüm bir an bile görünmesin */
+  /* 29.11: arena savaş sahnesi gösterilmez (kullanıcı isteği): maç başlar, sahne anında sona sarılıp kapanır, yalnız Zafer/Yenilgi penceresi */
+  function arenaQuick() {
+    if (typeof W.arena !== 'function' || W.arena.__ahq) return;
+    var orig = W.arena;
+    var f = function () {
+      var m0 = (S().ar || {}).lastMatch, ses = null; try { ses = orig.apply(this, arguments); } catch (e) {}
+      try { if (ses && ses.close) ses.close(); else if (W.arena3d && W.arena3d.current && W.arena3d.current.close) W.arena3d.current.close(); } catch (e) {}
+      D.querySelectorAll('.arena-overlay').forEach(function (x) { x.remove(); });
+      var m = (S().ar || {}).lastMatch;
+      if (m && m !== m0 && W.ekReport) { W.__ahUserRep = 1; W.ekReport({ title: m.won ? 'Zafer' : 'Yenilgi', win: m.won, sub: m.opponent, rows: [['🏆', (m.delta > 0 ? '+' : '') + m.delta], ['⚔', nf(m.points)]] }); var rp = D.getElementById('ek-rep'); if (rp) rp.__ahu = 1; W.__ahUserRep = 0; }
+      try { W.render(); } catch (e) {}
+      return ses;
+    };
+    for (var k in orig) f[k] = orig[k]; f.__ahq = true; W.arena = f;
+    if (W.arena3d) W.arena3d.handler = f;
+  }
   var myRender = null;
   function hookRender() {
     if (typeof W.render !== 'function' || W.render === myRender) return;
@@ -860,7 +876,7 @@
   function loop(now) {
     requestAnimationFrame(loop);
     if (!R.nav) { if (!build()) return; }
-    hookRender();
+    hookRender(); arenaQuick();
     if (now - last < 400 || now - (R.upd || 0) < 350) return; last = now;
     try { update(); } catch (e) {}
   }

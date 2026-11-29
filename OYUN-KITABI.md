@@ -134,6 +134,13 @@ Maliyet/süre tabloları: `public/upgrade-balance.js` (`ERGENEKON_UPGRADE_BALANC
 
 ---
 
+### 29 Kasım 2026 — üretim ve toplama wiki seviyesinde (kullanıcı kararı)
+- Wiki saatlik üretim/toplama hızlarını yayımlamaz; hızlar wiki bedel/sürelerinden türetildi (`public/wos-economy.js`). I(L) = toplam odun geliri/saat: Sv0 600 · 1 1 000 · 2 2 000 · 3 4 000 · 4 8 000 · 5 15 000 · 6 25 000 · 7 40 000 · 8 60 000 · 9 90 000 · 10 130 000 · 12 200 000 · 15 300 000 · 20 380 000 · 25 420 000 · 30 550 000 · 35 600 000 · 40 700 000 (arası logaritmik).
+- Üretim yapısı Sv L, saniyede taban `WP(res,L) = 0,55 × I(L) × oran / 3600`; oran et 1, odun 1, kömür 0,2, demir 0,05. Isı, mutluluk, araştırma, bölge, kahraman, olay bonusları eskisi gibi çarpılır. Eski formülün değeri daha büyükse o kullanılır (hiçbir oyuncu kaybetmez). Ocak ve halk tüketimi eski formülle (ECO) kalır.
+- Harita: `nrate(lv) = max(eski, 0,45 × I(2·lv−1) / kafile sayısı / 3)`; toplama hızı = nrate × 3 / saat. nrate'e bağlı bütün ödüller (av, zindan, kurgan, tüccar, evcil macera…) aynı ölçüde büyür. Mevcut kaynak noktalarının rezervi 80 saatlik yeni değere çıkarılır.
+- Kafile yükü `max(eski, nrate(maxLv) × 6 × (1 + 0,1·Ambar) × araştırma)`; depo `max(eski, 3 × o Ocak seviyesine kadarki en pahalı yapı bedeli)`.
+- Ölçülen (tüm yapılar Ocak seviyesinde, bonussuz değil): Ocak 10 ≈ 157 B odun/sa üretim; Ocak bedeli ≈ yapım süresi kadar emekle birikir (Ocak 15: ~29 sa / yapım 30 sa; Ocak 20: ~113 sa / 107 sa).
+
 ## 5. Enerji
 
 - Depo `EN_MAX = 200` (+1/Kut sv), her **240 sn (4 dk)** +1, dolu iken sayaç durur.

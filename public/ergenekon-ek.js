@@ -907,8 +907,7 @@
     o.addEventListener('click', function (ev) {
       if (ev.target === o || ev.target.closest('.yk-x')) { o.remove(); return; }
       var b = ev.target.closest('[data-arp]'); if (!b) return; o.remove();
-      try { W.arena(+b.dataset.arp); } catch (e) {}
-      var m = (S().ar || {}).lastMatch; if (m && W.ekReport) W.ekReport({ title: m.won ? 'Zafer' : 'Yenilgi', win: m.won, sub: m.opponent, rows: [['🏆', (m.delta > 0 ? '+' : '') + m.delta], ['⚔', nf(m.points)]] });
+      try { W.arena(+b.dataset.arp); } catch (e) {} /* sahnesiz çalışır, sonucu altay-hud.js arenaQuick gösterir */
       try { W.render(); } catch (e) {}
     });
     document.body.appendChild(o);
