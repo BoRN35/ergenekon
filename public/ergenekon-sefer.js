@@ -26,7 +26,7 @@
     var w = W.world3d; if (!w || !w.controls) return; var c = w.controls, cam = w.camera, sx = c.target.x, sz = c.target.z, p0 = cam.position.clone(), t0 = performance.now();
     (function step(now) { var e = Math.min(1, (now - t0) / 600), q = e < .5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2, nx = sx + (wx - sx) * q, nz = sz + (wz - sz) * q; cam.position.set(p0.x + nx - sx, p0.y, p0.z + nz - sz); c.target.set(nx, c.target.y, nz); c.update(); if (e < 1) requestAnimationFrame(step); })(t0);
   }
-  function nodeWorld(n) { if (W.ekMap) { try { return W.pos(n); } catch (e) { return null; } } var w = W.world3d, t = w && w.pveTargets && w.pveTargets.filter(function (x) { return x.kind === 'node' && x.index === n; })[0]; return t ? [t.worldX, t.worldZ] : null; }
+  function nodeWorld(n) { if (W.ekMap) { try { var q = W.pos(n); return W.ekMap.at ? W.ekMap.at('n' + n, q[0], q[1]) : q; } catch (e) { return null; } } var w = W.world3d, t = w && w.pveTargets && w.pveTargets.filter(function (x) { return x.kind === 'node' && x.index === n; })[0]; return t ? [t.worldX, t.worldZ] : null; }
 
   /* ---------- 101 · 105) birlik durum şeridi ---------- */
   var ST = { el: null };

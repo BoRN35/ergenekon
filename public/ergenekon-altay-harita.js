@@ -86,14 +86,44 @@
     // kenarlarda soğuk pus
     var vg = g.createRadialGradient(WS / 2, WS / 2, WS * .32, WS / 2, WS / 2, WS * .72); vg.addColorStop(0, 'rgba(210,212,232,0)'); vg.addColorStop(1, 'rgba(196,200,226,.5)'); g.fillStyle = vg; g.fillRect(0, 0, WS, WS);
   }
+  /* 30.11: haritada görünüm yerleşimi — oyundaki konumlar (pos(i), M) değişmez (yol süreleri onlardan); yalnız ekranda üst üste binen
+     madenler, hayvanlar ve noktalar birbirinden en az kadar itilir. Sabit tohum: her açılışta aynı yer. */
+  var LAY = { key: '', p: {} };
+  function layout() {
+    var s = S(), M = W.M || [], C = W.CHS || [], X6 = W.X6, kg = [], rf = [];
+    try { if (W.ergenekonAv) kg = W.ergenekonAv.kurgans(); } catch (e) {}
+    M.forEach(function (d, m) { try { if (X6 && X6.rfOn(m)) rf.push(m); } catch (e) {} });
+    var key = (s.nodes || []).length + ':' + M.length + ':' + (kg[0] && kg[0].id) + ':' + rf.join(',');
+    if (LAY.key === key) return LAY.p;
+    var P = [];
+    function add(id, x, y, r, pin) { P.push({ id: id, x: x + (pin ? 0 : (rnd(P.length * 7.3) - .5) * .2), y: y + (pin ? 0 : (rnd(P.length * 3.1) - .5) * .2), r: r, pin: pin }); }
+    add('me', 50, 50, 5.2, 1);
+    for (var i = 0; i < 6; i++) { var t = terrPos(i); add('T' + i, t[0], t[1], 2.8, 1); }
+    (s.nodes || []).forEach(function (n, i) { var q = [50, 50]; try { q = W.pos(i); } catch (e) {} add('n' + i, q[0], q[1], 1.75); });
+    M.forEach(function (d, m) { var b = d[5] !== undefined ? d[5] : m, big = b < 12 || FAUNA[b]; add('m' + m, d[3], d[4], big ? 1.6 : 1.15); });
+    rf.forEach(function (m) { var d = M[m]; add('r' + m, d[3] + (d[3] < 50 ? 8.5 : -8.5), d[4] - 4.5, 1.6); });
+    C.forEach(function (c, i) { add('p' + i, c[0], c[1], c[2] ? 1.4 : 1.1); });
+    kg.forEach(function (k) { add('kg' + k.id, k.x, k.y, 1.3); });
+    for (var it = 0; it < 60; it++) {
+      var moved = 0;
+      for (var a = 0; a < P.length; a++) for (var b2 = a + 1; b2 < P.length; b2++) {
+        var A = P[a], B = P[b2], dx = B.x - A.x, dy = B.y - A.y, need = A.r + B.r; if (Math.abs(dx) > need || Math.abs(dy) > need) continue;
+        var dd = Math.hypot(dx, dy); if (dd >= need) continue; if (dd < 1e-4) { dx = rnd(a + b2) - .5; dy = rnd(a * 3 + b2) - .5; dd = Math.hypot(dx, dy); }
+        var push = (need - dd) / dd * .5, wa = A.pin ? 0 : B.pin ? 1 : .5, wb = B.pin ? 0 : A.pin ? 1 : .5; if (!wa && !wb) continue;
+        A.x -= dx * push * wa * 2; A.y -= dy * push * wa * 2; B.x += dx * push * wb * 2; B.y += dy * push * wb * 2; moved++;
+      }
+      P.forEach(function (q) { if (q.pin) return; var r = Math.hypot(q.x - 50, q.y - 50); if (r > 47) { q.x = 50 + (q.x - 50) * 47 / r; q.y = 50 + (q.y - 50) * 47 / r; } });
+      if (!moved) break;
+    }
+    var out = {}; P.forEach(function (q) { out[q.id] = [q.x, q.y]; });
+    LAY.key = key; LAY.p = out; SPOTS = null; return out;
+  }
+  function at(id, x, y) { var q = layout()[id]; return q || [x, y]; }
   // sabit hedeflerin çevresi boş kalsın (ağaç ve kaya üstüne binmesin)
   var SPOTS = null;
   function spots() {
-    if (SPOTS) return SPOTS; var L = [[50, 50, 6]];
-    try { (S().nodes || []).forEach(function (n, i) { var p = W.pos(i); L.push([p[0], p[1], 1]); }); } catch (e) {}
-    (W.M || []).forEach(function (m) { L.push([m[3], m[4], 1]); L.push([m[3] + (m[3] < 50 ? 8.5 : -8.5), m[4] - 4.5, .6]); });
-    (W.CHS || []).forEach(function (c) { L.push([c[0], c[1], .6]); });
-    for (var i = 0; i < 6; i++) { var t = terrPos(i); L.push([t[0], t[1], 2]); }
+    if (SPOTS) return SPOTS; var L = [[50, 50, 6]], P = layout();
+    for (var id in P) if (id !== 'me') L.push([P[id][0], P[id][1], id[0] === 'T' ? 2 : 1]);
     return (SPOTS = L);
   }
   function clearOf(x, y, r) { var L = spots(); for (var i = 0; i < L.length; i++) if (Math.hypot(x - L[i][0], y - L[i][1]) < r * L[i][2] + (L[i][2] > 1 ? L[i][2] : 0)) return true; return false; }
@@ -269,9 +299,11 @@
     // kurganlar
     try { var AV = W.ergenekonAv, kg = ek().kg || {}; if (AV && AV.kurgans) AV.kurgans().forEach(function (k) { var st = kg[k.id]; if (st && st.done) return; var rd = st && st.t1 && st.t1 <= now;
       out.push({ id: 'kg' + k.id, mk: 'kg:' + k.id, x: k.x, y: k.y, w: 96, kurgan: 1, cls: 'hm-kg' + (rd ? ' rd' : '') + (fogAt(k.x, k.y) ? ' fog' : ''), nm: rd ? 'Hazine hazır' : 'Kurgan', sub: st && st.t1 && !rd ? ft((st.t1 - now) / 1000) : '', lv: k.lv, lvc: 'k', z: 40 }); }); } catch (e) {}
+    // görünüm yerleşimi (oyun konumu değişmez)
+    out.forEach(function (it) { if (it.id === 'me' || it.id === 'tz') return; var q = layout()[it.id]; if (q) { it.x = q[0]; it.y = q[1]; } });
     // kafileler
     (s.sq || []).forEach(function (q, j) {
-      if (q.n < 0 || q.st < 1 || q.st > 3) return; var n = s.nodes[q.n]; if (!n) return; var p = W.pos(q.n), f = 1; try { f = W.sqP(q); } catch (e) {}
+      if (q.n < 0 || q.st < 1 || q.st > 3) return; var n = s.nodes[q.n]; if (!n) return; var p = at('n' + q.n, 50, 50), f = 1; try { f = W.sqP(q); } catch (e) {}
       var x = 50 + (p[0] - 50) * f, y = 50 + (p[1] - 50) * f, dir = (p[0] >= 50 ? 1 : -1) * (q.st === 3 ? -1 : 1);
       if (q.st === 2) { x = p[0] + 2.2; y = p[1] + 1.6; dir = 1; }
       out.push({ id: 'cv' + j, mk: 'cv:' + j, x: x, y: y, w: 88, im: 'kafile', flip: dir < 0, cls: 'hm-cv st' + q.st, move: 1, z: 60, route: [p[0], p[1], q.st] });
@@ -329,8 +361,8 @@
   // diğer modüller için: haritada bir yere / hedefe git
   function targets() {
     var T = [], s = S();
-    (s.nodes || []).forEach(function (n, i) { var p = W.pos(i); T.push({ id: 'n' + i, kind: 'node', index: i, visible: !fogAt(p[0], p[1]), worldX: p[0], worldZ: p[1] }); });
-    (W.M || []).forEach(function (d, m) { T.push({ id: 'm' + m, kind: 'monster', index: m, visible: !fogAt(d[3], d[4]), worldX: d[3], worldZ: d[4] }); });
+    (s.nodes || []).forEach(function (n, i) { var p = W.pos(i), v = at('n' + i, p[0], p[1]); T.push({ id: 'n' + i, kind: 'node', index: i, visible: !fogAt(p[0], p[1]), worldX: v[0], worldZ: v[1] }); });
+    (W.M || []).forEach(function (d, m) { var v = at('m' + m, d[3], d[4]); T.push({ id: 'm' + m, kind: 'monster', index: m, visible: !fogAt(d[3], d[4]), worldX: v[0], worldZ: v[1] }); });
     return T;
   }
   function view() { var b = R.built ? bounds() : { w: 400, h: 600 }; return { controls: { target: { x: R.built ? (b.w / 2 - R.x) / R.s / U + M0 : 50, z: R.built ? (b.h * .46 - R.y) / R.s / U + M0 : 50 } } }; }
@@ -342,7 +374,7 @@
     });
   }
   W.ekGoLogical = function (x, y) { goMap(function () { center(x, y, true); }); };
-  W.ekMap = { center: function (x, y) { W.ekGoLogical(x, y); }, home: function () { W.ekGoLogical(50, 50); }, focus: focus, targets: targets, view: view, state: R, sync: function () { try { tick(); } catch (e) {} } };
+  W.ekMap = { center: function (x, y) { W.ekGoLogical(x, y); }, home: function () { W.ekGoLogical(50, 50); }, focus: focus, targets: targets, at: at, view: view, state: R, sync: function () { try { tick(); } catch (e) {} } };
   (function wait() { hookMap(); if (!W.rMap || !W.rMap.__ahm) { setTimeout(wait, 100); return; } if (W.tab === 'm') try { W.render(); } catch (e) {} })();
   W.addEventListener('resize', function () { if (R.built) { clamp(); apply(); } });
 
