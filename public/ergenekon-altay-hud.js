@@ -35,7 +35,7 @@
   };
 
   /* 26 Kasım: düz çizim simgeler yerine elle boyanmış simgeler (karikatür görünümü azaltır) */
-  (function () { var P = './assets/interface/painted/t/', m = { cekic: 'anvil', kitap: 'astrolabe', migfer: 'trainingrack', balta: 'wood', bina: 'encampment', etkinlik: 'banner', topla: 'food' };
+  (function () { var P = './assets/interface/painted/t/', m = { cekic: 'anvil', kitap: 'astrolabe', migfer: 'trainingrack', balta: 'wood', bina: 'encampment', etkinlik: 'banner', topla: 'food', canta: 'bandages' };
     for (var k in m) I[k] = '<img class="ah-pi" src="' + P + m[k] + '.webp" alt="">'; })();
   /* ---------- Görevler penceresi: Bölüm (Ocak'ın bir sonraki seviyesine giden yol) + Günlük ---------- */
   function openBld(k) { closeOv(); W.BMK = k; W.selB = k; W.tab = 'c'; rer(); }
@@ -765,10 +765,22 @@
   var EIP = './assets/img/', EIT = './assets/interface/painted/t/';
   var EI = { '🪵': EIP + 'ikon_odun.webp', '🍖': EIP + 'ikon_et.webp', '⛓': EIP + 'ikon_demir.webp', '🪨': EIT + 'coal.webp', '🔩': EIT + 'steel.webp',
     '🔶': EIT + 'crystal.webp', '💎': EIT + 'crystal.webp', '⚡': EIP + 'ikon_enerji.webp', '👥': EIP + 'ikon_halk.webp', '💪': EIP + 'ikon_guc.webp',
-    '✨': EIP + 'tuketim_toz.webp', '🍲': EIP + 'tuketim_guvec.webp', '📕': EIP + 'tuketim_kitap.webp', '🎁': EIP + 'sandik.webp', '🌾': EIT + 'food.webp' };
+    '✨': EIP + 'tuketim_toz.webp', '🍲': EIP + 'tuketim_guvec.webp', '📕': EIP + 'tuketim_kitap.webp', '🎁': EIP + 'sandik.webp', '🌾': EIT + 'food.webp',
+    '⚔': EIP + 'ikon_guc.webp', '🗡': EIP + 'ikon_guc.webp', '🏹': EIT + 'bow.webp', '🔨': EIT + 'anvil.webp', '⚒': EIT + 'anvil.webp', '📦': EIP + 'sandik.webp', '🔷': EIT + 'crystal.webp', '💠': EIT + 'crystal.webp', '📜': EIT + 'astrolabe.webp' };
   var EIR = new RegExp('(' + Object.keys(EI).join('|') + ')️?', 'g'), EIQ = '.ek-ov,.wrap>.ovp,#aw,#pop,#mapi';
   var EIX = 'input,textarea,select,script,style,#cpm,#ek-ao,#top,#ah-nav,#ah-r2,[data-noei]';
+  var EIS = 'button,h2,h3,h4,.gt>div,.ph>b,summary,.game-section-title,.mgmt-category', PIC = /(?:\p{Extended_Pictographic}|[\u2600-\u27BF])\uFE0F?\s?/gu;
+  function eiStrip(t) {
+    var p = t.parentNode; if (!p || p.nodeType !== 1 || !t.data || p.closest(EIX) || !p.closest(EIQ)) return;
+    var lab = p.closest(EIS); if (!lab) return;
+    PIC.lastIndex = 0; if (!PIC.test(t.data)) return; PIC.lastIndex = 0;
+    var keep = t.data.replace(PIC, function (m) { var k = m.replace(/[\uFE0F\s]/g, ''); return EI[k] ? m : ''; });
+    if (keep === t.data) return;
+    if (!/[A-Za-zÇĞİÖŞÜçğıöşü]{2,}/.test(keep)) return; // simge kendi başına duruyorsa (kart/düğme simgesi) dokunma; yalnız yazının önündeki süs silinir
+    t.data = keep;
+  }
   function eiText(t) {
+    eiStrip(t);
     var p = t.parentNode; if (!p || p.nodeType !== 1 || !t.data || !EIR.test(t.data)) return; EIR.lastIndex = 0;
     if (p.closest(EIX) || !p.closest(EIQ)) return;
     var f = D.createDocumentFragment(), last = 0, m; EIR.lastIndex = 0;
@@ -781,7 +793,7 @@
   }
   function eiScan(n) {
     if (!n) return; if (n.nodeType === 3) { eiText(n); return; } if (n.nodeType !== 1 || n.classList.contains('ah-ei')) return;
-    if (!EIR.test(n.textContent || '')) { EIR.lastIndex = 0; return; } EIR.lastIndex = 0;
+    var tx = n.textContent || ''; PIC.lastIndex = 0; if (!EIR.test(tx) && !PIC.test(tx)) { EIR.lastIndex = 0; PIC.lastIndex = 0; return; } EIR.lastIndex = 0; PIC.lastIndex = 0;
     var w = D.createTreeWalker(n, NodeFilter.SHOW_TEXT), L = [], t; while ((t = w.nextNode())) L.push(t); L.forEach(eiText);
   }
   new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === 'characterData') eiScan(m.target); else [].forEach.call(m.addedNodes, eiScan); }); })
