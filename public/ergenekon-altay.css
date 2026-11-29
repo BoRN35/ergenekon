@@ -1589,3 +1589,28 @@ html body #ek-ao .ao-bb,html body #ek-ao .ao-bb *{transition:none!important}
 html body #ek-ao .ao-sp.ao-lock,html body #ek-ao .ao-npc.lk{filter:none!important;opacity:.55!important}
 html body #ek-ao .ao-md .ao-hil{box-shadow:inset -5px 2px 0 0 #ffd77a!important}
 #ek-ao,#ek-ao *{-webkit-tap-highlight-color:transparent!important}
+/* 29.11: eski karikatür parçalar yerine oyun arayüzüne uygun görünüm */
+img.ah-ei{display:inline-block!important;width:1.3em!important;height:1.3em!important;object-fit:contain!important;vertical-align:-.3em!important;margin:0 .06em!important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+/* Tekrar hoş geldin: tek büyük yeşil düğme, kapatma başlıkta */
+#aw.aw-koa .bs{display:flex!important;justify-content:center!important;padding:4px 12px 0!important}
+#aw.aw-koa .bs button.aw-hide{display:none!important}
+html body #aw .bs button.aw-go{flex:1!important;max-width:320px!important;height:52px!important;border-radius:12px!important;background:linear-gradient(180deg,#7fd36a,#2f9a34 55%,#1f6e24)!important;border:3px solid #e2c27a!important;box-shadow:0 0 0 2px #5a3a10,0 4px 8px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.35)!important;color:#fff!important;font:900 19px 'Nunito',sans-serif!important;text-shadow:0 2px 2px rgba(0,0,0,.45)!important;letter-spacing:.02em!important}
+#aw.aw-koa .awc>h4{position:relative!important}
+#aw.aw-koa .aw-x{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;padding:0;background:radial-gradient(circle at 40% 35%,#4a2a14,#1c0e06);border:2.5px solid #e2a93a;display:grid;place-items:center}
+#aw.aw-koa .aw-x::before{content:'✕';color:#f3d68e;font:900 16px/1 'Nunito',sans-serif}
+/* Rehber ve "sıradaki" düğmeleri: turuncu alev görseli yerine oyunun düğmesi */
+html body .nxt,html body #tut .bs button{background:linear-gradient(180deg,#ffe39a,#e2a93a 55%,#a86a18)!important;border:2px solid #6b3f0e!important;border-radius:10px!important;color:#3a1d04!important;font:900 14px 'Nunito',sans-serif!important;text-shadow:none!important;box-shadow:0 3px 0 #5a3410,inset 0 1px 0 rgba(255,255,255,.4)!important}
+/* Toy takvimi: canlı kırmızı/mor/yeşil şeritler yerine koyu panel + altın/turkuaz/kehribar kenar */
+html body .gt .ge{background:linear-gradient(180deg,#efe0bd,#d9c08a)!important;color:#3a2610!important;border:1px solid #8a6a36!important;font-weight:800!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body .gt .gn,html body .gt .gb,html body .gt .gs{background:linear-gradient(180deg,#2c2418,#1a140c)!important;color:#f3e3c0!important;font-weight:800!important;border-radius:8px!important;text-shadow:none!important;background-image:linear-gradient(180deg,#2c2418,#1a140c)!important}
+html body .gt .gn{border:1.5px solid #e2a93a!important;box-shadow:inset 4px 0 0 #e2a93a!important}
+html body .gt .gb{border:1.5px solid #3fc9b4!important;box-shadow:inset 4px 0 0 #3fc9b4!important}
+html body .gt .gs{border:1.5px solid #c8923a!important;box-shadow:inset 4px 0 0 #c8923a!important;color:#ffd9a0!important}
+html body .gt .gl{display:none!important}
+/* Eski #pop pencerelerinin başlığı (Kurt, Enerji…): Alp profili gibi kırmızı şerit + solda yuvarlak geri */
+html body #pop .pb>.ph{position:relative!important;justify-content:center!important;margin:-1px -1px 8px!important;padding:12px 56px!important;background:var(--ared,linear-gradient(180deg,#a8281c,#6b140a))!important;border-bottom:3px solid #d9a441!important;min-height:0!important}
+html body #pop .pb>.ph>b{color:#fbe9c0!important;font:900 17px 'Nunito',sans-serif!important;letter-spacing:.06em!important;text-align:center!important;display:flex!important;align-items:center!important;gap:6px!important}
+html body #pop .pb>.ph>b img{width:30px!important;height:30px!important}
+html body #pop .pb>.ph>button{position:absolute!important;left:10px!important;top:50%!important;transform:translateY(-50%)!important;width:40px!important;height:40px!important;min-width:0!important;padding:0!important;border-radius:50%!important;font-size:0!important;color:transparent!important;background:radial-gradient(circle at 40% 35%,#4a2a14,#1c0e06)!important;border:2.5px solid #e2a93a!important;display:grid!important;place-items:center!important}
+html body #pop .pb>.ph>button::before{content:'‹';font:900 30px/1 Georgia,serif;color:#f3d68e;margin-top:-4px}
+html body .gt .gn,html body .gt .gb,html body .gt .gs{font-size:11px!important;padding:5px 3px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;letter-spacing:-.01em!important}

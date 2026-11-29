@@ -760,9 +760,50 @@
   }
   D.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.ah-rtb [data-rt]'); if (!b) return; ev.stopPropagation(); RT[b.parentNode.__br] = +b.dataset.rt; researchTiers(); }, true);
   /* 26 Kasım: "Tekrar hoş geldin" King of Altay düzeni — çevrim dışı süre çubuğu, 4 kaynak kutucuğu (dolu depo işaretli), tek büyük düğme */
+  /* 29.11: pencere ve sayfalardaki kaynak/eşya emojileri yerine elle boyanmış simgeler (karikatür görünümü kalkar).
+     Metin değişince aynı mikro görevde (boyamadan önce) çevrilir; oba, üst çubuk, alt menü, sohbet ve giriş kutularına dokunulmaz. */
+  var EIP = './assets/img/', EIT = './assets/interface/painted/t/';
+  var EI = { '🪵': EIP + 'ikon_odun.webp', '🍖': EIP + 'ikon_et.webp', '⛓': EIP + 'ikon_demir.webp', '🪨': EIT + 'coal.webp', '🔩': EIT + 'steel.webp',
+    '🔶': EIT + 'crystal.webp', '💎': EIT + 'crystal.webp', '⚡': EIP + 'ikon_enerji.webp', '👥': EIP + 'ikon_halk.webp', '💪': EIP + 'ikon_guc.webp',
+    '✨': EIP + 'tuketim_toz.webp', '🍲': EIP + 'tuketim_guvec.webp', '📕': EIP + 'tuketim_kitap.webp', '🎁': EIP + 'sandik.webp', '🌾': EIT + 'food.webp' };
+  var EIR = new RegExp('(' + Object.keys(EI).join('|') + ')️?', 'g'), EIQ = '.ek-ov,.wrap>.ovp,#aw,#pop,#mapi';
+  var EIX = 'input,textarea,select,script,style,#cpm,#ek-ao,#top,#ah-nav,#ah-r2,[data-noei]';
+  function eiText(t) {
+    var p = t.parentNode; if (!p || p.nodeType !== 1 || !t.data || !EIR.test(t.data)) return; EIR.lastIndex = 0;
+    if (p.closest(EIX) || !p.closest(EIQ)) return;
+    var f = D.createDocumentFragment(), last = 0, m; EIR.lastIndex = 0;
+    while ((m = EIR.exec(t.data))) {
+      if (m.index > last) f.appendChild(D.createTextNode(t.data.slice(last, m.index)));
+      var im = D.createElement('img'); im.className = 'ah-ei'; im.src = EI[m[1]]; im.alt = m[1]; im.draggable = false; f.appendChild(im); last = m.index + m[0].length;
+    }
+    if (last < t.data.length) f.appendChild(D.createTextNode(t.data.slice(last)));
+    p.replaceChild(f, t);
+  }
+  function eiScan(n) {
+    if (!n) return; if (n.nodeType === 3) { eiText(n); return; } if (n.nodeType !== 1 || n.classList.contains('ah-ei')) return;
+    if (!EIR.test(n.textContent || '')) { EIR.lastIndex = 0; return; } EIR.lastIndex = 0;
+    var w = D.createTreeWalker(n, NodeFilter.SHOW_TEXT), L = [], t; while ((t = w.nextNode())) L.push(t); L.forEach(eiText);
+  }
+  new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === 'characterData') eiScan(m.target); else [].forEach.call(m.addedNodes, eiScan); }); })
+    .observe(D.documentElement, { childList: true, subtree: true, characterData: true });
+  D.querySelectorAll(EIQ).forEach(eiScan);
+  function awBtns(c) {
+    var h4 = c.querySelector('h4');
+    /* 29.11: KoA gibi tek büyük yeşil "Hepsini topla"; "Meydan okuma" düğmesi kaldırıldı; kapatma başlıkta */
+    var bs = c.querySelector('.bs'); if (!bs || bs.__ah === bs.innerHTML) return;
+    if (bs) {
+      [].slice.call(bs.querySelectorAll('button')).forEach(function (b) { if (b.dataset.t || /Meydan/i.test(b.textContent)) b.remove(); });
+      var bl = [].slice.call(bs.querySelectorAll('button')), main = bl.filter(function (b) { return !/^\s*(✕|×|x|Sonra|Kapat)\s*$/i.test(b.textContent); })[0] || bl[0], rest = bl.filter(function (b) { return b !== main; });
+      if (main) { main.classList.add('aw-go'); main.textContent = 'Hepsini topla'; }
+      rest.forEach(function (b) { b.classList.add('aw-hide'); });
+      if (h4 && rest.length && !h4.querySelector('.aw-x')) { var x = D.createElement('button'); x.type = 'button'; x.className = 'aw-x'; x.setAttribute('aria-label', 'Kapat'); x.addEventListener('click', function (e) { e.stopPropagation(); rest[0].click(); }); h4.appendChild(x); }
+      bs.__ah = bs.innerHTML;
+    }
+  }
   function awKoa() {
-    var aw = D.getElementById('aw'), c = aw && aw.querySelector('.awc'); if (!c || c.__koa) return; c.__koa = 1; aw.classList.add('aw-koa');
+    var aw = D.getElementById('aw'), c = aw && aw.querySelector('.awc'); if (c) awBtns(c); if (!c || c.__koa) return; c.__koa = 1; aw.classList.add('aw-koa');
     var h4 = c.querySelector('h4'); if (h4) h4.textContent = 'Tekrar hoş geldin!';
+    var bs0 = c.querySelector('.bs'); if (bs0) bs0.__ah = ''; awBtns(c);
     var A = W.AW || {}, dr = A.dr || {}, s = S(), cap = Infinity; try { cap = W.cap(); } catch (e) {}
     var card = [].filter.call(c.querySelectorAll('.card'), function (x) { return /Odun|Et|Demir/.test(x.textContent) && /:\s*[+\-]?\d/.test(x.textContent); })[0];
     if (card) {
