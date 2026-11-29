@@ -20,6 +20,7 @@ Geçerli ChatGPT görsel istemleri: `GORSEL-ISTEMLERI.md` (`GORSEL-LISTESI.md` e
 
 ## Görünüm ve arayüz (Kasım 2026 sonu)
 - **Telefon (dikey) öncelikli**; PC'ye özel düzen için emek harcama. Oba **2.5D**, 3D oba kaldırıldı (tekrar ekleme).
+- **3D motor (three.js) tamamen kaldırıldı (30.11).** Dünya haritası da 2.5D: `public/ergenekon-altay-harita.js` (Whiteout Survival haritası tarzı: açık lavanta kar, küçük mavi yuvarlak seviye rozeti, obaya "km" düğmesi, alt koordinat şeridi). Arena hesabı `public/arena-battle.js` (src/arena-battle.js'ten `npm run build`). `window.city3d` yalnız küçük uyumluluk nesnesi (sahne yok); 3D'yi geri getirme.
 - Oba düzeni King of Altay şehri gibi: `public/ergenekon-altay-oba.js` (dünya 1700x5250, basamaklı yaylalar `CLIFF`, kıvrımlı yol `roadX`, binalar sabit yuvalarda `SL`, NPC'ler `NP`). Binalar izometrik değil, **karşıdan düz** duruşta.
 - Alt menü `public/ergenekon-altay-hud.js` (Kahramanlar, Çanta, Posta, Boy, Dünya). Sol dikey menü yok.
 - Yanıp sönen/sonsuz animasyon istemiyor. Az yazı, büyük simgeler, en fazla 3 vurgu rengi (altın, turkuaz, kehribar). Uyarılar ünlem değil tamga/altın hilal.
@@ -45,3 +46,4 @@ Geçerli ChatGPT görsel istemleri: `GORSEL-ISTEMLERI.md` (`GORSEL-LISTESI.md` e
   3. `dekor_cam_1/2.webp`, `dekor_kayin_1.webp`, `dekor_cali_1.webp` — ağaç/çalı çeşitleri (şu an dekor_agac_1/2/3 renk varyasyonu)
   4. Alt menü simgeleri: `ikon_miğfer`, `ikon_canta`, `ikon_mektup`, `ikon_kalkan`, `ikon_harita` (şu an düz SVG)
   5. `alp_boy.webp` — Alp profili büyük boydan resmi (kod hazır: varsa onu, yoksa alp.webp gösterir)
+  6. Harita av hayvanları (`hayvan_*.webp`, istemler GORSEL-ISTEMLERI.md sonunda): geyik, karaca, tilki, yaban domuzu, kar parsı, vaşak, kartal, yaban atı, dağ keçisi, mamut — şu an haritada küçük madalyon rozet (kurt/ayı/boğa gerçekçi görselle eşlendi)

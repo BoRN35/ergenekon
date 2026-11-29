@@ -388,8 +388,16 @@
   function parcelLimit() { return 2 + Math.floor(ocak() / 2); }
   function slotsLimit() { var s = S(); return 1 + ((s && s.l && s.l.odunluk >= 10) ? 1 : 0); }
 
+  /* 30.11: 3D motoru kaldırıldı. Parseller, 3D ormandan bir kez çıkarılmış sabit listeden kurulur (telefon sırası; kimlikler aynı → kayıtlar korunur).
+     [kimlik, ağaç sayısı, x, z]; ağaç sayısı odun kazancını belirler. Görsel 3D işlemler (setTree/field/applyVisuals/placeMarks) F.flat iken atlanır. */
+  var PDATA = [["1-4",4,-35.8,-72],["1-2",4,-73.7,-43.9],["1-5",6,-21.1,-84.2],["2-6",6,-31.2,-99.3],["2-5",9,-48.9,-92.6],["2-4",7,-68.6,-85.3],["1-15",4,62.4,46],["1-8",8,37.1,-71.8],["1-12",4,82.1,-7.5],["1-16",7,55.4,62.3],["1-13",8,84.2,10.5],["1-21",4,-39.7,77.5],["1-7",5,22.4,-84.1],["1-11",8,82.7,-30.1],["1-25",4,-90.1,12.7],["2-9",4,29.6,-96.7],["2-11",4,62.7,-80.4],["2-13",4,89.8,-50],["2-0",9,-103.3,-8.4],["2-8",5,15.2,-103.1],["2-29",4,-94.4,47.2],["2-31",8,-105.5,9.9],["2-21",8,47.5,95.2],["2-16",5,106.4,9.9],["2-17",4,101.5,33.4],["2-7",5,-12.5,-106.5],["2-10",9,52.8,-94.6],["2-20",7,68.8,83.8],["2-19",8,84.6,69.4],["2-25",11,-31.6,105.7],["2-15",4,110.1,-8.4],["2-22",4,32.9,105.4],["2-26",5,-49.5,100.3],["2-30",10,-108.3,28.5],["2-28",5,-88.4,72.7]];
+  function initFlat() {
+    var parcels = PDATA.map(function (a, n) { var tr = []; for (var i = 0; i < a[1]; i++) tr.push({ x: a[2], z: a[3] }); return { id: a[0], n: n, trees: tr, x: a[2], z: a[3], r: 6, d: Math.hypot(a[2], a[3]), vis: 0 }; });
+    F = { ready: true, flat: true, parcels: parcels, fields: {} };
+    return true;
+  }
   function initForest() {
-    var c3 = W.city3d; if (!c3 || !c3.landscape || !c3.landscape.group || !c3.camera) return false;
+    var c3 = W.city3d; if (!c3 || !c3.landscape || !c3.landscape.group || !c3.camera) return initFlat();
     var g = c3.landscape.group, inst = g.children.filter(function (o) { return o.isInstancedMesh; });
     var trunks = inst.filter(function (o) { return o.geometry && o.geometry.type === 'CylinderGeometry'; })[0];
     if (!trunks) return false;
@@ -451,6 +459,7 @@
   function woodGain(p) { try { return Math.floor(p.trees.length * W.nrate(ocak()) * 0.0325); } catch (e) { return p.trees.length * 300; } }
 
   function setTree(t, mode, frac) {
+    if (F.flat) return;
     var tr = F.trunks;
     if (mode === 'tree') { tr.setMatrixAt(t.i, t.m); t.parts.forEach(function (pt) { pt.mesh.setMatrixAt(pt.i, pt.m); }); }
     else {
@@ -463,6 +472,7 @@
     }
   }
   function field(p) {
+    if (F.flat) return null;
     if (F.fields[p.id]) return F.fields[p.id];
     var seg = 48, rings = 14, posA = [], col = [], idx = [], hAt = F.c3.landscape.heightAt, dir = Math.atan2(p.z, p.x);
     var cd = Math.cos(dir), sd = Math.sin(dir);
@@ -512,6 +522,7 @@
     f.crop.scale.set(1, .55 + q * .7, 1);
   }
   function applyVisuals(now) {
+    if (F.flat) return;
     if (!F.ready) return;
     var e = ek(); if (!e) return;
     F.parcels.forEach(function (p) {
@@ -580,6 +591,7 @@
     return l;
   }
   function placeMarks(now) {
+    if (F.flat) return;
     var l = markerLayer(); if (!l || !F.ready) return;
     var vis = W.tab === 'c'; l.hidden = !vis; if (!vis) return;
     var cv = F.c3.renderer.domElement, rect = cv.getBoundingClientRect(), hr = l.getBoundingClientRect();

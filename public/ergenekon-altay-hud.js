@@ -509,7 +509,7 @@
     }
     var tb = card.querySelector(':scope>.ah-takb');
     if (!tb) { tb = D.createElement('button'); tb.type = 'button'; tb.className = 'ah-takb'; tb.addEventListener('click', function (ev) { ev.stopPropagation(); R.tak = !R.tak; monMark(); }); var at = card.querySelector(':scope>.ah-matk'); card.insertBefore(tb, at || null); }
-    var lbl = R.tak ? '‹ Geri' : '☾ Taktik'; if (tb.textContent !== lbl) tb.textContent = lbl;
+    var lbl = R.tak ? '‹ Geri' : '☾ Taktik'; if (tb.__lbl !== lbl) { tb.__lbl = lbl; tb.textContent = lbl; } /* 30.11: simge katmanı metni değiştirince sonsuz döngü oluyordu */
   }
   function monWatch() {
     var m = D.getElementById('mapi'); if (!m || m.__ahmo) return; m.__ahmo = 1;

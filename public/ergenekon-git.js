@@ -16,6 +16,7 @@
   // haritada bir hedefe kaydır ve kartını aç
   function mapTarget(pick) {
     if (W.tab !== 'm') { var wb = D.getElementById('ek-world'); if (wb && wb.offsetWidth) wb.click(); else tabGo('m'); }
+    if (W.ekMap) { var T0 = W.ekMap.targets(), t0 = pick(T0, W.ekMap.view()); if (t0) W.ekMap.focus(t0.kind, t0.index); return; } /* 30.11: 2.5D harita */
     var tries = 0;
     (function go() {
       var w = W.world3d, T = w && w.pveTargets, t = T && pick(T, w);

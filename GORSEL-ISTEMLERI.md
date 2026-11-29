@@ -142,3 +142,9 @@ Tarz: yarı gerçekçi, elle boyanmış, King of Altay şehir görüntüleri gib
 4. `dekor_kayin_1.webp` — 512x512 #00FF00: tek huş/kayın ağacı, aynı açı.
 5. `dekor_cali_1.webp` — 256x256 #00FF00: alçak çalı öbeği.
 6. Alt menü simgeleri (aynı boyalı tarz, 256x256 #00FF00, tek nesne): `ikon_miğfer` (Kahramanlar), `ikon_canta` (deri heybe), `ikon_mektup` (mühürlü mektup), `ikon_kalkan` (Boy, kurt başlı kalkan), `ikon_harita` (Dünya, rulo harita).
+
+## Dünya haritası av hayvanları (30 Kasım 2026) — 2.5D harita için
+Tarz: mevcut `canavar_01.webp` (kurt) ve `canavar_02.webp` (ayı) ile aynı: yarı gerçekçi, elle boyanmış, karlı ortam, hafif yukarıdan (25°) yandan bakış, sağa dönük, tek hayvan, gölge yok, 512x512, #00FF00 zemin. Yazı yok.
+Dosyalar: `hayvan_geyik` (ala geyik, büyük boynuz), `hayvan_karaca`, `hayvan_tilki` (kızıl tilki), `hayvan_domuz` (yaban domuzu), `hayvan_pars` (kar parsı), `hayvan_vasak`, `hayvan_kartal` (kanatları açık, kayada), `hayvan_at` (yaban atı sürüsünden 2 at), `hayvan_keci` (dağ keçisi), `hayvan_mamut` (bozkır mamutu).
+Gelince: yeşil zemini temizle, 320x320 WebP yap, `ergenekon-altay-harita.js` içindeki `FAUNA` eşlemesine ekle.
+

@@ -176,6 +176,7 @@
   function goSource(k) {
     var i = bestTarget(k); if (i < 0) return false;
     var o = document.getElementById('ek-forge'); if (o) o.remove();
+    if (W.ekMap) { W.ekMap.focus('monster', i); return true; } /* 30.11: 2.5D harita */
     var tries = 0, go = function () {
       var w = W.world3d, t = w && w.pveTargets && w.pveTargets.filter(function (x) { return x.kind === 'monster' && x.index === i; })[0];
       if (!w || !t || !w.controls || W.tab !== 'm') { if (++tries < 30) setTimeout(go, 200); return; }

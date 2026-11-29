@@ -22,10 +22,11 @@
 
   /* ---------- kamera ---------- */
   function flyTo(wx, wz) {
+    if (W.ekMap) { W.ekMap.center(wx, wz); return; } /* 30.11: 2.5D harita: mantıksal koordinat */
     var w = W.world3d; if (!w || !w.controls) return; var c = w.controls, cam = w.camera, sx = c.target.x, sz = c.target.z, p0 = cam.position.clone(), t0 = performance.now();
     (function step(now) { var e = Math.min(1, (now - t0) / 600), q = e < .5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2, nx = sx + (wx - sx) * q, nz = sz + (wz - sz) * q; cam.position.set(p0.x + nx - sx, p0.y, p0.z + nz - sz); c.target.set(nx, c.target.y, nz); c.update(); if (e < 1) requestAnimationFrame(step); })(t0);
   }
-  function nodeWorld(n) { var w = W.world3d, t = w && w.pveTargets && w.pveTargets.filter(function (x) { return x.kind === 'node' && x.index === n; })[0]; return t ? [t.worldX, t.worldZ] : null; }
+  function nodeWorld(n) { if (W.ekMap) { try { return W.pos(n); } catch (e) { return null; } } var w = W.world3d, t = w && w.pveTargets && w.pveTargets.filter(function (x) { return x.kind === 'node' && x.index === n; })[0]; return t ? [t.worldX, t.worldZ] : null; }
 
   /* ---------- 101 · 105) birlik durum şeridi ---------- */
   var ST = { el: null };
@@ -41,7 +42,7 @@
         if (b.dataset.stHub) { openHub(); return; }
         if (b.dataset.stAll) { if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.classList.add('ask'); b.innerHTML = '↩ ?'; setTimeout(function () { if (b.isConnected) { b.dataset.ok = ''; b.classList.remove('ask'); b.innerHTML = '↩ Tümü'; } }, 2500); return; }
           (S().sq || []).forEach(function (q, j) { if (q.st === 1 || q.st === 2) try { W.recall(j); } catch (e) {} }); save(); rer(); ST.el.__ekh = ''; return; }
-        var q = S().sq[+b.dataset.sq]; if (!q) return; var p = q.n >= 0 ? nodeWorld(q.n) : null; if (p) flyTo(p[0], p[1]); else if (W.world3d && W.world3d.selfPosition) flyTo(W.world3d.selfPosition.x, W.world3d.selfPosition.z);
+        var q = S().sq[+b.dataset.sq]; if (!q) return; var p = q.n >= 0 ? nodeWorld(q.n) : null; if (p) flyTo(p[0], p[1]); else if (W.ekMap) flyTo(50, 50); else if (W.world3d && W.world3d.selfPosition) flyTo(W.world3d.selfPosition.x, W.world3d.selfPosition.z);
       });
     }
     var act = (s.sq || []).map(function (q, j) { return { q: q, j: j }; }).filter(function (x) { return x.q.st > 0; }), fold = !!ek().stf;
@@ -89,7 +90,7 @@
 
   /* ---------- 132) bölgeye göre ganimet ---------- */
   var ZN = { el: null };
-  function camLogical() { var w = W.world3d, h = w && w.selfPosition; if (!w || !w.controls || !h) return null; var t = w.controls.target; return { x: (t.x - h.x) / 4 + 50, y: (t.z - h.z) / 4 + 50 }; }
+  function camLogical() { if (W.ekMap) { var t = W.ekMap.view().controls.target; return { x: t.x, y: t.z }; } var w = W.world3d, h = w && w.selfPosition; if (!w || !w.controls || !h) return null; var t = w.controls.target; return { x: (t.x - h.x) / 4 + 50, y: (t.z - h.z) / 4 + 50 }; }
   function zone() {
     var mapv = document.getElementById('mapv'), coord = document.getElementById('ek-coord');
     if (!mapv || W.tab !== 'm' || !coord || coord.hidden) { if (ZN.el) ZN.el.hidden = true; return; }
