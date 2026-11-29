@@ -35,8 +35,10 @@ Geçerli ChatGPT görsel istemleri: `GORSEL-ISTEMLERI.md` (`GORSEL-LISTESI.md` e
 - `npm test` (tests/*.mjs). Görsel kontrol: `public/` klasörünü yerel sunucuyla aç, Playwright ile 430x900 ekran görüntüsü al; şifre kapısı için `localStorage.eg_gate` özetini önceden yaz.
 
 ## Bekleyen (kullanıcı müdahalesi gerekli; sorduğunda hatırlat)
-- Supabase proje adresi + anon anahtarı (bulut kayıt, giriş, hile koruması, klan).
-- Ödeme (iyzico/Stripe), Google Play hesabı, premium fiyatı, topluluk kanal linki.
+- Supabase proje adresi + anon anahtarı (bulut kayıt, giriş, hile koruması, klan). **Kullanıcı 29.11: "şimdilik hafızada dursun, sonra yapacağız"** — kendiliğinden başlama, sorduğunda hatırlat.
+- **Gerçek cihaz kontrolü:** kullanıcı ayrıca ekran kaydı gönderecek; titreme/zıplama işlerinden sonra ondan iste.
+- Google Play: kullanıcıya göre "çok erken".
+- Ödeme (iyzico/Stripe), premium fiyatı, topluluk kanal linki.
 - **Bekleyen görseller** (istemler `GORSEL-ISTEMLERI.md` sonunda; kullanıcı müsait olunca ChatGPT'den getirecek, gelince yeşil zemini temizle, WebP yap, yerine koy):
   1. `zemin_cimen.webp` (seamless çimen dokusu) — oba zemininde kodla çizilen çimenin yerine (en büyük etki)
   2. `zemin_toprak.webp` (seamless toprak yol) — yollar ve yapı zeminleri

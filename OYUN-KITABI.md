@@ -257,6 +257,12 @@ Maliyet/süre tabloları: `public/upgrade-balance.js` (`ERGENEKON_UPGRADE_BALANC
 
 ---
 
+### 29 Kasım 2026 — Güç Yarışı, Gözcü görevleri, Kağan Fermanları (`public/ergenekon-ozellik.js`; kullanıcı içeriği bana bıraktı)
+Ortak: `u` = bir kafilenin saatlik toplaması = `nrate(maxLv) × 3`. Ödüller depo sınırına kadar. Hiçbir hak birikmez (gün/bekleme dolunca kaçan gider). PvP/altın/satın alma yok.
+- **Güç Yarışı** (Ocak 2+, sağ sütun "Yarış"; `s.ek.gy`): UTC gününe göre sırayla Yapı (her yapı seviyesi 100, Kor ara aşaması 20) · İlim (her araştırma seviyesi 100) · Av (canavar 20) · Toplama (u kadar toplama 50) · Talim (bir eğitim partisi `tb()` 100). Puan gün başındaki duruma göre farktır. Basamaklar 100/300/600 → odun ve et `u × 2/4/8`, demir bunun %10'u, toz 10/25/50, enerji iksiri 0/1/2.
+- **Gözcü görevleri** (Gözcü Kulesi 1+, binanın "Görevler" düğmesi; `s.ek.gz`): günde `min(6, 2 + ⌊Gözcü/5⌋)` görev, UTC gece yarısı yenilenir. Zamanlı (15/30/45/60 dk; aynı anda biri) ve av görevleri (başladıktan sonra 3/6 canavar). Ödül odun ve et `u × h` (zamanlı: h = 2 × saat; av: h = canavar/3), demir %15, toz `5 + 5h`.
+- **Kağan Fermanları** (Boy Obası 1+, binanın "Ferman" düğmesi; `s.ek.fm`): Bereket (4 sa üretim +%50, mutluluk −10, bekleme 24 sa) · Hasat (anında 2 saatlik üretim, mutluluk −5, 24 sa) · Usta (1 sa yapım hızı +%20, 23 sa) · Şifa (yaralıların %30'u iyileşir, 8 sa) · Toy (mutluluk +30, 24 sa). Wiki Şef Evi fermanlarının uyarlaması; puan/para yerine yalnız bekleme süresi.
+
 ## 13. Boy (klan) ve posta
 
 - Boy şimdilik yapay üyelerle yerel (`s.ek.boy`): ad, 24 Oğuz boyu tamgası, rütbeler Han/Bey/Alp/Er, haftalık katkı, sabit mesaj, engelleme. Gerçek oyuncular Supabase bağlanınca.

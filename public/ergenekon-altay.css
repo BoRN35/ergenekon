@@ -1615,3 +1615,15 @@ html body #pop .pb>.ph>button{position:absolute!important;left:10px!important;to
 html body #pop .pb>.ph>button::before{content:'‹';font:900 30px/1 Georgia,serif;color:#f3d68e;margin-top:-4px}
 html body .gt .gn,html body .gt .gb,html body .gt .gs{font-size:11px!important;padding:5px 3px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;letter-spacing:-.01em!important}
 #ah-nav>button i img.ah-pi{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
+/* 29.11: Güç Yarışı, Gözcü görevleri, Kağan Fermanları */
+.ah-gv .oz-ban{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:8px 10px;border-radius:9px;background:linear-gradient(180deg,#2c2418,#1a140c);border:1.5px solid #c8923a}
+.ah-gv .oz-ban img{width:46px;height:46px;object-fit:contain;flex:none}
+.ah-gv .oz-ban span{flex:1;min-width:0;display:flex;flex-direction:column}
+.ah-gv .oz-ban b{color:#ffe39a;font:900 16px 'Nunito',sans-serif}
+.ah-gv .oz-ban small{color:#d9c49a;font:700 11.5px 'Nunito',sans-serif}
+.ah-gv .oz-ban em{font-style:normal;color:#fff;font:900 22px/1 'Nunito',sans-serif;text-align:right}
+.ah-gv .oz-ban em small{display:block;color:#d9c49a;font:700 10px 'Nunito',sans-serif}
+.ah-gv .gv-t .oz-s{display:block;color:#6b4a22;font:700 11px/1.3 'Nunito',sans-serif;margin:1px 0 2px}
+.ah-gv .oz-foot{margin-top:8px;text-align:center;color:#d9c49a;font:700 11.5px 'Nunito',sans-serif}
+.ah-gv .gv-tm.oz-on{background:#1f6e5a!important;color:#e9fffa!important}
+html body .ah-gv .gv-go[disabled]{opacity:.45!important;filter:grayscale(.6)}

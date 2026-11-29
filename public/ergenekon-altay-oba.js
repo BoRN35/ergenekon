@@ -248,7 +248,7 @@
     R.el.addEventListener('wheel', function (e) { e.preventDefault(); R.x -= e.deltaX; R.y -= e.deltaY; clamp(); apply(); }, { passive: false });
   }
   /* seçim: ad şeridi + yuvarlak işlem düğmeleri (King of Altay gibi) */
-  var SPEC = { bilgelik: ['Araştır', 'book', function () { var t = D.querySelector('#tabs [data-t="r"]'); if (t) t.click(); else { W.tab = 'r'; W.render(); } }], kisla: ['Eğit', 'swords', function () { if (W.ekYapiPanel) W.ekYapiPanel('kisla'); }], sifa: ['Yaralı', 'swords', function () { if (W.ekYapiPanel) W.ekYapiPanel('sifa'); }] };
+  var SPEC = { bilgelik: ['Araştır', 'book', function () { var t = D.querySelector('#tabs [data-t="r"]'); if (t) t.click(); else { W.tab = 'r'; W.render(); } }], kisla: ['Eğit', 'swords', function () { if (W.ekYapiPanel) W.ekYapiPanel('kisla'); }], sifa: ['Yaralı', 'swords', function () { if (W.ekYapiPanel) W.ekYapiPanel('sifa'); }], gozcu: ['Görevler', 'compass', function () { if (W.ekGozcu) W.ekGozcu(); }], oba: ['Ferman', 'crown', function () { if (W.ekFerman) W.ekFerman(); }] };
   function openB(k, then) { W.BMK = k; W.selB = k; W.tab = 'c'; try { W.render(); } catch (e) {} if (then) setTimeout(function () { var b = D.querySelector('#ek-yapi [data-yk="' + then + '"]'); if (b) b.click(); }, 120); }
   function select(k) {
     if (!R.sel) { R.sel = D.createElement('div'); R.sel.className = 'ao-sel'; R.world.appendChild(R.sel); R.sel.addEventListener('pointerup', function (e) { e.stopPropagation(); }); R.sel.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); R.sel.addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (!b) return; e.stopPropagation(); var a = b.dataset.act, kk = R.sel.dataset.k; deselect(); if (a === 'npt') { npcAct(kk, b.dataset.nt); return; } if (a === 'up') openB(kk); else if (a === 'info') openB(kk, 'info'); else if (SPEC[kk]) SPEC[kk][2](kk); }); }
@@ -303,6 +303,7 @@
     if (D2 && D2.ready && RESI[k] != null) { try { if (D2.ready(k)) return ['bin', RESI[k] ? '<img src="' + IMGP + RESI[k] + '.webp" alt="">' : '<img src="./assets/interface/painted/t/coal.webp" alt="">', 'Topla']; } catch (e) {} }
     if (k === 'kisla' && !s.tq) return ['idle', '<i>' + svg('swords', 24) + '</i>', 'Eğit'];
     if (k === 'sifa' && !s.hq && s.wd && (s.wd[0] + s.wd[1] + s.wd[2]) > 0) return ['idle', '<i>' + svg('heart', 24) + '</i>', 'İyileştir'];
+    var OZ = W.ekOzellik; if (OZ) { try { if (k === 'gozcu' && OZ.gozcuHazir()) return ['fin', '<i>' + svg('check', 26) + '</i>', 'Görev']; } catch (e) {} }
     if (k === 'bilgelik') { if (s.rq && s.rq.left > 0 && s.rq.left <= 300 && F) return ['fin', '<i>' + svg('check', 26) + '</i>', 'Bitir']; if (!s.rq) return ['idle', '<i>' + svg('book', 24) + '</i>', 'Araştır']; }
     return null;
   }
@@ -316,8 +317,10 @@
   function bubbleTap(k, kind) {
     try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
     if (kind === 'bin') { if (W.ergenekonDurum && W.ergenekonDurum.collect) W.ergenekonDurum.collect(k); }
+    else if (kind === 'fin' && k === 'gozcu' && !(W.buildQueue && W.buildQueue('gozcu'))) { if (W.ekGozcu) W.ekGozcu(); }
     else if (kind === 'fin') { if (k === 'bilgelik') W.ekFinish.research(); else W.ekFinish.build(k); }
     else if (k === 'kisla' || k === 'sifa') { if (W.ekYapiPanel) W.ekYapiPanel(k); }
+    else if (k === 'gozcu') { if (W.ekGozcu) W.ekGozcu(); }
     else if (k === 'bilgelik') { var t = D.querySelector('#tabs [data-t="r"]'); if (t) t.click(); else { W.tab = 'r'; W.render(); } }
     try { W.save(); } catch (e) {}
     update();

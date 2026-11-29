@@ -36,7 +36,7 @@
 
   /* 26 Kasım: düz çizim simgeler yerine elle boyanmış simgeler (karikatür görünümü azaltır) */
   (function () { var P = './assets/interface/painted/t/', m = { cekic: 'anvil', kitap: 'astrolabe', migfer: 'trainingrack', balta: 'wood', bina: 'encampment', etkinlik: 'banner', topla: 'food', canta: 'bandages' };
-    for (var k in m) I[k] = '<img class="ah-pi" src="' + P + m[k] + '.webp" alt="">'; })();
+    for (var k in m) I[k] = '<img class="ah-pi" src="' + P + m[k] + '.webp" alt="">'; I.yaris = '<img class="ah-pi" src="./assets/img/ikon_guc.webp" alt="">'; })();
   /* ---------- Görevler penceresi: Bölüm (Ocak'ın bir sonraki seviyesine giden yol) + Günlük ---------- */
   function openBld(k) { closeOv(); W.BMK = k; W.selB = k; W.tab = 'c'; rer(); }
   function bname(k) { var b = (W.B || {})[k]; return b ? b.n : k; }
@@ -562,7 +562,7 @@
     // sol: boştaki işler
     R.left = el('div', 'ah-left');
     // sağ üst ve sağ alt
-    R.right = el('div', 'ah-right', '', [['hediye', 'Hediyeler'], ['bina', 'Binalar'], ['etkinlik', 'Etkinlik']].map(function (x) { return '<button type="button" data-ah="' + x[0] + '"><i>' + I[x[0]] + '</i><b>' + x[1] + '</b><em class="ah-hil" hidden></em></button>'; }).join(''));
+    R.right = el('div', 'ah-right', '', [['yaris', 'Yarış'], ['hediye', 'Hediyeler'], ['bina', 'Binalar'], ['etkinlik', 'Etkinlik']].map(function (x) { return '<button type="button" data-ah="' + x[0] + '"><i>' + I[x[0]] + '</i><b>' + x[1] + '</b><em class="ah-hil" hidden></em></button>'; }).join(''));
     R.act = el('div', 'ah-act', '', '<button type="button" data-ah="yardim"><i>' + I.yardim + '</i><b>Yardım et</b><em class="ah-bd" hidden></em></button><button type="button" data-ah="topla"><i>' + I.topla + '</i><b>Tümünü topla</b></button>');
     R.pw = el('div', 'ah-pw', '', '<span class="ah-pwv"><i>' + I.guc + '</i><b></b></span><span class="ah-er"><img src="./assets/img/ikon_erime.webp" alt=""><em></em></span>');
     R.toast = el('div', 'ah-toast'); R.toast.hidden = true;
@@ -586,6 +586,7 @@
     else if (k === 'gorev') gorevOpen();
     else if (k === 'bina') binaOpen();
     else if (k === 'hediye') lgOpen();
+    else if (k === 'yaris') { if (W.ekYaris) W.ekYaris(); }
     else if (k === 'etkinlik') tabGo('e');
     else if (k === 'ayar') tabGo('g');
     else if (k === 'yardim') { var n = (s.al && s.al.hq) || 0, h = D.getElementById('ek-hand'); if (n && h) { h.click(); toast('🤝 ' + n + ' boydaşa yardım edildi'); } else toast('Yardım bekleyen boydaş yok'); }
@@ -673,6 +674,7 @@
     bd(R.act.querySelector('[data-ah="yardim"]'), (s.al && s.al.hq) || '');
     var tg = D.querySelector('#ek-npcs [data-npc="tug"] .np-hil'), gh = R.right.querySelector('[data-ah="gorev"] .ah-hil'); if (gh) gh.hidden = !tg;
     var lgh = R.right.querySelector('[data-ah="hediye"] .ah-hil'), lgw = false; try { var ls = lgState(); lgw = ls.open && !ls.got; } catch (e) {} if (lgh) lgh.hidden = !lgw;
+    var yh = R.right.querySelector('[data-ah="yaris"] .ah-hil'); if (yh) { var yr = false; try { yr = W.ekOzellik.yarisHazir(); } catch (e) {} yh.hidden = !yr; }
     var th = R.right.querySelector('[data-ah="rtog"] .ah-hil'); if (th) th.hidden = !((tg || lgw) && R.right.classList.contains('ah-rc'));
   }
   /* 25 Kasım: TEK EKRAN — pencerelerde kaydırma yok.
