@@ -46,4 +46,5 @@ Geçerli ChatGPT görsel istemleri: `GORSEL-ISTEMLERI.md` (`GORSEL-LISTESI.md` e
   3. `dekor_cam_1/2.webp`, `dekor_kayin_1.webp`, `dekor_cali_1.webp` — ağaç/çalı çeşitleri (şu an dekor_agac_1/2/3 renk varyasyonu)
   4. Alt menü simgeleri: `ikon_canta`, `ikon_mektup`, `ikon_kalkan`, `ikon_harita` (şu an düz SVG/boyalı simge). Kahramanlar simgesi yapıldı: `ikon_migfer.webp` (kaynak `scripts/ikon_migfer.svg`, 30.11)
   5. `alp_boy.webp` — Alp profili büyük boydan resmi (kod hazır: varsa onu, yoksa alp.webp gösterir)
+  7. Karikatür kalanlar (istemler GORSEL-ISTEMLERI.md sonunda): **`kahraman_kubilay.webp` en acil**, sancaklar, `dekor_cadir`, `kale_zemin`, tüketim eşyaları (güveç, kitap, toz)
   6. Harita av hayvanları (`hayvan_*.webp`, istemler GORSEL-ISTEMLERI.md sonunda): geyik, karaca, tilki, yaban domuzu, kar parsı, vaşak, kartal, yaban atı, dağ keçisi, mamut — şu an haritada küçük madalyon rozet (kurt/ayı/boğa gerçekçi görselle eşlendi)

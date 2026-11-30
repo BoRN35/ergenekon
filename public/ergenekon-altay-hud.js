@@ -38,7 +38,9 @@
   (function () { var P = './assets/interface/painted/t/', m = { cekic: 'anvil', kitap: 'astrolabe', migfer: 'trainingrack', balta: 'wood', bina: 'encampment', etkinlik: 'banner', topla: 'food', canta: 'bandages' };
     for (var k in m) I[k] = '<img class="ah-pi" src="' + P + m[k] + '.webp" alt="">'; I.yaris = '<img class="ah-pi" src="./assets/img/ikon_guc.webp" alt="">';
     /* 30.11: Kahramanlar'a özel simge — Göktürk sivri miğferi, alında tunç kurt başı, at kılı tuğ, zincir zırh (kaynağı scripts/ikon_migfer.svg) */
-    I.kahraman = '<img class="ah-pi" src="./assets/img/ikon_migfer.webp" alt="">'; })();
+    I.kahraman = '<img class="ah-pi" src="./assets/img/ikon_migfer.webp" alt="">';
+    /* 30.11: alt menünün geri kalanı da aynı tarzda (kaynak scripts/ikon_*.svg): mühürlü mektup, kurt başlı kalkan, pusulalı harita; Oba = boyalı oba çadırları */
+    I.posta = '<img class="ah-pi" src="./assets/img/ikon_mektup.webp" alt="">'; I.boy = '<img class="ah-pi" src="./assets/img/ikon_kalkan.webp" alt="">'; I.dunya = '<img class="ah-pi" src="./assets/img/ikon_harita.webp" alt="">'; I.oba = '<img class="ah-pi" src="' + P + 'encampment.webp" alt="">'; })();
   /* ---------- Görevler penceresi: Bölüm (Ocak'ın bir sonraki seviyesine giden yol) + Günlük ---------- */
   function openBld(k) { closeOv(); W.BMK = k; W.selB = k; W.tab = 'c'; rer(); }
   function bname(k) { var b = (W.B || {})[k]; return b ? b.n : k; }

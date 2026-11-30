@@ -148,3 +148,12 @@ Tarz: mevcut `canavar_01.webp` (kurt) ve `canavar_02.webp` (ayı) ile aynı: yar
 Dosyalar: `hayvan_geyik` (ala geyik, büyük boynuz), `hayvan_karaca`, `hayvan_tilki` (kızıl tilki), `hayvan_domuz` (yaban domuzu), `hayvan_pars` (kar parsı), `hayvan_vasak`, `hayvan_kartal` (kanatları açık, kayada), `hayvan_at` (yaban atı sürüsünden 2 at), `hayvan_keci` (dağ keçisi), `hayvan_mamut` (bozkır mamutu).
 Gelince: yeşil zemini temizle, 320x320 WebP yap, `ergenekon-altay-harita.js` içindeki `FAUNA` eşlemesine ekle.
 
+## Karikatür kalan görseller (30 Kasım 2026) — öncelik sırasıyla
+Tarz hepsinde: mevcut `kahraman_mete.webp` / `canavar_01.webp` gibi yarı gerçekçi, elle boyanmış, düşük doygunluk; karikatür değil. Yazı yok.
+
+1. `kahraman_kubilay.webp` — 512x640, #00FF00 zemin. **Şu anki resim tamamen karikatür (en acil).** İstem: "Kubilay Han, 13. yüzyıl Moğol-Türk hükümdarı, göğüsten yukarı portre, hafif yandan. Kürk yakalı koyu lacivert ipek kaftan, altın işlemeli göğüslük, başında kürk kenarlı sivri başlık. Olgun yaşta, ince bıyık ve sakal, ciddi bakış. Yarı gerçekçi elle boyanmış dijital resim, diğer kahraman portreleriyle aynı ışık (sol üstten sıcak), karikatür değil."
+2. `dekor_bayrak_kirmizi.webp`, `dekor_bayrak_mavi.webp` — 256x512, #00FF00: ahşap direkte kumaş Göktürk sancağı (kızıl / gök mavisi), ortada tunç kurt başı, kumaş hafif dalgalı ve eskimiş, gerçekçi doku.
+3. `dekor_cadir.webp` — 512x512, #00FF00: keçe göçebe çadırı (otağ), kirli beyaz keçe, ahşap kapı, ip bağlar, hafif kar, gerçekçi.
+4. `kale_zemin.webp` — 1024x1024 seamless: sıkıştırılmış toprak ve taş döşeme avlu dokusu (şu an düz yeşil eşkenar dörtgen).
+5. `tuketim_guvec.webp`, `tuketim_kitap.webp`, `tuketim_toz.webp` — 256x256, #00FF00: toprak güveç (et yemeği, buhar), deri ciltli eski kitap (tunç köşelikli), keten kese içinde parlayan toz; doygunluk düşük, gerçekçi.
+
