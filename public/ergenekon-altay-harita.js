@@ -186,7 +186,7 @@
   function clamp() { var b = bounds(); R.s = Math.max(b.min, Math.min(b.max, R.s)); var ww = WS * R.s; R.x = ww <= b.w ? (b.w - ww) / 2 : Math.min(0, Math.max(b.w - ww, R.x)); R.y = ww <= b.h ? (b.h - ww) / 2 : Math.min(0, Math.max(b.h - ww, R.y)); }
   function apply() {
     R.world.style.transform = 'translate3d(' + R.x.toFixed(1) + 'px,' + R.y.toFixed(1) + 'px,0) scale(' + R.s.toFixed(4) + ')';
-    var iv = Math.max(1, Math.min(1.4, .7 / R.s)).toFixed(2); if (R.isv !== iv) { R.isv = iv; R.ents.style.setProperty('--is', iv); } /* --is kaydırılan katmanda değil: orada her karede tüm etiketler yeniden hesaplanıyordu */ // yalnız ölçek değişince (tüm etiketler yeniden hesaplanır)
+    var iv = Math.max(1, Math.min(1.4, .7 / R.s)).toFixed(2); if (R.isv !== iv) { R.isv = iv; R.ents.style.setProperty('--is', iv); R.ents.style.setProperty('--bs', (1 / R.s).toFixed(3)); } /* --bs: baloncuk ekranda hep aynı boyda */ /* --is kaydırılan katmanda değil: orada her karede tüm etiketler yeniden hesaplanıyordu */ // yalnız ölçek değişince (tüm etiketler yeniden hesaplanır)
     hud(); cullSoon();
   }
   /* ekran dışındaki hedefler gizlenir (çizim, stil ve dokunma hesabı yalnız görünenler için); kenarda bir ekran payı */
@@ -200,7 +200,7 @@
   function hud() {
     if (!R.home) return; var b = bounds(), hx = R.x + px(50) * R.s, hy = R.y + (px(50) - 120) * R.s, cx = (b.w / 2 - R.x) / R.s / U + M0, cy = (b.h * .46 - R.y) / R.s / U + M0;
     var t = 'X:' + Math.round(cx * 10) + '  Y:' + Math.round(cy * 10), sp = R.co.lastChild; if (sp.textContent !== t) sp.textContent = t;
-    var out = (hx < 20 || hx > b.w - 20 || hy < 90 || hy > b.h - 150) && !D.querySelector('.ek-ov') && !D.body.classList.contains('hm-info'); /* alttan pencere açıkken hedefi örtmesin */ if (R.home.hidden === out) R.home.hidden = !out; if (!out) return;
+    var out = (hx < 20 || hx > b.w - 20 || hy < 90 || hy > b.h - 150) && !D.querySelector('.ek-ov') && !D.body.classList.contains('hm-info') && !(R.pick >= 0); /* alttan pencere açıkken hedefi örtmesin */ if (R.home.hidden === out) R.home.hidden = !out; if (!out) return;
     var mx = b.w / 2, my = b.h / 2, dx = hx - mx, dy = hy - my, k = Math.min((b.w / 2 - 44) / Math.abs(dx || 1), (b.h / 2 - 120) / Math.abs(dy || 1)), x = mx + dx * k, y = my + dy * k;
     R.home.style.transform = 'translate(' + (x - 34).toFixed(0) + 'px,' + (y - 34).toFixed(0) + 'px)';
     R.home.lastChild.style.transform = 'rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(0) + 'deg)';
@@ -262,18 +262,21 @@
   function act(k) {
     var a = k.split(':'), t = a[0], i = +a[1], s = S();
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
-    if (t === 'n') { W.sel = i; W.selM = -1; openInfo(); rer(); }
+    if (t === 'n') { pick(i); }
     else if (t === 'm') { W.selM = i; W.sel = -1; openInfo(); rer(); }
     else if (t === 'r') { W.selM = (W.RIFT_OFFSET || 1000) + i; W.sel = -1; openInfo(); rer(); }
     else if (t === 'p') { try { W.chest(i); } catch (e) {} rer(); }
     else if (t === 'tz') { try { W.tzGo(); } catch (e) {} rer(); }
     else if (t === 'kg') { try { W.ergenekonAv.openKurgan(a.slice(1).join(':')); } catch (e) {} }
-    else if (t === 'cv') { var q = s.sq[i]; if (q && q.n >= 0) { W.sel = q.n; W.selM = -1; openInfo(); rer(); } }
+    else if (t === 'cv') { var q = s.sq[i]; if (q && q.n >= 0) pick(q.n); }
     else if (t === 'me') tab('c');
     else if (t === 'T') tab('a');
   }
   function tap(el) {
     R.mark = null;
+    var hb = el && el.closest && el.closest('.hm-bub');
+    if (hb) { var bt = el.closest('[data-hb]'); if (bt && bt.dataset.hb === 'send' && R.pick >= 0) sendTo(R.pick); return; }
+    if (R.pick >= 0) { R.pick = -1; sync(); }
     var e = el && el.closest && el.closest('[data-mk]');
     if (e) { act(e.dataset.mk); return; }
     var tm = D.getElementById('tm'); if (tm && tm.classList.contains('world-detail-open')) { closeInfo(); W.sel = -1; W.selM = -1; rer(); }
@@ -367,7 +370,7 @@
     });
     for (var id in R.items) if (!seen[id]) { R.items[id].remove(); delete R.items[id]; }
     if (R.svg.__hm !== routes) { R.svg.__hm = routes; R.svg.innerHTML = routes; }
-    drawFog(R.fog); cull(); infoCls();
+    drawFog(R.fog); cull(); infoCls(); bubble();
   }
 
   /* ---------- oyunun haritası bu katmana bağlanır ---------- */
@@ -391,6 +394,41 @@
     return T;
   }
   function view() { var b = R.built ? bounds() : { w: 400, h: 600 }; return { controls: { target: { x: R.built ? (b.w / 2 - R.x) / R.s / U + M0 : 50, z: R.built ? (b.h * .46 - R.y) / R.s / U + M0 : 50 } } }; }
+  /* ---------- 01.12: madene dokununca altında küçük bilgi: yol, toplama süresi, saatlik verim + Gönder (büyük alt pencere yok) ---------- */
+  R.pick = -1;
+  var NAME = { odun: 'Orman', et: 'Av sahası', demir: 'Demir madeni', komur: 'Kömür madeni' };
+  var HI = { yol: '<svg viewBox="0 0 24 24" width="13" height="13"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 9v4l3 2M9 3h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    top: '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M5 19L15 9M12 4c4 0 7 2 8 6-3-2-6-2-8-1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    hiz: '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M4 18l6-6 4 4 6-8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
+  function rateOf(n) { // oyunun kendi toplama formülü (index.html tick, st===2) — saatlik
+    var s = S(); try { var e = W.evt ? W.evt() : {}; return W.nrate(n.lv) * (e.k === 'mine' ? 1.5 : 1) * W.pm() * (1 + 0.04 * ((s.rs && s.rs.mine) || 0) + W.hb('m')) * (1 + 0.06 * W.hl('mine')) *
+      (1 + .05 * ((s.rs && s.rs[{ odun: 'gatherwood', et: 'gathermeat', demir: 'gatheriron' }[n.t]]) || 0) + W.wosBonus({ odun: 'Wood', et: 'Meat', demir: 'Iron', komur: 'Coal' }[n.t] + ' Gathering Speed') + W.wosBonus('Gathering Speed')) * 3; }
+    catch (x) { try { return W.nrate(n.lv) * 3; } catch (y) { return 1; } }
+  }
+  function bubHtml(i) {
+    var s = S(), n = s.nodes && s.nodes[i]; if (!n) return '';
+    var mx = 1, t = 0, cap = 0; try { mx = W.maxLv(); } catch (e) {} try { t = W.mt(i); } catch (e) {} try { cap = W.marchCapacity(); } catch (e) {}
+    var r = rateOf(n), amt = Math.min(cap || n.res, n.res), gt = amt / Math.max(1, r) * 3600;
+    var idle = (s.sq || []).some(function (q) { return q.st === 0; }), busy = (s.sq || []).some(function (q) { return q.n === i && q.st > 0 && q.st < 4; });
+    var why = n.lv > mx ? 'Kilitli · Ocak Sv ' + (n.lv * 2 - 2) : n.rg > 0 ? 'Yenileniyor · ' + fm(n.rg) : n.res <= 0 ? 'Tükendi' : busy ? 'Kafilen burada' : !idle ? 'Boş kafile yok' : '';
+    return '<div class="hb-t"><b>' + (NAME[n.t] || 'Kaynak') + ' · Sv ' + n.lv + '</b><small>' + nf(n.res) + ' kaldı</small></div>' +
+      '<div class="hb-s"><span title="Yol">' + HI.yol + ft(t) + '</span><span title="Toplama">' + HI.top + ft(gt) + '</span><span title="Saatlik">' + HI.hiz + nf(r) + '/sa</span></div>' +
+      (why ? '<div class="hb-w">' + why + '</div>' : '<button type="button" class="hb-go" data-hb="send">Gönder</button>');
+  }
+  function bubble() {
+    if (!R.bub) { R.bub = D.createElement('div'); R.bub.className = 'hm-bub'; R.bub.hidden = true; R.ents.appendChild(R.bub); }
+    var i = R.pick, s = S(), n = i >= 0 && s.nodes && s.nodes[i];
+    if (!n) { if (!R.bub.hidden) R.bub.hidden = true; return; }
+    var q = at('n' + i, 50, 50), h = bubHtml(i); if (R.bub.__hm !== h) { R.bub.__hm = h; R.bub.innerHTML = h; }
+    var lt = px(q[0]).toFixed(0) + 'px', tp = (px(q[1]) + 40).toFixed(0) + 'px'; if (R.bub.style.left !== lt) R.bub.style.left = lt; if (R.bub.style.top !== tp) R.bub.style.top = tp;
+    if (R.bub.hidden) R.bub.hidden = false;
+  }
+  function pick(i) {
+    goMap(function () { closeInfo(); W.sel = -1; W.selM = -1; R.mark = null; R.pick = i; var q = at('n' + i, 50, 50); center(q[0], q[1], true, .38); sync(); });
+  }
+  function sendTo(i) {
+    try { W.send(i); } catch (e) {} R.pick = -1; try { W.save(); } catch (e) {} rer(); sync();
+  }
   function goMap(then) { if (W.tab !== 'm') tab('m'); var n = 0; (function wait() { if (W.tab === 'm' && R.built) { then(); return; } if (++n < 30) setTimeout(wait, 150); })(); }
   function focus(kind, index) {
     goMap(function () {
@@ -406,7 +444,7 @@
       var md = D.querySelector('.ek-ov .ek-modal,.ek-ov .yk-card'), mt = R.el.getBoundingClientRect().top, top = md ? md.getBoundingClientRect().top : mt + (BH || 600), vis = Math.max(80, Math.min(BH || 600, top - mt));
       R.mark = (kind === 'node' ? 'n' : 'm') + index; center(t.worldX, t.worldZ, true, Math.max(.08, (vis / 2 + 10) / (BH || 600))); sync(); });
   }
-  W.ekMap = { center: function (x, y) { W.ekGoLogical(x, y); }, home: function () { W.ekGoLogical(50, 50); }, focus: focus, show: show, targets: targets, at: at, view: view, state: R, sync: function () { try { tick(); } catch (e) {} } };
+  W.ekMap = { center: function (x, y) { W.ekGoLogical(x, y); }, home: function () { W.ekGoLogical(50, 50); }, focus: focus, show: show, pick: pick, targets: targets, at: at, view: view, state: R, sync: function () { try { tick(); } catch (e) {} } };
   /* 01.12 hız: zemin, oyun açıldıktan sonra ilk boş anda önceden boyanır (harita ilk açılışta beklemez) */
   var GC = null;
   function ground() { if (GC) return GC; var c = D.createElement('canvas'); c.className = 'hm-ground'; var t0 = performance.now(); paint(c); W.__ahMapPaint = Math.round(performance.now() - t0); return (GC = c); }
@@ -463,6 +501,13 @@
       '.hm-kg.rd .hm-nm{background:rgba(176,125,36,.85)}.hm-kg.fog{opacity:.75}',
       '.hm-terr>img{filter:grayscale(.35) brightness(.92) hue-rotate(10deg)}.hm-terr .hm-nm{font-size:10.5px}.hm-terr.won .hm-nm{background:rgba(176,125,36,.85)}',
       '.hm-cv{transition:transform .5s linear;cursor:pointer}',
+      '.hm-bub{position:absolute;left:0;top:0;z-index:40000;transform:translateX(-50%) scale(var(--bs,1));transform-origin:50% 0;min-width:200px;box-sizing:border-box;padding:8px 10px 9px;border-radius:11px;background:linear-gradient(180deg,rgba(42,44,50,.97),rgba(22,23,27,.97));border:1px solid #c99a52;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 5px 14px rgba(20,22,40,.55);color:#f1e4c6;font:700 12px/1.25 Nunito,system-ui,sans-serif;white-space:nowrap}',
+      '.hm-bub[hidden]{display:none}.hm-bub::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#c99a52}',
+      '.hb-t{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}.hb-t b{font:900 13.5px/1.2 Nunito,system-ui,sans-serif;color:#ffe3a0}.hb-t small{font:700 11px/1 Nunito,system-ui,sans-serif;color:#b9b2a2}',
+      '.hb-s{display:flex;gap:10px;margin-bottom:8px}.hb-s span{display:inline-flex;align-items:center;gap:3px;font:800 12px/1 Nunito,system-ui,sans-serif}.hb-s span svg{color:#5fc9c0}.hb-s span+span svg{color:#f0a040}.hb-s span+span+span svg{color:#e9be5c}',
+      'html body .hm-bub .hb-go{display:block;width:100%!important;height:34px!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:8px!important;border:1px solid #8a5a12!important;background:linear-gradient(180deg,#ffd77a,#e0a93a 55%,#b67a1c)!important;color:#3a2206!important;font:900 14px/1 Nunito,system-ui,sans-serif!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 4px rgba(0,0,0,.4)!important}',
+      'html body .hm-bub .hb-go:active{transform:translateY(1px);box-shadow:inset 0 3px 5px rgba(0,0,0,.35)!important}',
+      '.hb-w{padding:5px 0 1px;text-align:center;color:#f0a040;font:800 12px/1.2 Nunito,system-ui,sans-serif}',
       '.hm-ico>img{border-radius:50%;box-shadow:0 4px 10px rgba(60,64,110,.45)}',
       '.hm-tools-x{position:absolute;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;display:flex;flex-direction:column;gap:8px}',
       '.hm-tools-x button{width:46px;height:46px;min-height:0;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid #c99a4e;background:rgba(20,34,40,.88);color:#f2e2bf;box-shadow:0 3px 10px rgba(0,0,0,.45)}',

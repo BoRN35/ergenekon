@@ -31,6 +31,29 @@
   /* ---------- 101 · 105) birlik durum şeridi ---------- */
   var ST = { el: null };
   function stLabel(q) { return q.st === 1 ? '➜' : q.st === 2 ? '⛏️' : q.st === 3 ? '↩' : q.st === 4 ? '🧭' : '·'; }
+  /* 01.12: 2.5D haritada kol şeridi (kullanıcı: çizgiler, Tümü, Seferler gereksiz) — yalnız yoldaki kollar: kaynak resmi, durum, süre, ince ilerleme.
+     Dokununca haritada o kola gider. Geri çağırma hedef panelindeki "Kafileler" sekmesinde. */
+  var MS_IC = { 1: '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M4 12h12M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    2: '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M5 19L15 9M12 4c4 0 7 2 8 6-3-2-6-2-8-1M14 9l2-2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    3: '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M20 12H8M12 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    4: '<svg viewBox="0 0 24 24" width="13" height="13"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 9l-2 4-4 2 2-4z" fill="currentColor"/></svg>' };
+  var PK = { odun: 'wood', et: 'food', demir: 'ore', komur: 'coal' };
+  function msPic(n) { var h = ''; try { if (n && W.paintedGameIconHtml) h = W.paintedGameIconHtml(PK[n.t] || 'wood', 'ms-pi'); } catch (e) {} return h || '<span class="ms-pi ms-sc">' + MS_IC[4] + '</span>'; }
+  function mapStrip(act, mapv) {
+    var s = S(), h = act.map(function (x) {
+      var q = x.q, n = q.n >= 0 && s.nodes[q.n], t = 1, left = q.left || 0, f = 0;
+      try { t = q.n >= 0 ? W.mt(q.n) : (W.expT ? W.expT() : 120); } catch (e) {}
+      if (q.st === 2) { var cap = q.capacity || 1; left = Math.max(0, (cap - (q.cargo || 0)) / Math.max(1, gatherRate(n)) * 3600); f = (q.cargo || 0) / cap; }
+      else if (q.st === 1) f = 1 - left / Math.max(1, t); else if (q.st === 3) f = 1 - left / Math.max(1, t); else f = 1 - left / Math.max(1, t);
+      f = Math.max(0, Math.min(1, f));
+      return '<button type="button" class="ms st' + q.st + '" data-sq="' + x.j + '">' + msPic(n) + '<span class="ms-r"><b><i>' + (MS_IC[q.st] || '') + '</i>' + ft(Math.max(0, left)) + '</b><em><u style="width:' + Math.round(f * 100) + '%"></u></em></span></button>';
+    }).join('');
+    if (ST.el.__ekh !== h) { ST.el.__ekh = h; ST.el.innerHTML = h; }
+    var hide = !act.length || !!document.querySelector('.ek-ov') || document.body.classList.contains('hm-info');
+    if (ST.el.hidden !== hide) ST.el.hidden = hide;
+    if (!ST.el.classList.contains('ms-on')) ST.el.classList.add('ms-on');
+    var top = Math.round(mapv.getBoundingClientRect().top + 64) + 'px'; if (ST.el.style.top !== top) ST.el.style.top = top;
+  }
   function strip() {
     var mapv = document.getElementById('mapv'), s = S();
     if (!mapv || W.tab !== 'm') { if (ST.el) ST.el.hidden = true; return; }
@@ -45,6 +68,8 @@
         var q = S().sq[+b.dataset.sq]; if (!q) return; var p = q.n >= 0 ? nodeWorld(q.n) : null; if (p) flyTo(p[0], p[1]); else if (W.ekMap) flyTo(50, 50); else if (W.world3d && W.world3d.selfPosition) flyTo(W.world3d.selfPosition.x, W.world3d.selfPosition.z);
       });
     }
+    var act = (s.sq || []).map(function (q, j) { return { q: q, j: j }; }).filter(function (x) { return x.q.st > 0; }), fold = !!ek().stf;
+    if (W.ekMap) { mapStrip(act, mapv); return; }
     var act = (s.sq || []).map(function (q, j) { return { q: q, j: j }; }).filter(function (x) { return x.q.st > 0; }), fold = !!ek().stf;
     var h = '<button type="button" class="sp-fold" data-st-fold="1">' + (fold ? '🐎 ' + act.length + ' ›' : '‹') + '</button>';
     if (!fold) {

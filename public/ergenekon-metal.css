@@ -66,3 +66,23 @@ html body[data-game-page="m"] #ek-findov{background:rgba(8,6,4,.12)!important}
 html body #mapi.ah-mon .ah-mc>.ek-x5{margin:0!important;max-width:100%!important;box-sizing:border-box!important;padding-left:4px!important;padding-right:4px!important;overflow:hidden}
 html body #mapi.ah-mon .ah-mc{min-width:0!important}
 html body.hm-info #ah-act{display:none!important}
+
+/* ---------- 01.12 harita sade kol şeridi ---------- */
+html body #ek-strip.ms-on{left:6px!important;transform:none!important;overflow:visible!important;max-height:none!important;gap:6px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body #ek-strip.ms-on::-webkit-scrollbar{display:none}
+html body #ek-strip.ms-on .ms{position:relative;display:flex!important;align-items:center;gap:7px;width:118px!important;height:44px!important;min-height:0!important;margin:0!important;padding:4px 8px 4px 5px!important;box-sizing:border-box;border-radius:10px!important;
+  background:linear-gradient(180deg,rgba(44,46,52,.94),rgba(24,25,29,.94))!important;border:1px solid #a8783a!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 6px rgba(0,0,0,.45)!important;color:#f1e4c6!important;text-align:left}
+html body #ek-strip.ms-on .ms::after{display:none!important}
+html body #ek-strip.ms-on .ms .ms-pi{width:30px!important;height:30px!important;flex:none;display:inline-flex;align-items:center;justify-content:center}
+html body #ek-strip.ms-on .ms .ms-sc{color:#e3b86e}
+html body #ek-strip.ms-on .ms-r{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+html body #ek-strip.ms-on .ms-r b{display:flex;align-items:center;gap:3px;font:800 12.5px/1 'Nunito',system-ui,sans-serif;white-space:nowrap}
+html body #ek-strip.ms-on .ms-r b i{display:inline-flex;font-style:normal}
+html body #ek-strip.ms-on .ms-r em{display:block;height:4px;border-radius:2px;background:rgba(0,0,0,.6);overflow:hidden}
+html body #ek-strip.ms-on .ms-r em u{display:block;height:100%;border-radius:2px}
+html body #ek-strip.ms-on .st1 b i{color:#e9be5c}html body #ek-strip.ms-on .st1 em u{background:#e9be5c}
+html body #ek-strip.ms-on .st2 b i{color:#f0a040}html body #ek-strip.ms-on .st2 em u{background:#f0a040}
+html body #ek-strip.ms-on .st3 b i,html body #ek-strip.ms-on .st4 b i{color:#5fc9c0}html body #ek-strip.ms-on .st3 em u,html body #ek-strip.ms-on .st4 em u{background:#5fc9c0}
+html body #ek-strip.ms-on .ms:active{transform:translateY(1px)}
+/* haritada yapı kuyruğu çubuğu yok (kullanıcı: gereksiz) */
+html body[data-game-page="m"] #qp{display:none!important}
