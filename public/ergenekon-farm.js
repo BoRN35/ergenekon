@@ -22,7 +22,7 @@
 
   /* ================= 61) Kum Saati ================= */
   /* 5 tür kum saati: 1 dk · 5 dk · 30 dk · 1 sa · 8 sa. Eski kayıtlardaki m5/h1 sayıları olduğu gibi korunur. */
-  var KT = [['m1', 60, '1 dk'], ['m5', 300, '5 dk'], ['m30', 1800, '30 dk'], ['h1', 3600, '1 sa'], ['h8', 28800, '8 sa']];
+  var KT = [['m1', 60, '1 dk'], ['m3', 180, '3 dk'], ['m5', 300, '5 dk'], ['m30', 1800, '30 dk'], ['h1', 3600, '1 sa'], ['h8', 28800, '8 sa']]; // 1.12: 3 dk eklendi (kısa→uzun sırası korunur)
   var KD = {}; KT.forEach(function (t) { KD[t[0]] = t; });
   // küçük ödül (⏳) ve büyük ödül (⌛) türlere düşer; süre uzadıkça düşme oranı azalır
   var DROP_S = [['m1', 55], ['m5', 33], ['m30', 10], ['h1', 2]], DROP_B = [['m30', 50], ['h1', 42], ['h8', 8]];
@@ -32,6 +32,23 @@
   function addT(got) { var k = ks(), r = []; KT.forEach(function (t) { var n = got[t[0]] || 0; if (n > 0) { k[t[0]] += n; r.push(['⏳', t[2] + ' ×' + n]); } }); save(); return r; }
   function addKs(m5, h1) { var got = {}, i; for (i = 0; i < (m5 || 0); i++) { var a = roll(DROP_S); got[a] = (got[a] || 0) + 1; } for (i = 0; i < (h1 || 0); i++) { var b = roll(DROP_B); got[b] = (got[b] || 0) + 1; } return addT(got); }
   W.ekHourglass = { add: addKs, addT: addT, get: ks, total: ksTotal, types: KT, open: function () { openKs(); } };
+  /* 1.12 (kullanıcı kararı): canavar kestikçe çok düşük ihtimalle kum saati düşer; her av için tek zar, en çok bir kum saati.
+     Nadirliğe göre: 1 dk %4 · 3 dk %2 · 5 dk %1 · 30 dk %0,3 · 1 sa %0,1 · 8 sa %0,01 (toplam ≈ %7,4; av başına ortalama ≈ 0,35 dk). */
+  var KILL_DROP = [['h8', .0001, 'efsanevi'], ['h1', .001, 'destansı'], ['m30', .003, 'nadir'], ['m5', .01, 'seyrek'], ['m3', .02, 'sıradan'], ['m1', .04, 'sıradan']];
+  function killDrop() { var r = Math.random(), a = 0; for (var i = 0; i < KILL_DROP.length; i++) { a += KILL_DROP[i][1]; if (r < a) return KILL_DROP[i]; } return null; }
+  (function hookKs() {
+    if (typeof W.fight !== 'function' || !S()) { setTimeout(hookKs, 500); return; }
+    if (W.fight.__ekKs) return;
+    var o = W.fight, f = function (m) {
+      var s = S(), k0 = s && s.stat ? s.stat.kills || 0 : 0, out = o.apply(this, arguments);
+      try { s = S(); var n = (s.stat.kills || 0) - k0; for (var j = 0; j < n; j++) { var d = killDrop(); if (!d) continue;
+        var got = {}; got[d[0]] = 1; addT(got); var lb = KD[d[0]][2];
+        s.last = (s.last || '') + ' · ⏳ Kum saati ' + lb;
+        try { W.add('⏳ Kum saati düştü: ' + lb + ' (' + d[2] + ')'); } catch (x) {} } } catch (x) {}
+      return out;
+    };
+    for (var q in o) f[q] = o[q]; f.__ekKs = true; W.fight = f;
+  })();
   function timers() {
     var s = S(), B = W.B || {}, out = [];
     try { (W.buildQueues() || []).forEach(function (q) { if (q.left > 0) out.push({ id: 'b:' + q.k, e: (B[q.k] || {}).i || '🔨', n: (B[q.k] || {}).n || 'Yapı', q: q }); }); } catch (e) {}

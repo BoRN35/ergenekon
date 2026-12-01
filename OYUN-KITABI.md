@@ -335,3 +335,5 @@ Yeni oyun aynı kaydı okur/yazar ve §3–§14 kurallarını kendi motorunda (`
   Kum saati olarak verilir; yapı, araştırma, eğitim ve iyileştirmede kullanılır. Günlük pay birikmez (her gün yeniden), kazanılan kum saatleri çantada kalır.
 - **Toplama konforu:** Hepsini gönder (en iyi madenler), Tekrar gönder (son tür), Otomatik toplama (Ayarlar; yalnız oyun açıkken), bildirimler (kafile döndü, yapı bitti, depo doldu).
 - En iyi maden: sis dışında, kilitsiz, dolu, boş; önce en yüksek seviye, aynı seviyede bir sonraki Ocak için en çok eksik kaynak, sonra yakınlık.
+- **Kaynak hızları değişmez** (kullanıcı 1.12: "mevcut hızlar kalsın"; gelir çarpanı önerisi reddedildi).
+- **Avdan kum saati (1.12):** her öldürülen canavarda tek zar, en çok bir kum saati: 1 dk %4 (sıradan) · 3 dk %2 (sıradan) · 5 dk %1 (seyrek) · 30 dk %0,3 (nadir) · 1 sa %0,1 (destansı) · 8 sa %0,01 (efsanevi). Toplam ≈ %7,4; av başına ortalama ≈ 0,35 dk. Kum saati türlerine 3 dk eklendi (1/3/5/30 dk, 1/8 sa).
