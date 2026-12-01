@@ -55,3 +55,14 @@ html.altay body #ek-ao .ao-n{border:1px solid var(--tn)!important;border-radius:
 html.altay body #ek-ao .ao-md b{border:1px solid var(--tn)!important;box-shadow:inset 0 1px 0 rgba(255,220,160,.2),0 1px 3px rgba(0,0,0,.7)!important}
 html.altay body #ek-ao .ao-ban{border:1px solid #c99a52!important;box-shadow:inset 0 1px 0 rgba(255,220,160,.22),inset 0 0 0 1px rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.5)!important}
 html.altay body #ek-yapi .ya-sv{border:1px solid var(--tn)!important;box-shadow:inset 0 1px 0 rgba(255,220,160,.2)!important}
+
+/* ---------- 01.12 hız: arka plan bulanıklığı kapalı ----------
+   backdrop-filter, altındaki harita her kaydırıldığında GPU'ya bütün alanı yeniden bulanıklaştırtıyordu (telefonda kasma).
+   Yerine düz karartma. Haritadaki "Kaynak Ara" panelinin arkası açık kalır: bulunan hedef haritada altın halkayla görünür. */
+html body .ek-ov,html body #cp,html body #bk,html body #pop,html body :is(.account-overlay,.kurultay,.arena-overlay){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .ek-ov{background-color:rgba(8,6,4,.55)}
+html body[data-game-page="m"] #ek-findov{background:rgba(8,6,4,.12)!important}
+/* 01.12: haritada canavar kartı — ×5 düğmesi sağdan taşmasın; alttan bilgi paneli açıkken sağ alttaki yüzen düğmeler (Yardım et/Topla) ve obaya dönüş düğmesi gizli */
+html body #mapi.ah-mon .ah-mc>.ek-x5{margin:0!important;max-width:100%!important;box-sizing:border-box!important;padding-left:4px!important;padding-right:4px!important;overflow:hidden}
+html body #mapi.ah-mon .ah-mc{min-width:0!important}
+html body.hm-info #ah-act{display:none!important}

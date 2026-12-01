@@ -1681,3 +1681,6 @@ html body .mt-x{position:absolute;top:calc(env(safe-area-inset-top) + 14px);righ
 .gg-r[data-go]:not(.ok)::after,.ed-g[data-go]:not(.ok)::after{content:'›';position:absolute;right:6px;top:50%;transform:translateY(-50%);font:700 20px Georgia,serif;color:#e8c66a;opacity:.8;pointer-events:none}
 .gg-r[data-go]:not(.ok),.ed-g[data-go]:not(.ok){padding-right:22px!important}
 .gg-r[data-go]:not(.ok):active,.ed-g[data-go]:not(.ok):active,.o7-d[data-go]:active{filter:brightness(1.25)}
+/* 01.12: Kaynak Ara simgeleri boyalı görsel */
+.ek-fpw { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.ek-fpw > .painted-game-icon { width: 100% !important; height: 100% !important; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }

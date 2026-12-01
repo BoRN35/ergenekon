@@ -100,6 +100,7 @@
     var s = S(), res = document.getElementById('res');
     if (!s || !res || !res.firstElementChild) return;
     var kids = Array.prototype.slice.call(res.children);
+    kids.forEach(function (k) { var hb = !!k.querySelector('button'); if (k.classList.contains('ek-rbtn') !== hb) k.classList.toggle('ek-rbtn', hb); }); /* 01.12: CSS :has(button) yerine (her değişiklikte tüm sayfa img/b yeniden hesaplanıyordu) */
     var labels = ['odun', 'et', 'demir'];
     for (var i = 0; i < 3 && i < kids.length; i++) {
       if (!kids[i].querySelector('.ek-l')) kids[i].insertAdjacentHTML('afterbegin', '<span class="ek-l">' + RNAME[labels[i]] + '</span>');
@@ -329,6 +330,9 @@
   /* ---------- 3b) haritada kaynak arama (WOS: tür + seviye + sadece dolu) ---------- */
   var FS = { t: 'odun', lv: 1, full: true, hit: null, msg: '' };
   var FIND_T = [['et', 'Et'], ['odun', 'Odun'], ['komur', 'Kömür'], ['demir', 'Demir']];
+  /* 01.12: arama simgeleri üst çubuktakiyle aynı boyalı görseller (düz çizim yerine) */
+  var PKEY = { et: 'food', odun: 'wood', komur: 'coal', demir: 'ore' };
+  function rpic(r, size) { var h = ''; try { if (W.paintedGameIconHtml) h = W.paintedGameIconHtml(PKEY[r] || r, 'ek-fpic'); } catch (e) {} return h ? '<span class="ek-fpw" style="width:' + size + 'px;height:' + size + 'px">' + h + '</span>' : rsvg(r, size); }
   function maxL() { try { return Math.max(1, W.maxLv()); } catch (e) { return 10; } }
   function nodeLevels(t) { var s = S(), m = maxL(), out = {}; (s.nodes || []).forEach(function (n) { if (n && n.t === t && n.lv <= m) out[n.lv] = 1; }); return Object.keys(out).map(Number).sort(function (a, b) { return a - b; }); }
   function freeQueue() { var s = S(); return (s.sq || []).some(function (q) { return q.st === 0; }); }
@@ -345,11 +349,11 @@
   }
   function findHtml() {
     var lv = nodeLevels(FS.t); if (lv.length && lv.indexOf(FS.lv) < 0) FS.lv = lv.reduce(function (a, b) { return Math.abs(b - FS.lv) < Math.abs(a - FS.lv) ? b : a; });
-    var chips = FIND_T.map(function (x) { return '<button type="button" class="ek-fchip' + (FS.t === x[0] ? ' on' : '') + '" data-ek-ft="' + x[0] + '">' + rsvg(x[0], 34) + '<span>' + x[1] + '</span></button>'; }).join('');
+    var chips = FIND_T.map(function (x) { return '<button type="button" class="ek-fchip' + (FS.t === x[0] ? ' on' : '') + '" data-ek-ft="' + x[0] + '">' + rpic(x[0], 40) + '<span>' + x[1] + '</span></button>'; }).join('');
     var res = '';
     if (FS.hit !== null && FS.hit !== undefined) {
       var n = S().nodes[FS.hit], t = 0, cap = 0; try { t = W.mt(FS.hit); cap = W.marchCapacity(); } catch (e) {}
-      res = '<div class="ek-detail"><div class="ek-dt">' + rsvg(n.t, 40) + '<span><b>' + RNAME[n.t] + ' · Sv ' + n.lv + '</b><small>Kalan ' + nf(n.res) + ' · yol ' + W.ft(t) + ' · kafile yükü ' + nf(cap) + '</small></span></div>' +
+      res = '<div class="ek-detail"><div class="ek-dt">' + rpic(n.t, 40) + '<span><b>' + RNAME[n.t] + ' · Sv ' + n.lv + '</b><small>Kalan ' + nf(n.res) + ' · yol ' + W.ft(t) + ' · kafile yükü ' + nf(cap) + '</small></span></div>' +
         '<div class="ek-acts"><button type="button" class="ek-btn gold" data-ek-send="' + FS.hit + '"' + (freeQueue() ? '' : ' disabled') + '>' + (freeQueue() ? 'Kafile gönder' : 'Boş kafile yok') + '</button></div></div>';
     } else if (FS.msg) res = '<div class="ek-detail ek-empty-d"><p>' + esc(FS.msg) + '</p></div>';
     var range = lv.length ? '<input type="range" min="0" max="' + (lv.length - 1) + '" step="1" value="' + Math.max(0, lv.indexOf(FS.lv)) + '" data-ek-flv="' + lv.join(',') + '" aria-label="Seviye">' : '';
@@ -369,7 +373,7 @@
         var t = ev.target;
         if (t === o || t.closest('[data-ek-close]')) { o.remove(); return; }
         var c = t.closest('[data-ek-ft]'); if (c) { FS.t = c.getAttribute('data-ek-ft'); FS.hit = null; FS.msg = ''; o.innerHTML = findHtml(); return; }
-        if (t.closest('[data-ek-fsearch]')) { search(); o.innerHTML = findHtml(); return; }
+        if (t.closest('[data-ek-fsearch]')) { search(); o.innerHTML = findHtml(); if (FS.hit !== null && FS.hit !== undefined && W.ekMap && W.ekMap.show) W.ekMap.show('node', FS.hit); return; }
         var sd = t.closest('[data-ek-send]');
         if (sd && !sd.disabled) { try { W.send(+sd.getAttribute('data-ek-send')); } catch (e) {} o.remove(); try { persist(); rerender(); } catch (e) {} }
       });

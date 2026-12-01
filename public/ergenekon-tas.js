@@ -11,6 +11,7 @@
   paintT();
   /* pencere her saniye yeniden çizilse de giriş kayması yalnız ilk açılışta oynar (yanıp sönme olmaz) */
   new MutationObserver(function (ms) {
+    if (window.__mutSkip && window.__mutSkip(ms)) return; 
     for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) {
       var n = ms[i].addedNodes[j]; if (n.nodeType !== 1 || !n.matches || !n.matches('.yk-card,.ek-modal')) continue;
       var o = n.parentElement; if (!o || !o.classList.contains('ek-ov')) continue;
@@ -85,7 +86,7 @@
   }
   /* boyama öncesi: yeni eklenen düğümler aynı anda taşa çevrilir, yanıp sönme olmaz */
   new MutationObserver(function (ms) {
-    if (!H.classList.contains('tas')) return;
+    if (!H.classList.contains('tas')) return; if (window.__mutSkip && window.__mutSkip(ms)) return; 
     try {
       for (var i = 0; i < ms.length; i++) {
         var m = ms[i];
@@ -126,7 +127,7 @@
   function run(root) { try { (root || D).querySelectorAll(SEL).forEach(fit); } catch (e) {} }
   var pend = false;
   function soon() { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; run(); }); }
-  new MutationObserver(function () { run(); }).observe(D.documentElement, { childList: true, subtree: true, characterData: true }); // boyamadan önce: yazı bir kare büyük görünüp küçülmesin
+  new MutationObserver(function (ms) { if (window.__mutSkip && window.__mutSkip(ms)) return; run(); }).observe(D.documentElement, { childList: true, subtree: true, characterData: true }); // boyamadan önce: yazı bir kare büyük görünüp küçülmesin
   W.addEventListener('resize', function () { D.querySelectorAll(SEL).forEach(function (e) { e.__fitK = ''; }); soon(); });
   setInterval(run, 1500);
 })(window);

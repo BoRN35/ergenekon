@@ -92,6 +92,7 @@
   var ZN = { el: null };
   function camLogical() { if (W.ekMap) { var t = W.ekMap.view().controls.target; return { x: t.x, y: t.z }; } var w = W.world3d, h = w && w.selfPosition; if (!w || !w.controls || !h) return null; var t = w.controls.target; return { x: (t.x - h.x) / 4 + 50, y: (t.z - h.z) / 4 + 50 }; }
   function zone() {
+    if (W.ekMap) { if (ZN.el && !ZN.el.hidden) ZN.el.hidden = true; return; } /* 01.12: 2.5D haritada bölge şeridi yok (her yarım saniye ölçüm yapıyordu) */
     var mapv = document.getElementById('mapv'), coord = document.getElementById('ek-coord');
     if (!mapv || W.tab !== 'm' || !coord || coord.hidden) { if (ZN.el) ZN.el.hidden = true; return; }
     if (!ZN.el || !ZN.el.isConnected) { ZN.el = document.createElement('div'); ZN.el.id = 'ek-zone'; document.body.appendChild(ZN.el); }

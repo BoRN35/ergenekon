@@ -149,12 +149,12 @@ html body .yk-btn,html body .yk-main{white-space:nowrap!important;overflow:hidde
 html body #ek-sage{left:auto!important;max-width:min(320px,calc(100vw - 72px))!important}
 /* boy toplanması (Katıl): haritada üst kontrolleri ve sağ paneli örtmesin */
 @media (max-width:699px){
- html body:has(#tm:not([style*="none"])) #ek-rally{top:calc(env(safe-area-inset-top) + 246px)!important;bottom:auto!important;left:auto!important;right:6px!important;transform:none!important;padding:6px 10px 6px 6px!important;gap:6px!important}
- html body:has(#tm:not([style*="none"])) #ek-rally i{font-size:20px!important}
+ html body[data-game-page="m"] #ek-rally{top:calc(env(safe-area-inset-top) + 246px)!important;bottom:auto!important;left:auto!important;right:6px!important;transform:none!important;padding:6px 10px 6px 6px!important;gap:6px!important}
+ html body[data-game-page="m"] #ek-rally i{font-size:20px!important}
  html body:has(#tm:not([style*="none"])) #ek-hand{top:calc(env(safe-area-inset-top) + 186px)!important;bottom:auto!important}
 }
 @media (min-width:700px){
- html body:has(#tm:not([style*="none"])) #ek-rally{top:230px!important;bottom:auto!important;left:96px!important;right:auto!important;transform:none!important}
+ html body[data-game-page="m"] #ek-rally{top:230px!important;bottom:auto!important;left:96px!important;right:auto!important;transform:none!important}
  html body #mapv #ek-world{bottom:76px!important}
  html body:has(#tc:not([style*="none"]) #cityv) #ek-hand{bottom:calc(env(safe-area-inset-bottom) + 230px)!important;right:14px!important}
 }

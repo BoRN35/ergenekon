@@ -117,7 +117,7 @@
     var M = txMap(); if (n.nodeType === 3) { var raw = n.nodeValue, k = raw.trim(); if (k && M[k] != null && M[k] !== k) n.nodeValue = raw.replace(k, M[k]); }
   }
   function txTree(root) { if (!Object.keys(txMap()).length || !root) return; if (root.nodeType === 3) return txNode(root); var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) { var p = n.parentNode; if (p && /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)) continue; txNode(n); } }
-  function txStart() { if (TX.obs || !Object.keys(txMap()).length) return; txTree(document.body); TX.obs = new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === 'characterData') txNode(m.target); else m.addedNodes.forEach(txTree); }); }); TX.obs.observe(document.body, { childList: true, subtree: true, characterData: true }); }
+  function txStart() { if (TX.obs || !Object.keys(txMap()).length) return; txTree(document.body); TX.obs = new MutationObserver(function (ms) { if (window.__mutSkip && window.__mutSkip(ms)) return; ms.forEach(function (m) { if (m.type === 'characterData') txNode(m.target); else m.addedNodes.forEach(txTree); }); }); TX.obs.observe(document.body, { childList: true, subtree: true, characterData: true }); }
   function openTxt() {
     var M = txMap(), keys = Object.keys(M);
     var body = '<p class="ye-note">Ekranda görünen yazının tamamını sol kutuya yaz, sağa yenisini. Diller: Ayarlar → Dil.</p><div class="yt-list">' + keys.map(function (k, i) { return '<div class="yt-r"><input value="' + esc(k) + '" data-yt-k="' + i + '"><input value="' + esc(M[k]) + '" data-yt-v="' + i + '"><button type="button" data-yt-del="' + i + '">✕</button></div>'; }).join('') +

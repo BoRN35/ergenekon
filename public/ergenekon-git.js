@@ -71,7 +71,7 @@
     D.querySelectorAll('.ed-goals .ed-g:not([data-go])').forEach(function (r, i) { var k = ED[['av', 'top', 'yap', 'arz', 'kg', 'ars'][i]]; if (k) { r.setAttribute('data-go', k); r.setAttribute('role', 'button'); } });
     D.querySelectorAll('.o7 .o7-d:not([data-go])').forEach(function (r, i) { if (O7[i]) { r.setAttribute('data-go', O7[i]); r.setAttribute('role', 'button'); } });
   }
-  new MutationObserver(mark).observe(D.documentElement, { childList: true, subtree: true });
+  new MutationObserver(function (ms) { if (window.__mutSkip && window.__mutSkip(ms)) return; mark(); }).observe(D.documentElement, { childList: true, subtree: true });
   D.addEventListener('click', function (ev) {
     var r = ev.target.closest && ev.target.closest('[data-go]'); if (!r) return;
     if (ev.target.closest('button') && ev.target.closest('button') !== r) return; // ödül düğmesi kendi işini yapar

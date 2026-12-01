@@ -25,8 +25,12 @@
   var SWR = null, INSTALL = null;
   function swInit() {
     if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
-    navigator.serviceWorker.register('./sw.js').then(function (r) { SWR = r; }).catch(function () {});
-    navigator.serviceWorker.addEventListener('message', function (ev) { if (ev.data && ev.data.type === 'ek-update') updToast(); });
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (r) { SWR = r; }).catch(function () {});
+    navigator.serviceWorker.addEventListener('message', function (ev) { if (!ev.data) return; if (ev.data.type === 'ek-update') updToast(); if (ev.data.type === 'ek-reload') { try { save(); } catch (x) {} } });
+    /* 01.12: uzun süre açık kalan sekme geri gelince yeni sürüm aranır; yeni sürüm devraldığında ilk 15 sn içindeyse sessizce yenilenir, sonra "Yeni sürüm" düğmesi */
+    var T0 = Date.now(), reloaded = false, hadCtl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (reloaded || !hadCtl) return; if (Date.now() - T0 < 15000) { reloaded = true; try { save(); } catch (x) {} location.reload(); } else updToast(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && SWR) try { SWR.update(); } catch (x) {} });
   }
   function updToast() {
     if (document.getElementById('ek-upd')) return;
@@ -157,7 +161,7 @@
     }
   }
   function translateTree(root) { if (!I18.dict || !root) return; if (root.nodeType === 3) { tr(root); return; } tr(root); var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), n; while ((n = w.nextNode())) { if (n.nodeType === 1 && /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.tagName)) continue; tr(n); } }
-  function startObs() { if (I18.obs) return; I18.obs = new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === 'characterData') tr(m.target); else m.addedNodes.forEach(translateTree); }); }); I18.obs.observe(document.body, { childList: true, subtree: true, characterData: true }); }
+  function startObs() { if (I18.obs) return; I18.obs = new MutationObserver(function (ms) { if (window.__mutSkip && window.__mutSkip(ms)) return; ms.forEach(function (m) { if (m.type === 'characterData') tr(m.target); else m.addedNodes.forEach(translateTree); }); }); I18.obs.observe(document.body, { childList: true, subtree: true, characterData: true }); }
   function stopObs() { if (I18.obs) { I18.obs.disconnect(); I18.obs = null; } }
   function restoreAll() { location.reload(); }
   W.ekT = function (k) { return (I18.dict && I18.dict[k]) || k; };

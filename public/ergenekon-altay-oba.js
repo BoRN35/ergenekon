@@ -182,13 +182,16 @@
   /* ---------- sahne ---------- */
   var R = { el: null, world: null, s: .5, x: 0, y: 0, items: {}, built: false };
   function fit(keep) {
-    var host = R.el; if (!host) return; var w = host.clientWidth, h = host.clientHeight, ox = R.x, oy = R.y;
+    var host = R.el; if (!host) return; om(); var w = host.clientWidth, h = host.clientHeight, ox = R.x, oy = R.y;
     R.s = w < 700 ? w / 1000 : Math.max(w / WW, Math.min(.68, Math.max(.5, (w - 160) / 1000)));
     if (keep && R.built) { R.x = ox; R.y = oy; } else { R.x = w / 2 - CX * R.s; R.y = -(SL.ocak[1] - SL.ocak[2] * .9 - 170) * R.s + 60; }
     clamp(); apply();
   }
-  function clamp() { var w0 = R.el.clientWidth; if (w0 && WW * R.s < w0) R.s = w0 / WW; var w = R.el.clientWidth, h = R.el.clientHeight, ww = WW * R.s, wh = WH * R.s; R.x = ww <= w ? (w - ww) / 2 : Math.min(0, Math.max(w - ww, R.x)); R.y = Math.min(62, Math.max(h - wh - 96, R.y)); }
-  function apply() { R.world.style.transform = 'translate(' + R.x.toFixed(1) + 'px,' + R.y.toFixed(1) + 'px) scale(' + R.s.toFixed(4) + ')'; R.world.style.setProperty('--s', R.s.toFixed(4)); }
+  /* 01.12 hız: kap boyutu her harekette ölçülmez (ölçmek tüm obanın stilini yeniden hesaplatıyordu); boyut değişince güncellenir */
+  var OW = 0, OH = 0;
+  function om() { var w = R.el.clientWidth, h = R.el.clientHeight; if (w && h) { OW = w; OH = h; } }
+  function clamp() { if (!OW) om(); var w0 = OW; if (w0 && WW * R.s < w0) R.s = w0 / WW; var w = OW, h = OH, ww = WW * R.s, wh = WH * R.s; R.x = ww <= w ? (w - ww) / 2 : Math.min(0, Math.max(w - ww, R.x)); R.y = Math.min(62, Math.max(h - wh - 96, R.y)); }
+  function apply() { R.world.style.transform = 'translate(' + R.x.toFixed(1) + 'px,' + R.y.toFixed(1) + 'px) scale(' + R.s.toFixed(4) + ')'; var sv = R.s.toFixed(4); if (R.sv !== sv) { R.sv = sv; R.world.style.setProperty('--s', sv); } } /* --s yalnız ölçek değişince: tüm etiketler ona bağlı */
   function sprite(src, x, y, w, cls) {
     var im = D.createElement('img'); im.src = src; im.alt = ''; im.draggable = false; im.className = 'ao-sp' + (cls ? ' ' + cls : '');
     im.style.cssText = 'left:' + (x - w / 2) + 'px;top:' + (y - w * .86) + 'px;width:' + w + 'px;height:' + w + 'px;z-index:' + Math.round(y);
@@ -234,14 +237,14 @@
 
   /* ---------- dokunma: kaydır / yakınlaştır / seç ---------- */
   function input() {
-    var st = null, moved = false, vx = 0, vy = 0, lt = 0, lx = 0, ly = 0, raf = 0;
+    var st = null, moved = false, vx = 0, vy = 0, lt = 0, lx = 0, ly = 0, raf = 0, fq = 0;
     function glide() { if (Math.abs(vx) + Math.abs(vy) < .03) return; R.x += vx * 16; R.y += vy * 16; vx *= .93; vy *= .93; clamp(); apply(); raf = requestAnimationFrame(glide); }
     R.el.addEventListener('pointerdown', function (e) { if (st && st.id === e.pointerId) st = null; if (st && performance.now() - lt > 1500) st = null; if (st) return; cancelAnimationFrame(raf); vx = vy = 0; st = { x: e.clientX, y: e.clientY, ox: R.x, oy: R.y, id: e.pointerId, t: e.target }; moved = false; lx = e.clientX; ly = e.clientY; lt = performance.now(); try { R.el.setPointerCapture(e.pointerId); } catch (x) {} });
     R.el.addEventListener('pointermove', function (e) {
       if (!st || e.pointerId !== st.id) return; var dx = e.clientX - st.x, dy = e.clientY - st.y;
       if (!moved && Math.hypot(dx, dy) > 8) moved = true; if (!moved) return;
       var now = performance.now(), dt = Math.max(1, now - lt); vx = (e.clientX - lx) / dt; vy = (e.clientY - ly) / dt; lx = e.clientX; ly = e.clientY; lt = now;
-      R.x = st.ox + dx; R.y = st.oy + dy; clamp(); apply();
+      R.x = st.ox + dx; R.y = st.oy + dy; if (!fq) fq = requestAnimationFrame(function () { fq = 0; clamp(); apply(); }); /* kare başına bir kez */
     });
     function up(e) { if (!st || e.pointerId !== st.id) return; var was = st; st = null; if (!moved) tap(D.elementFromPoint(e.clientX, e.clientY) || was.t); else if (performance.now() - lt < 80) glide(); }
     R.el.addEventListener('pointerup', up); R.el.addEventListener('pointercancel', function () { st = null; }); R.el.addEventListener('lostpointercapture', function (e) { if (st && e.pointerId === st.id) st = null; });
@@ -384,7 +387,7 @@
     var vis = W.tab === 'c'; R.el.hidden = !vis; R.jobs.hidden = !vis || !R.jobs.innerHTML; if (!vis) return;
     if (R.el.parentNode !== D.getElementById('cityv')) { var cv = D.getElementById('cityv'); if (cv) { cv.insertBefore(R.el, cv.firstChild); cv.appendChild(R.jobs); } }
     if (now - last < 500) return; last = now;
-    var cw = R.el.clientWidth; if (cw && cw !== R.lw) { var first = !R.lw; R.lw = cw; if (!first) fit(); else { clamp(); apply(); } }
+    var cw = R.el.clientWidth; if (cw && (cw !== R.lw || !OW)) om(); if (cw && cw !== R.lw) { var first = !R.lw; R.lw = cw; if (!first) fit(); else { clamp(); apply(); } }
     try { update(); } catch (e) {}
   }
   requestAnimationFrame(loop);

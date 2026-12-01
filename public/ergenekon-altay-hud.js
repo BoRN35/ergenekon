@@ -802,7 +802,7 @@
     var tx = n.textContent || ''; PIC.lastIndex = 0; if (!EIR.test(tx) && !PIC.test(tx)) { EIR.lastIndex = 0; PIC.lastIndex = 0; return; } EIR.lastIndex = 0; PIC.lastIndex = 0;
     var w = D.createTreeWalker(n, NodeFilter.SHOW_TEXT), L = [], t; while ((t = w.nextNode())) L.push(t); L.forEach(eiText);
   }
-  new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === 'characterData') eiScan(m.target); else [].forEach.call(m.addedNodes, eiScan); }); })
+  new MutationObserver(function (ms) { if (window.__mutSkip && window.__mutSkip(ms)) return; ms.forEach(function (m) { if (m.type === 'characterData') eiScan(m.target); else [].forEach.call(m.addedNodes, eiScan); }); })
     .observe(D.documentElement, { childList: true, subtree: true, characterData: true });
   D.querySelectorAll(EIQ).forEach(eiScan);
   function awBtns(c) {
@@ -843,7 +843,7 @@
   var fitQ = false;
   function fitSoon() { if (fitQ) return; fitQ = true; Promise.resolve().then(function () { fitQ = false; fitAll(); }); }
   new MutationObserver(function (ms) {
-    for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t.closest && (t.closest('#ek-ao') || t.closest('.ah-pgr'))) continue; fitSoon(); return; }
+    for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t.nodeType !== 1) t = t.parentElement; if (!t || (t.closest && (t.closest('#ek-ao') || t.closest('#ah-map') || t.closest('.ah-pgr')))) continue; fitSoon(); return; }
   }).observe(D.documentElement, { childList: true, subtree: true });
   W.addEventListener('resize', function () { D.querySelectorAll(FIT).forEach(function (e) { e.__fz = ''; }); fitSoon(); });
   D.addEventListener('click', function (ev) {

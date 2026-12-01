@@ -7,6 +7,8 @@
   var W = window, D = document;
   if (W.__ahMap) return; W.__ahMap = 1;
   W.WORLD3D_ACTIVE = true; // eski SVG haritası çizilmez
+  /* 01.12 hız: sayfa geneli gözlemciler (taş tema, yazı sığdırma, simge, çeviri, git) harita içindeki değişiklikleri işlemez */
+  W.__mutSkip = function (ms) { for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t && t.nodeType !== 1) t = t.parentElement; if (!t || !t.closest || !t.closest('#ah-map')) return false; } return true; };
 
   var U = 40, M0 = -6, SPAN = 100 - 2 * M0, WS = SPAN * U; // mantıksal 0–100 → piksel; kenarda 6 birimlik dağ payı
   function px(v) { return (v - M0) * U; }
@@ -17,6 +19,8 @@
   var FILE = {};
   function nf(n) { try { return W.nf(n); } catch (e) { return String(Math.floor(n)); } }
   function ft(t) { try { return W.ft(t); } catch (e) { return Math.ceil(t) + ' sn'; } }
+  // haritadaki sayaçlar dakika hassasiyetinde (saniyelik değişim tüm sayfanın stilini her saniye yeniden hesaplatıyordu); kesin süre seçim panelinde
+  function fm(t) { t = Math.max(0, +t || 0); if (t < 60) return '<1dk'; if (t < 3600) return Math.ceil(t / 60) + 'dk'; var h = Math.floor(t / 3600), m = Math.ceil((t % 3600) / 60); return h + 'sa' + (m ? ' ' + m + 'dk' : ''); }
   function fogAt(x, y) { try { return typeof W.fog === 'function' && W.fog(x, y); } catch (e) { return false; } }
   function terrPos(i) { var a = (i * 60 + 30) * Math.PI / 180; return [50 + 46 * Math.cos(a), 50 + 46 * Math.sin(a)]; }
 
@@ -158,7 +162,7 @@
     css();
     R.el = D.createElement('div'); R.el.id = 'ah-map';
     R.world = D.createElement('div'); R.world.className = 'hm-world'; R.world.style.width = WS + 'px'; R.world.style.height = WS + 'px';
-    var c = D.createElement('canvas'); c.className = 'hm-ground'; var t0 = performance.now(); paint(c); W.__ahMapPaint = Math.round(performance.now() - t0); R.world.appendChild(c);
+    var c = ground(); R.world.appendChild(c);
     R.svg = D.createElementNS('http://www.w3.org/2000/svg', 'svg'); R.svg.setAttribute('class', 'hm-routes'); R.svg.setAttribute('viewBox', '0 0 ' + WS + ' ' + WS); R.svg.setAttribute('width', WS); R.svg.setAttribute('height', WS); R.world.appendChild(R.svg);
     R.fog = D.createElement('canvas'); R.fog.className = 'hm-fog'; R.world.appendChild(R.fog);
     R.ents = D.createElement('div'); R.ents.className = 'hm-ents'; R.world.appendChild(R.ents);
@@ -170,28 +174,43 @@
     R.co.addEventListener('click', function () { if (W.ekOpenFind) W.ekOpenFind(); });
     R.el.appendChild(R.home); R.el.appendChild(R.co);
     mv.insertBefore(R.el, mv.firstChild); mv.classList.add('has-world3d', 'ah-map');
-    input(); R.built = true;
+    input(); R.built = true; measure();
+    try { new ResizeObserver(function () { measure(); clamp(); apply(); }).observe(R.el); } catch (e) {}
     R.s = mv.clientWidth < 700 ? .74 : .9; /* 30.11: yakın açı (kullanıcı); uzaktakiler kaydırarak / ARA ile */ center(50, 50, false);
     return true;
   }
-  function bounds() { var w = R.el.clientWidth || 400, h = R.el.clientHeight || 600; return { w: w, h: h, min: Math.max(.58, w / WS, h / WS), max: 1.3 }; }
+  /* 01.12 hız: boyut her harekette ölçülmez (ölçmek tüm haritanın stilini yeniden hesaplatıyordu); yalnız boyut değişince */
+  var BW = 0, BH = 0;
+  function measure() { if (!R.el) return; var w = R.el.clientWidth, h = R.el.clientHeight; if (w && h) { BW = w; BH = h; } }
+  function bounds() { var w = BW || 400, h = BH || 600; return { w: w, h: h, min: Math.max(.58, w / WS, h / WS), max: 1.3 }; }
   function clamp() { var b = bounds(); R.s = Math.max(b.min, Math.min(b.max, R.s)); var ww = WS * R.s; R.x = ww <= b.w ? (b.w - ww) / 2 : Math.min(0, Math.max(b.w - ww, R.x)); R.y = ww <= b.h ? (b.h - ww) / 2 : Math.min(0, Math.max(b.h - ww, R.y)); }
-  function apply() { R.world.style.transform = 'translate(' + R.x.toFixed(1) + 'px,' + R.y.toFixed(1) + 'px) scale(' + R.s.toFixed(4) + ')'; R.world.style.setProperty('--is', Math.max(1, Math.min(1.4, .7 / R.s)).toFixed(3)); hud(); }
+  function apply() {
+    R.world.style.transform = 'translate3d(' + R.x.toFixed(1) + 'px,' + R.y.toFixed(1) + 'px,0) scale(' + R.s.toFixed(4) + ')';
+    var iv = Math.max(1, Math.min(1.4, .7 / R.s)).toFixed(2); if (R.isv !== iv) { R.isv = iv; R.ents.style.setProperty('--is', iv); } /* --is kaydırılan katmanda değil: orada her karede tüm etiketler yeniden hesaplanıyordu */ // yalnız ölçek değişince (tüm etiketler yeniden hesaplanır)
+    hud(); cullSoon();
+  }
+  /* ekran dışındaki hedefler gizlenir (çizim, stil ve dokunma hesabı yalnız görünenler için); kenarda bir ekran payı */
+  var cullT = 0, cullX = null;
+  function cullSoon() { if (cullT) return; cullT = setTimeout(function () { cullT = 0; cull(); }, 120); }
+  function cull() {
+    if (!R.built) return; var b = bounds(), m = Math.max(b.w, b.h) * .6, x0 = (-R.x - m) / R.s, x1 = (-R.x + b.w + m) / R.s, y0 = (-R.y - m) / R.s, y1 = (-R.y + b.h + m) / R.s;
+    for (var id in R.items) { var e = R.items[id], q = e.__xy; if (!q) continue; var off = q[0] < x0 || q[0] > x1 || q[1] < y0 || q[1] > y1; if (e.__off !== off) { e.__off = off; e.style.display = off ? 'none' : ''; } }
+  }
   // obaya uzaklık düğmesi (oba ekran dışındayken kenarda, yönünü gösterir) ve alt koordinat şeridi
   function hud() {
     if (!R.home) return; var b = bounds(), hx = R.x + px(50) * R.s, hy = R.y + (px(50) - 120) * R.s, cx = (b.w / 2 - R.x) / R.s / U + M0, cy = (b.h * .46 - R.y) / R.s / U + M0;
     var t = 'X:' + Math.round(cx * 10) + '  Y:' + Math.round(cy * 10), sp = R.co.lastChild; if (sp.textContent !== t) sp.textContent = t;
-    var out = hx < 20 || hx > b.w - 20 || hy < 90 || hy > b.h - 150; if (R.home.hidden === out) R.home.hidden = !out; if (!out) return;
+    var out = (hx < 20 || hx > b.w - 20 || hy < 90 || hy > b.h - 150) && !D.querySelector('.ek-ov') && !D.body.classList.contains('hm-info'); /* alttan pencere açıkken hedefi örtmesin */ if (R.home.hidden === out) R.home.hidden = !out; if (!out) return;
     var mx = b.w / 2, my = b.h / 2, dx = hx - mx, dy = hy - my, k = Math.min((b.w / 2 - 44) / Math.abs(dx || 1), (b.h / 2 - 120) / Math.abs(dy || 1)), x = mx + dx * k, y = my + dy * k;
     R.home.style.transform = 'translate(' + (x - 34).toFixed(0) + 'px,' + (y - 34).toFixed(0) + 'px)';
     R.home.lastChild.style.transform = 'rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(0) + 'deg)';
     var km = Math.round(Math.hypot(cx - 50, cy - 50) * 2) + 'km'; if (R.home.children[1].textContent !== km) R.home.children[1].textContent = km;
   }
   var anim = 0;
-  function center(lx, ly, smooth) {
+  function center(lx, ly, smooth, ry) {
     if (!R.built) { R.pend = [lx, ly]; return; }
     var b0 = bounds(); R.s = Math.max(b0.min, Math.min(b0.max, R.s));
-    var b = bounds(), op = D.getElementById('tm') && D.getElementById('tm').classList.contains('world-detail-open'), tx = b.w / 2 - px(lx) * R.s, ty = b.h * (op ? .3 : .46) - px(ly) * R.s;
+    var b = bounds(), op = D.getElementById('tm') && D.getElementById('tm').classList.contains('world-detail-open'), tx = b.w / 2 - px(lx) * R.s, ty = b.h * (ry || (op ? .3 : .46)) - px(ly) * R.s;
     cancelAnimationFrame(anim);
     if (!smooth) { R.x = tx; R.y = ty; clamp(); apply(); return; }
     var sx = R.x, sy = R.y, t0 = performance.now();
@@ -201,12 +220,14 @@
   /* ---------- dokunma: kaydır, iki parmakla yakınlaş, dokun = seç ---------- */
   function input() {
     var P = {}, n = 0, st = null, pin = null, moved = false, vx = 0, vy = 0, lt = 0, lx = 0, ly = 0, raf = 0;
-    function rel(e) { var r = R.el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    var OR = null; // kap konumu dokunuş başında bir kez okunur (her harekette okumak düzeni zorluyordu)
+    function rel(e) { if (!OR) { var r = R.el.getBoundingClientRect(); OR = [r.left, r.top]; } return [e.clientX - OR[0], e.clientY - OR[1]]; }
+    var fq = 0; function frame() { if (fq) return; fq = requestAnimationFrame(function () { fq = 0; clamp(); apply(); }); } // hareketler kare başına bir kez uygulanır
     function glide() { if (Math.abs(vx) + Math.abs(vy) < .03) return; R.x += vx * 16; R.y += vy * 16; vx *= .92; vy *= .92; clamp(); apply(); raf = requestAnimationFrame(glide); }
     function pinchStart() { var k = Object.keys(P), a = P[k[0]], b = P[k[1]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; pin = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s: R.s, wx: (m[0] - R.x) / R.s, wy: (m[1] - R.y) / R.s }; st = null; moved = true; }
     R.el.addEventListener('pointerdown', function (e) {
       if (e.target.closest('.hm-home,.hm-co')) return;
-      cancelAnimationFrame(raf); cancelAnimationFrame(anim); vx = vy = 0; P[e.pointerId] = rel(e); n = Object.keys(P).length;
+      cancelAnimationFrame(raf); cancelAnimationFrame(anim); vx = vy = 0; if (!Object.keys(P).length) OR = null; P[e.pointerId] = rel(e); n = Object.keys(P).length;
       try { R.el.setPointerCapture(e.pointerId); } catch (x) {}
       if (n === 1) { var p = P[e.pointerId]; st = { id: e.pointerId, x: p[0], y: p[1], ox: R.x, oy: R.y, t: e.target }; moved = false; lx = p[0]; ly = p[1]; lt = performance.now(); }
       else if (n === 2) pinchStart();
@@ -214,11 +235,11 @@
     R.el.addEventListener('pointermove', function (e) {
       if (!P[e.pointerId]) return; var p = P[e.pointerId] = rel(e);
       if (pin && Object.keys(P).length >= 2) { var k = Object.keys(P), a = P[k[0]], b = P[k[1]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], bd = bounds();
-        R.s = Math.max(bd.min, Math.min(bd.max, pin.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / pin.d)); R.x = m[0] - pin.wx * R.s; R.y = m[1] - pin.wy * R.s; clamp(); apply(); return; }
+        R.s = Math.max(bd.min, Math.min(bd.max, pin.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / pin.d)); R.x = m[0] - pin.wx * R.s; R.y = m[1] - pin.wy * R.s; frame(); return; }
       if (!st || e.pointerId !== st.id) return; var dx = p[0] - st.x, dy = p[1] - st.y;
       if (!moved && Math.hypot(dx, dy) > 8) moved = true; if (!moved) return;
       var now = performance.now(), dt = Math.max(1, now - lt); vx = (p[0] - lx) / dt; vy = (p[1] - ly) / dt; lx = p[0]; ly = p[1]; lt = now;
-      R.x = st.ox + dx; R.y = st.oy + dy; clamp(); apply();
+      R.x = st.ox + dx; R.y = st.oy + dy; frame();
     });
     function up(e) {
       if (!P[e.pointerId]) return; delete P[e.pointerId]; var left = Object.keys(P);
@@ -230,11 +251,12 @@
     R.el.addEventListener('wheel', function (e) { e.preventDefault(); if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX) * 2 && !e.shiftKey) { var p = rel(e), wx = (p[0] - R.x) / R.s, wy = (p[1] - R.y) / R.s, b = bounds(); R.s = Math.max(b.min, Math.min(b.max, R.s * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); R.x = p[0] - wx * R.s; R.y = p[1] - wy * R.s; } else { R.x -= e.deltaX; R.y -= e.deltaY; } clamp(); apply(); }, { passive: false });
   }
   function openInfo() {
-    var tm = D.getElementById('tm'); if (tm) tm.classList.add('world-detail-open');
+    var tm = D.getElementById('tm'); if (tm) tm.classList.add('world-detail-open'); infoCls();
     var j = D.querySelector('#tm .map-journal');
     if (j && !j.querySelector('#ek-jclose')) { var x = D.createElement('button'); x.id = 'ek-jclose'; x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Hedef bilgisini kapat'); x.addEventListener('click', closeInfo); j.appendChild(x); }
   }
-  function closeInfo() { var tm = D.getElementById('tm'); if (tm) tm.classList.remove('world-detail-open'); }
+  function closeInfo() { var tm = D.getElementById('tm'); if (tm) tm.classList.remove('world-detail-open'); infoCls(); }
+  function infoCls() { var tm = D.getElementById('tm'), on = !!(tm && W.tab === 'm' && tm.classList.contains('world-detail-open')); if (D.body.classList.contains('hm-info') !== on) D.body.classList.toggle('hm-info', on); }
   function rer() { try { W.render(); } catch (e) {} }
   function tab(t) { var b = D.querySelector('#tabs [data-t="' + t + '"]'); if (b && b.offsetWidth) b.click(); else { W.tab = t; if (t === 'c' || t === 'm') W.SC = t; rer(); } }
   function act(k) {
@@ -251,6 +273,7 @@
     else if (t === 'T') tab('a');
   }
   function tap(el) {
+    R.mark = null;
     var e = el && el.closest && el.closest('[data-mk]');
     if (e) { act(e.dataset.mk); return; }
     var tm = D.getElementById('tm'); if (tm && tm.classList.contains('world-detail-open')) { closeInfo(); W.sel = -1; W.selM = -1; rer(); }
@@ -273,17 +296,17 @@
       var p = [50, 50]; try { p = W.pos(i); } catch (e) {} if (fogAt(p[0], p[1])) return;
       var lk = n.lv > mx, dp = n.rg > 0, g = (s.sq || []).some(function (q) { return q.n === i && q.st === 2; });
       out.push({ id: 'n' + i, mk: 'n:' + i, x: p[0], y: p[1], w: 122, im: 'maden_' + (n.t === 'komur' ? 'demir' : n.t), cls: 'hm-node t-' + n.t + (lk ? ' lk' : '') + (dp ? ' dp' : '') + (W.sel === i ? ' on' : ''),
-        lv: n.lv, lvc: 'n' + (lk ? ' lk' : ''), sub: dp ? ft(n.rg) : '', gat: g });
+        lv: n.lv, lvc: 'n' + (lk ? ' lk' : ''), sub: dp ? fm(n.rg) : '', gat: g });
     });
     var X6 = W.X6, mk = s.mk || [];
     (W.M || []).forEach(function (d, m) {
       if (fogAt(d[3], d[4])) return; var az = false; try { az = X6.isAz(m); } catch (e) {}
       var lv = d[2] + (az ? 2 : 0), cd = mk[m] > 0, lk = lv > oc, base = d[5] !== undefined ? d[5] : m, mkd = W.ekIsMarked && W.ekIsMarked(m), fa = FAUNA[base] || (base < 12 ? ['canavar_' + (base < 9 ? '0' : '') + (base + 1), '', 132] : ['canavar_' + (base + 1), 'tok', 76]);
       out.push({ id: 'm' + m, mk: 'm:' + m, x: d[3], y: d[4], w: az ? Math.round(fa[2] * 1.25) : fa[2], im: fa[0], flip: d[3] > 50 && fa[1] !== 'tok', cls: 'hm-mon' + (fa[1] ? ' ' + fa[1] : '') + (lk ? ' lk' : '') + (cd ? ' cd' : '') + (az ? ' az' : '') + (mkd ? ' mkd' : '') + (W.selM === m ? ' on' : ''),
-        lv: lv, lvc: 'm' + (lk ? ' lk' : ''), sub: cd ? ft(mk[m]) : '', nm: az ? 'Azman' : '' });
+        lv: lv, lvc: 'm' + (lk ? ' lk' : ''), sub: cd ? fm(mk[m]) : '', nm: az ? 'Azman' : '' });
       try { if (X6 && X6.rfOn(m)) { var rr = X6.rf(m), rb = rr.rt > 0, rl = d[2] > oc;
         out.push({ id: 'r' + m, mk: 'r:' + m, x: d[3] + (d[3] < 50 ? 8.5 : -8.5), y: d[4] - 4.5, w: 124, rift: 1, cls: 'hm-rift' + (rl ? ' lk' : '') + (rb ? ' cd' : '') + (W.selM === RO + m ? ' on' : ''),
-          lv: d[2], lvc: 'r' + (rl ? ' lk' : ''), bar: rb ? -1 : Math.max(0, rr.hp) / X6.rfMax(m), sub: rb ? ft(rr.rt) : (rr.sol && rr.sol.length ? '⚔ ' + rr.sol.length : ''), nm: 'Erlik Yarığı' }); } } catch (e) {}
+          lv: d[2], lvc: 'r' + (rl ? ' lk' : ''), bar: rb ? -1 : Math.max(0, rr.hp) / X6.rfMax(m), sub: rb ? fm(rr.rt) : (rr.sol && rr.sol.length ? '⚔ ' + rr.sol.length : ''), nm: 'Erlik Yarığı' }); } } catch (e) {}
     });
     var KY = W.KY || [];
     (W.CHS || []).forEach(function (c, i) {
@@ -293,13 +316,13 @@
       if (!c[2]) { it.w = 80; it.im = 'sandik'; it.cls = 'hm-poi hm-chest'; }
       else if (c[2] === 'o') { it.w = 96; it.im = 'ikon_boy_obasi'; it.cls = 'hm-poi hm-ico'; it.nm = 'Boy Obası'; }
       else if (c[2] === 'm') { it.w = 96; it.im = 'ikon_kam_magarasi'; it.cls = 'hm-poi hm-ico'; it.nm = 'Kam Mağarası'; }
-      else { var y = KY[c[3]] || ['Kutsal Yer'], dis = s.kd && s.kd[c[3]] > now; it.w = 96; it.im = 'ikon_kutsal_yer'; it.cls = 'hm-poi hm-ico' + (dis ? ' cd' : ''); it.nm = y[0] + (s.ks && s.ks[c[3]] ? ' ✓' : ''); it.sub = dis ? ft((s.kd[c[3]] - now) / 1000) : ''; }
+      else { var y = KY[c[3]] || ['Kutsal Yer'], dis = s.kd && s.kd[c[3]] > now; it.w = 96; it.im = 'ikon_kutsal_yer'; it.cls = 'hm-poi hm-ico' + (dis ? ' cd' : ''); it.nm = y[0] + (s.ks && s.ks[c[3]] ? ' ✓' : ''); it.sub = dis ? fm((s.kd[c[3]] - now) / 1000) : ''; }
       out.push(it);
     });
-    var z = s.tz; if (z && now < z.exp && !fogAt(z.x, z.y)) out.push({ id: 'tz', mk: 'tz:0', x: z.x, y: z.y, w: 96, im: 'ikon_gezgin_tuccar', cls: 'hm-poi hm-ico hm-tz', nm: 'Gezgin Tüccar', sub: ft((z.exp - now) / 1000) });
+    var z = s.tz; if (z && now < z.exp && !fogAt(z.x, z.y)) out.push({ id: 'tz', mk: 'tz:0', x: z.x, y: z.y, w: 96, im: 'ikon_gezgin_tuccar', cls: 'hm-poi hm-ico hm-tz', nm: 'Gezgin Tüccar', sub: fm((z.exp - now) / 1000) });
     // kurganlar
     try { var AV = W.ergenekonAv, kg = ek().kg || {}; if (AV && AV.kurgans) AV.kurgans().forEach(function (k) { var st = kg[k.id]; if (st && st.done) return; var rd = st && st.t1 && st.t1 <= now;
-      out.push({ id: 'kg' + k.id, mk: 'kg:' + k.id, x: k.x, y: k.y, w: 96, kurgan: 1, cls: 'hm-kg' + (rd ? ' rd' : '') + (fogAt(k.x, k.y) ? ' fog' : ''), nm: rd ? 'Hazine hazır' : 'Kurgan', sub: st && st.t1 && !rd ? ft((st.t1 - now) / 1000) : '', lv: k.lv, lvc: 'k', z: 40 }); }); } catch (e) {}
+      out.push({ id: 'kg' + k.id, mk: 'kg:' + k.id, x: k.x, y: k.y, w: 96, kurgan: 1, cls: 'hm-kg' + (rd ? ' rd' : '') + (fogAt(k.x, k.y) ? ' fog' : ''), nm: rd ? 'Hazine hazır' : 'Kurgan', sub: st && st.t1 && !rd ? fm((st.t1 - now) / 1000) : '', lv: k.lv, lvc: 'k', z: 40 }); }); } catch (e) {}
     // görünüm yerleşimi (oyun konumu değişmez)
     out.forEach(function (it) { if (it.id === 'me' || it.id === 'tz') return; var q = layout()[it.id]; if (q) { it.x = q[0]; it.y = q[1]; } });
     // kafileler
@@ -331,9 +354,10 @@
       var e = R.items[it.id];
       if (!e) { e = R.items[it.id] = D.createElement('div'); e.style.width = it.w + 'px'; R.ents.appendChild(e); }
       var key = html(it); if (e.__hm !== key) { e.__hm = key; e.innerHTML = key; }
-      var cls = 'hm-e ' + it.cls; if (e.className !== cls) e.className = cls;
+      var cls = 'hm-e ' + it.cls + (R.mark === it.id && !/ on( |$)/.test(it.cls) ? ' on' : ''); if (e.className !== cls) e.className = cls;
       if (e.dataset.mk !== it.mk) e.dataset.mk = it.mk;
       var X = px(it.x) - it.w / 2, Y = px(it.y) - it.w * .82, zi = String(Math.round(1000 + px(it.y) + (it.z || 0)));
+      e.__xy = [px(it.x), px(it.y)];
       if (it.move) { var tr = 'translate(' + X.toFixed(1) + 'px,' + Y.toFixed(1) + 'px)'; if (e.style.transform !== tr) e.style.transform = tr; }
       else { var lt = X.toFixed(1) + 'px', tp = Y.toFixed(1) + 'px'; if (e.style.left !== lt) e.style.left = lt; if (e.style.top !== tp) e.style.top = tp; }
       if (e.style.zIndex !== zi) e.style.zIndex = zi;
@@ -343,7 +367,7 @@
     });
     for (var id in R.items) if (!seen[id]) { R.items[id].remove(); delete R.items[id]; }
     if (R.svg.__hm !== routes) { R.svg.__hm = routes; R.svg.innerHTML = routes; }
-    drawFog(R.fog);
+    drawFog(R.fog); cull(); infoCls();
   }
 
   /* ---------- oyunun haritası bu katmana bağlanır ---------- */
@@ -356,7 +380,7 @@
     var mv = mapv(); if (!mv || W.tab !== 'm') return;
     if (!R.built) { if (!build()) return; if (R.pend) { var p = R.pend; R.pend = null; center(p[0], p[1], false); } }
     if (R.el.parentNode !== mv) { mv.insertBefore(R.el, mv.firstChild); mv.classList.add('has-world3d', 'ah-map'); }
-    var w = R.el.clientWidth; if (w && w !== R.lw) { R.lw = w; clamp(); apply(); }
+    if (!BW) { measure(); clamp(); apply(); }
     sync();
   }
   // diğer modüller için: haritada bir yere / hedefe git
@@ -375,9 +399,25 @@
     });
   }
   W.ekGoLogical = function (x, y) { goMap(function () { center(x, y, true); }); };
-  W.ekMap = { center: function (x, y) { W.ekGoLogical(x, y); }, home: function () { W.ekGoLogical(50, 50); }, focus: focus, targets: targets, at: at, view: view, state: R, sync: function () { try { tick(); } catch (e) {} } };
+  // arama sonucu: haritayı hedefe kaydır (alttaki panel açıkken üst yarıya), altın halkayla işaretle; panel açık kalır
+  function show(kind, index) {
+    goMap(function () { var t = targets().filter(function (x) { return x.kind === kind && x.index === index; })[0]; if (!t) return;
+      // açık panelin üstünde kalan görünür şeridin ortası (bir kez ölçülür)
+      var md = D.querySelector('.ek-ov .ek-modal,.ek-ov .yk-card'), mt = R.el.getBoundingClientRect().top, top = md ? md.getBoundingClientRect().top : mt + (BH || 600), vis = Math.max(80, Math.min(BH || 600, top - mt));
+      R.mark = (kind === 'node' ? 'n' : 'm') + index; center(t.worldX, t.worldZ, true, Math.max(.08, (vis / 2 + 10) / (BH || 600))); sync(); });
+  }
+  W.ekMap = { center: function (x, y) { W.ekGoLogical(x, y); }, home: function () { W.ekGoLogical(50, 50); }, focus: focus, show: show, targets: targets, at: at, view: view, state: R, sync: function () { try { tick(); } catch (e) {} } };
+  /* 01.12 hız: zemin, oyun açıldıktan sonra ilk boş anda önceden boyanır (harita ilk açılışta beklemez) */
+  var GC = null;
+  function ground() { if (GC) return GC; var c = D.createElement('canvas'); c.className = 'hm-ground'; var t0 = performance.now(); paint(c); W.__ahMapPaint = Math.round(performance.now() - t0); return (GC = c); }
+  (function pre() {
+    var t0 = Date.now(), ric = W.requestIdleCallback || function (f) { return setTimeout(function () { f({ timeRemaining: function () { return 50; }, didTimeout: true }); }, 200); };
+    (function tryIt() { if (GC || R.built) return; if (!S() || D.hidden || D.getElementById('ek-boot') || Date.now() - t0 < 4000) { setTimeout(tryIt, 1500); return; }
+      ric(function () { if (!GC && !R.built && W.tab !== 'm') try { ground(); } catch (e) {} }, { timeout: 8000 }); })();
+  })();
   (function wait() { hookMap(); if (!W.rMap || !W.rMap.__ahm) { setTimeout(wait, 100); return; } if (W.tab === 'm') try { W.render(); } catch (e) {} })();
-  W.addEventListener('resize', function () { if (R.built) { clamp(); apply(); } });
+  W.addEventListener('resize', function () { if (R.built) { measure(); clamp(); apply(); } });
+  setInterval(function () { try { infoCls(); } catch (e) {} }, 700); // haritadan çıkınca sağ alt düğmeler geri gelsin
 
   function css() {
     if (D.getElementById('ah-map-css')) return;

@@ -151,7 +151,7 @@ html.tas.altay body #cityv #ek-goal em{width:20px;height:20px;border-radius:50%;
 html.tas.altay body #cityv #ek-goal em::before{content:'!';font:900 13px Georgia}
 html.tas.altay body #ek-all{border-radius:50%!important;background:radial-gradient(circle at 40% 35%,#ffe39a,#c8923a)!important;border:2px solid #6b3f0e!important;color:#3a1d04!important}
 @media (max-width:699px){
- html.tas.altay body:has(#tc:not([style*="none"])) #ek-rally#ek-rally{bottom:calc(env(safe-area-inset-bottom) + 236px)!important}
+ html.tas.altay body[data-game-page="c"] #ek-rally#ek-rally{bottom:calc(env(safe-area-inset-bottom) + 236px)!important}
  html.tas.altay body:has(#tc:not([style*="none"])) #ek-hand#ek-hand{bottom:calc(env(safe-area-inset-bottom) + 240px)!important;right:62px!important}
 }
 /* ===== Geniş ekran: soldaki dikey ray kalkar, menü King of Altay gibi altta yatay şerit ===== */
@@ -242,10 +242,10 @@ html.tas.altay body .kh-t.lk img{filter:grayscale(1) brightness(.6)}
 html body:has(#pop:not([style*="none"])) #ek-hand,html body:has(.ek-ov) #ek-hand{display:none!important}
 /* tek ekran oba: Katıl ve 🤝 sağ sütunda, obayı örtmesin */
 @media (max-width:699px){
- html.tas.altay body:has(#tc:not([style*="none"])) #ek-rally#ek-rally{top:calc(env(safe-area-inset-top) + 250px)!important;bottom:auto!important;left:auto!important;right:4px!important;transform:none!important;flex-direction:column!important;gap:0!important;padding:4px!important;width:54px!important;border-radius:12px!important}
- html.tas.altay body:has(#tc:not([style*="none"])) #ek-rally span{display:flex;flex-direction:column;align-items:center}
- html.tas.altay body:has(#tc:not([style*="none"])) #ek-rally b{font-size:11px!important}
- html.tas.altay body:has(#tc:not([style*="none"])) #ek-rally small{display:none!important}
+ html.tas.altay body[data-game-page="c"] #ek-rally#ek-rally{top:calc(env(safe-area-inset-top) + 250px)!important;bottom:auto!important;left:auto!important;right:4px!important;transform:none!important;flex-direction:column!important;gap:0!important;padding:4px!important;width:54px!important;border-radius:12px!important}
+ html.tas.altay body[data-game-page="c"] #ek-rally span{display:flex;flex-direction:column;align-items:center}
+ html.tas.altay body[data-game-page="c"] #ek-rally b{font-size:11px!important}
+ html.tas.altay body[data-game-page="c"] #ek-rally small{display:none!important}
  html.tas.altay body:has(#tc:not([style*="none"])) #ek-hand#ek-hand{top:calc(env(safe-area-inset-top) + 330px)!important;bottom:auto!important;right:8px!important}
 }
 /* ===== KoA şehir: seçim şeridi ve işlem düğmeleri, etiket oku ===== */

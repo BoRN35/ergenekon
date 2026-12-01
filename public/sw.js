@@ -1,12 +1,21 @@
-/* Ergenekon — hızlı açılış ve ana ekran uygulaması için service worker. Claude, 18 Kasım 2026.
-   Sayfa: önbellekten anında açılır, arka planda yenisi indirilir; yeni sürüm varsa oyuna "yenile" haberi gider.
-   Sürüm etiketli (?v=) dosyalar önbellekten; diğerleri önbellekten verilip arka planda tazelenir. Kayıt verisine dokunmaz. */
-var CACHE = 'ergenekon-v1';
-self.addEventListener('install', function (e) { self.skipWaiting(); });
+/* Ergenekon — service worker. Claude, 18 Kasım 2026; 1 Aralık 2026 yenilendi.
+   1.12: eski sürüm "önbellekten anında aç" yaptığı için telefonlar yayından sonra da eski oyunu (3D harita) açıyordu.
+   Artık: sayfa önce ağdan (en çok 4 sn beklenir; ağ yoksa önbellekten). Sürüm etiketli (?v=) dosyalar önbellekten (sürüm değişince yeni adres).
+   Diğer dosyalar önbellekten verilip arka planda tazelenir. Eski önbellekten gelen istemciler bir kez yenilenir. Kayıt verisine dokunmaz. */
+var CACHE = 'ergenekon-v2';
+self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
+  e.waitUntil(caches.keys().then(function (ks) {
+    var old = ks.filter(function (k) { return k !== CACHE; });
+    return Promise.all(old.map(function (k) { return caches.delete(k); })).then(function () { return self.clients.claim(); }).then(function () {
+      if (!old.length) return;
+      // eski sürümle açık kalmış sekmeler yeni sürüme bir kez yenilenir (oyun her saniye kaydeder)
+      return self.clients.matchAll({ type: 'window' }).then(function (cs) { cs.forEach(function (c) { try { c.postMessage({ type: 'ek-reload' }); c.navigate(c.url); } catch (x) {} }); });
+    });
+  }));
 });
 function notifyUpdate() { self.clients.matchAll({ type: 'window' }).then(function (cs) { cs.forEach(function (c) { c.postMessage({ type: 'ek-update' }); }); }); }
+function timeout(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 self.addEventListener('fetch', function (e) {
   var req = e.request; if (req.method !== 'GET') return;
   var url = new URL(req.url);
@@ -15,28 +24,22 @@ self.addEventListener('fetch', function (e) {
   var isPage = req.mode === 'navigate' || (url.origin === location.origin && /\/(index\.html)?$/.test(url.pathname));
   if (isPage) {
     e.respondWith(caches.open(CACHE).then(function (c) {
-      return c.match('page').then(function (hit) {
-        var net = fetch(req, { cache: 'no-cache' }).then(function (res) {
-          if (res && res.ok) {
-            var cl = res.clone();
-            cl.text().then(function (txt) {
-              var sig = txt.length + ':' + txt.slice(-4000).replace(/\s+/g, '').length;
-              c.match('page-sig').then(function (old) { (old ? old.text() : Promise.resolve('')).then(function (o) { if (hit && o && o !== sig) notifyUpdate(); }); });
-              c.put('page', new Response(txt, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); c.put('page-sig', new Response(sig));
-            });
-          }
-          return res;
-        }).catch(function () { return hit; });
-        return hit || net;
+      var net = fetch(req, { cache: 'no-cache' }).then(function (res) {
+        if (res && res.ok) c.put('page', res.clone());
+        return res;
       });
+      // ağ önce; 4 sn içinde gelmezse ya da hata olursa önbellekteki sayfa
+      return Promise.race([net, timeout(4000).then(function () { return c.match('page').then(function (hit) { return hit || net; }); })])
+        .catch(function () { return c.match('page'); });
     }));
     return;
   }
   var versioned = /[?&]v=/.test(url.search);
   e.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(req).then(function (hit) {
+      if (versioned && hit) return hit;
       var net = fetch(req).then(function (res) { if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone()); return res; }).catch(function () { return hit; });
-      return versioned && hit ? hit : (hit || net);
+      return hit || net;
     });
   }));
 });
