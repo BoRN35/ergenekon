@@ -86,3 +86,18 @@ html body #ek-strip.ms-on .st3 b i,html body #ek-strip.ms-on .st4 b i{color:#5fc
 html body #ek-strip.ms-on .ms:active{transform:translateY(1px)}
 /* haritada yapı kuyruğu çubuğu yok (kullanıcı: gereksiz) */
 html body[data-game-page="m"] #qp{display:none!important}
+/* 01.12: şeritte boş kafile (↻) ve Hepsini gönder */
+html body #ek-strip.ms-on .ms-idle{border-style:dashed!important;border-color:#5fc9c0!important}
+html body #ek-strip.ms-on .ms-idle .ms-r b i{color:#5fc9c0}
+html body #ek-strip.ms-on .ms-r small{display:block;font:700 10.5px/1.1 'Nunito',system-ui,sans-serif;color:#b9b2a2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #ek-strip.ms-on .ms-all{justify-content:center!important;text-align:center;border-color:#8a5a12!important;background:linear-gradient(180deg,#ffd77a,#e0a93a 55%,#b67a1c)!important;color:#3a2206!important}
+html body #ek-strip.ms-on .ms-all .ms-r{align-items:center}html body #ek-strip.ms-on .ms-all small{color:#5a3a10}
+/* 01.12: hoş geldin — hızlı işler */
+html body #aw .aw-quick{display:flex;gap:8px;margin:8px 0 2px}
+html body #aw .aw-quick button{flex:1;display:flex!important;flex-direction:column;align-items:center;gap:2px;min-height:52px!important;margin:0!important;padding:6px 8px!important;border-radius:10px!important;
+  background:linear-gradient(180deg,rgba(44,46,52,.96),rgba(24,25,29,.96))!important;border:1px solid #a8783a!important;color:#f1e4c6!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 5px rgba(0,0,0,.4)!important}
+html body #aw .aw-quick button b{font:900 13.5px/1.2 'Nunito',system-ui,sans-serif;color:#ffe3a0}
+html body #aw .aw-quick button small{font:700 11px/1.2 'Nunito',system-ui,sans-serif;color:#b9b2a2}
+html body #aw .aw-quick button:disabled{opacity:.85;border-color:#5fc9c0!important}
+html body #aw .aw-quick button:active{transform:translateY(1px);box-shadow:inset 0 3px 6px rgba(0,0,0,.6)!important}
+html body #ek-strip.ms-on .ms-all b,html body #ek-strip.ms-on .ms-all small{color:#3a2206!important;text-shadow:0 1px 0 rgba(255,236,190,.6)}

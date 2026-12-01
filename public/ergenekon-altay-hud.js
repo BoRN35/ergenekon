@@ -830,6 +830,7 @@
       t.innerHTML = '<div class="aw-sec">Çevrim dışı gelir</div><div class="aw-tg">' + RES.map(function (r) { var v = dr[r[0]] || 0, full = (s.r[r[0]] || 0) >= cap * .99; return '<span class="aw-t">' + (full ? '<em>DOLU</em>' : '') + '<img src="./assets/img/' + r[1] + '" alt=""><b>' + (v > 0 ? '+' : '') + nf(v) + '</b></span>'; }).join('') + '</div>';
       card.parentNode.replaceChild(t, card);
     }
+    try { if (W.ekAwQuick) W.ekAwQuick(c); } catch (e) {} /* 01.12: hızlı işler (aynı mikro görevde: zıplama olmasın) */
   }
   function fitAll() {
     try {

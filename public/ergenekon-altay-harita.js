@@ -316,16 +316,17 @@
       if (fogAt(c[0], c[1])) return; try { if (W.poiVis && !W.poiVis(c)) return; } catch (e) {}
       if (c[2] === 'o' ? (s.poi && s.poi[i]) : c[2] === 'k' ? false : (s.cx && s.cx[i])) return;
       var it = { id: 'p' + i, mk: 'p:' + i, x: c[0], y: c[1] };
+      it.opp = 1; /* 01.12: fırsat — altın hilal */
       if (!c[2]) { it.w = 80; it.im = 'sandik'; it.cls = 'hm-poi hm-chest'; }
       else if (c[2] === 'o') { it.w = 96; it.im = 'ikon_boy_obasi'; it.cls = 'hm-poi hm-ico'; it.nm = 'Boy Obası'; }
       else if (c[2] === 'm') { it.w = 96; it.im = 'ikon_kam_magarasi'; it.cls = 'hm-poi hm-ico'; it.nm = 'Kam Mağarası'; }
-      else { var y = KY[c[3]] || ['Kutsal Yer'], dis = s.kd && s.kd[c[3]] > now; it.w = 96; it.im = 'ikon_kutsal_yer'; it.cls = 'hm-poi hm-ico' + (dis ? ' cd' : ''); it.nm = y[0] + (s.ks && s.ks[c[3]] ? ' ✓' : ''); it.sub = dis ? fm((s.kd[c[3]] - now) / 1000) : ''; }
+      else { var y = KY[c[3]] || ['Kutsal Yer'], dis = s.kd && s.kd[c[3]] > now; if (dis) it.opp = 0; it.w = 96; it.im = 'ikon_kutsal_yer'; it.cls = 'hm-poi hm-ico' + (dis ? ' cd' : ''); it.nm = y[0] + (s.ks && s.ks[c[3]] ? ' ✓' : ''); it.sub = dis ? fm((s.kd[c[3]] - now) / 1000) : ''; }
       out.push(it);
     });
-    var z = s.tz; if (z && now < z.exp && !fogAt(z.x, z.y)) out.push({ id: 'tz', mk: 'tz:0', x: z.x, y: z.y, w: 96, im: 'ikon_gezgin_tuccar', cls: 'hm-poi hm-ico hm-tz', nm: 'Gezgin Tüccar', sub: fm((z.exp - now) / 1000) });
+    var z = s.tz; if (z && now < z.exp && !fogAt(z.x, z.y)) out.push({ id: 'tz', mk: 'tz:0', x: z.x, y: z.y, w: 96, im: 'ikon_gezgin_tuccar', opp: 1, cls: 'hm-poi hm-ico hm-tz', nm: 'Gezgin Tüccar', sub: fm((z.exp - now) / 1000) });
     // kurganlar
     try { var AV = W.ergenekonAv, kg = ek().kg || {}; if (AV && AV.kurgans) AV.kurgans().forEach(function (k) { var st = kg[k.id]; if (st && st.done) return; var rd = st && st.t1 && st.t1 <= now;
-      out.push({ id: 'kg' + k.id, mk: 'kg:' + k.id, x: k.x, y: k.y, w: 96, kurgan: 1, cls: 'hm-kg' + (rd ? ' rd' : '') + (fogAt(k.x, k.y) ? ' fog' : ''), nm: rd ? 'Hazine hazır' : 'Kurgan', sub: st && st.t1 && !rd ? fm((st.t1 - now) / 1000) : '', lv: k.lv, lvc: 'k', z: 40 }); }); } catch (e) {}
+      out.push({ id: 'kg' + k.id, mk: 'kg:' + k.id, x: k.x, y: k.y, w: 96, kurgan: 1, opp: !st || rd ? 1 : 0, cls: 'hm-kg' + (rd ? ' rd' : '') + (fogAt(k.x, k.y) ? ' fog' : ''), nm: rd ? 'Hazine hazır' : 'Kurgan', sub: st && st.t1 && !rd ? fm((st.t1 - now) / 1000) : '', lv: k.lv, lvc: 'k', z: 40 }); }); } catch (e) {}
     // görünüm yerleşimi (oyun konumu değişmez)
     out.forEach(function (it) { if (it.id === 'me' || it.id === 'tz') return; var q = layout()[it.id]; if (q) { it.x = q[0]; it.y = q[1]; } });
     // kafileler
@@ -347,6 +348,7 @@
     if (it.nm) lab += '<span class="hm-nm">' + it.nm + '</span>';
     if (it.sub) lab += '<small class="hm-sub">' + it.sub + '</small>';
     if (lab) h += '<div class="hm-lab">' + lab + '</div>';
+    if (it.opp) h += '<i class="hm-opp" aria-label="Fırsat"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15.5 3.5A9 9 0 1 0 20.5 15 7 7 0 1 1 15.5 3.5z" fill="#f2cf6e" stroke="#7a5210" stroke-width="1.2"/></svg></i>';
     if (it.gat) h += '<i class="hm-gat"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></i>';
     return h;
   }
@@ -485,6 +487,7 @@
       '.hm-me .hm-nm{font-size:12.5px;background:rgba(30,44,86,.82);border:1px solid #e9be5c;display:flex;align-items:center;gap:4px}.hm-tg{display:inline-flex;color:#e9be5c}',
       '.hm-sub{padding:1px 7px;border-radius:8px;background:rgba(30,44,86,.62);color:#e8ecf8;font:700 10.5px/1.3 system-ui,sans-serif}',
       '.hm-gat{position:absolute;left:50%;top:-4%;width:30px;height:30px;margin-left:-15px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#ffb24a,#e2761c);border:2px solid #fff;box-shadow:0 2px 5px rgba(40,44,90,.45);transform:scale(var(--is,1));pointer-events:none}',
+      '.hm-opp{position:absolute;left:50%;top:-14%;width:30px;height:30px;margin-left:-15px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,rgba(40,30,12,.85) 55%,rgba(40,30,12,0) 72%);transform:scale(var(--is,1));pointer-events:none}',
       '.hm-gat::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}',
       'html body #mapv .hm-home{position:absolute!important;left:0!important;top:0!important;z-index:6;width:68px!important;height:68px!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:50%!important;border:3px solid #fff!important;background:radial-gradient(circle at 50% 35%,#3f8fd6,#1d5598 70%,#173f73)!important;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 3px 10px rgba(40,44,90,.5)}',
       'html body #mapv .hm-home[hidden]{display:none!important}.hm-home b{font:800 12px/1 system-ui,sans-serif}.hm-hp{position:absolute;inset:-11px;pointer-events:none}.hm-hp::after{content:"";position:absolute;right:0;top:50%;margin-top:-7px;border:7px solid transparent;border-left:9px solid #fff;border-right:0}',

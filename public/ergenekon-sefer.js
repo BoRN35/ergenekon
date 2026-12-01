@@ -38,9 +38,14 @@
     3: '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M20 12H8M12 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     4: '<svg viewBox="0 0 24 24" width="13" height="13"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 9l-2 4-4 2 2-4z" fill="currentColor"/></svg>' };
   var PK = { odun: 'wood', et: 'food', demir: 'ore', komur: 'coal' };
+  var MS_RE = '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function msPic(n) { var h = ''; try { if (n && W.paintedGameIconHtml) h = W.paintedGameIconHtml(PK[n.t] || 'wood', 'ms-pi'); } catch (e) {} return h || '<span class="ms-pi ms-sc">' + MS_IC[4] + '</span>'; }
   function mapStrip(act, mapv) {
-    var s = S(), h = act.map(function (x) {
+    var s = S(), lt = ek().sqt || {}, idl = (s.sq || []).map(function (q, j) { return q.st === 0 ? j : -1; }).filter(function (j) { return j >= 0; });
+    // 01.12: boştaki kafileler (↻ son gidilen tür ya da en iyi maden) ve 2+ boşsa "Hepsini gönder"
+    var hi = idl.map(function (j) { var t = lt[j] && lt[j].t, n = t ? { t: t } : null; return '<button type="button" class="ms ms-idle" data-sqi="' + j + '">' + msPic(n) + '<span class="ms-r"><b><i>' + MS_RE + '</i>' + (t ? 'Tekrar' : 'Gönder') + '</b><small>' + (t ? ({ odun: 'Orman', et: 'Av sahası', demir: 'Demir', komur: 'Kömür' })[t] : 'en iyi maden') + '</small></span></button>'; }).join('');
+    if (idl.length >= 2) hi += '<button type="button" class="ms ms-all" data-sqall="1"><span class="ms-r"><b>Hepsini gönder</b><small>' + idl.length + ' boş kafile</small></span></button>';
+    var h = act.map(function (x) {
       var q = x.q, n = q.n >= 0 && s.nodes[q.n], t = 1, left = q.left || 0, f = 0;
       try { t = q.n >= 0 ? W.mt(q.n) : (W.expT ? W.expT() : 120); } catch (e) {}
       if (q.st === 2) { var cap = q.capacity || 1; left = Math.max(0, (cap - (q.cargo || 0)) / Math.max(1, gatherRate(n)) * 3600); f = (q.cargo || 0) / cap; }
@@ -48,8 +53,9 @@
       f = Math.max(0, Math.min(1, f));
       return '<button type="button" class="ms st' + q.st + '" data-sq="' + x.j + '">' + msPic(n) + '<span class="ms-r"><b><i>' + (MS_IC[q.st] || '') + '</i>' + ft(Math.max(0, left)) + '</b><em><u style="width:' + Math.round(f * 100) + '%"></u></em></span></button>';
     }).join('');
+    h += hi;
     if (ST.el.__ekh !== h) { ST.el.__ekh = h; ST.el.innerHTML = h; }
-    var hide = !act.length || !!document.querySelector('.ek-ov') || document.body.classList.contains('hm-info');
+    var hide = !(act.length || idl.length) || !!document.querySelector('.ek-ov') || document.body.classList.contains('hm-info');
     if (ST.el.hidden !== hide) ST.el.hidden = hide;
     if (!ST.el.classList.contains('ms-on')) ST.el.classList.add('ms-on');
     var top = Math.round(mapv.getBoundingClientRect().top + 64) + 'px'; if (ST.el.style.top !== top) ST.el.style.top = top;
@@ -60,7 +66,9 @@
     if (!ST.el || !ST.el.isConnected) {
       ST.el = document.createElement('div'); ST.el.id = 'ek-strip'; document.body.appendChild(ST.el);
       ST.el.addEventListener('click', function (ev) {
-        var b = ev.target.closest('[data-sq],[data-st-fold],[data-st-all],[data-st-hub]'); if (!b) return; ev.stopPropagation();
+        var b = ev.target.closest('[data-sq],[data-sqi],[data-sqall],[data-st-fold],[data-st-all],[data-st-hub]'); if (!b) return; ev.stopPropagation();
+        if (b.dataset.sqall) { if (W.ekGather) W.ekGather.sendAll(); ST.el.__ekh = ''; return; }
+        if (b.dataset.sqi != null) { if (W.ekGather) W.ekGather.resend(+b.dataset.sqi); ST.el.__ekh = ''; return; }
         if (b.dataset.stFold) { ek().stf = ek().stf ? 0 : 1; save(); ST.el.__ekh = ''; return; }
         if (b.dataset.stHub) { openHub(); return; }
         if (b.dataset.stAll) { if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.classList.add('ask'); b.innerHTML = '↩ ?'; setTimeout(function () { if (b.isConnected) { b.dataset.ok = ''; b.classList.remove('ask'); b.innerHTML = '↩ Tümü'; } }, 2500); return; }

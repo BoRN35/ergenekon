@@ -69,6 +69,7 @@
     prevSq = (s.sq || []).map(function (q) { return { st: q.st, r: q.resource || (s.nodes[q.n] && s.nodes[q.n].t) }; });
   }
   function nearest(t) {
+    if (W.ekGather) return W.ekGather.best(t); /* 01.12: ortak seçim (en yüksek seviye, sonra yakınlık) */
     var s = S(), mx = 1, busy = {}, best = -1, bd = 1e9; try { mx = W.maxLv(); } catch (e) {}
     (s.sq || []).forEach(function (q) { if (q.st > 0 && q.n >= 0) busy[q.n] = 1; });
     (s.nodes || []).forEach(function (n, i) {
@@ -178,7 +179,7 @@
     function paint() {
       var e = ek(), q = gq();
       box.innerHTML = '<div class="kz-row"><i>🎨</i><div class="kz-seg">' + [['auto', 'Oto'], ['low', 'Düşük'], ['mid', 'Orta'], ['high', 'Yüksek']].map(function (o) { return '<button type="button" data-kq="' + o[0] + '" class="' + (q === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
-        [['cbm', '👁️', 'Renk körlüğü'], ['ct', '🔁', 'Sürekli eğitim'], ['rg', '🐎', 'Tekrar gönder']].map(function (o) { return '<div class="kz-row"><i>' + o[1] + '</i><span>' + o[2] + '</span><button type="button" class="kz-tg' + (e[o[0]] ? ' on' : '') + '" data-kt="' + o[0] + '" aria-pressed="' + !!e[o[0]] + '"><u></u></button></div>'; }).join('');
+        [['cbm', '👁️', 'Renk körlüğü'], ['ct', '🔁', 'Sürekli eğitim'], ['rg', '🐎', 'Dönen kafileyi tekrar gönder'], ['ag', '🧭', 'Otomatik toplama (oyun açıkken)'], ['ntf', '🔔', 'Bildirimler (kafile, yapı, depo)']].map(function (o) { return '<div class="kz-row"><i>' + o[1] + '</i><span>' + o[2] + '</span><button type="button" class="kz-tg' + (e[o[0]] ? ' on' : '') + '" data-kt="' + o[0] + '" aria-pressed="' + !!e[o[0]] + '"><u></u></button></div>'; }).join('');
     }
     paint(); tg.insertBefore(box, tg.firstChild);
   }
