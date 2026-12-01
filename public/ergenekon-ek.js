@@ -833,11 +833,13 @@
   /* ---------- 3e) harita koordinatları, yer imleri, obaya uzaklık ---------- */
   var CO = { el: null, last: 0 };
   function camLogical() {
+    if (W.ekMap && W.ekMap.view) { var v = W.ekMap.view().controls.target; return { x: Math.round(v.x), y: Math.round(v.z) }; } /* 1.12: 2.5D harita */
     var w = W.world3d, h = w && w.selfPosition; if (!w || !w.controls || !h) return null;
     var t = w.controls.target; return { x: Math.round((t.x - h.x) / 4 + 50), y: Math.round((t.z - h.z) / 4 + 50) };
   }
   W.ekGoLogical = function (x, y) { goLogical(x, y); };
   function goLogical(x, y) {
+    if (W.ekMap && W.ekMap.center) { W.ekMap.center(x, y); return; }
     var w = W.world3d, h = w && w.selfPosition; if (!w || !w.controls || !h) return;
     var c = w.controls, cam = w.camera, nx = h.x + (x - 50) * 4, nz = h.z + (y - 50) * 4, dx = nx - c.target.x, dz = nz - c.target.z;
     c.target.x += dx; c.target.z += dz; cam.position.x += dx; cam.position.z += dz; c.update();
@@ -875,6 +877,7 @@
       '<div class="ek-acts ek-fgo"><button type="button" class="ek-btn" data-co-home="1">⌖ Obama dön (X 50 · Y 50)</button></div>' +
       '<div class="ek-bml"><div class="ek-cap" style="padding:0 16px 6px">YER İMLERİ</div>' + (l.length ? l.map(function (b, i) { return '<div class="ek-bm"><button type="button" data-co-bm="' + i + '"><b>★ ' + esc(b.n) + '</b><small>X ' + b.x + ' · Y ' + b.y + ' · ' + km(b) + ' km</small></button><button type="button" class="ek-bmx" data-co-del="' + i + '" aria-label="Sil">✕</button></div>'; }).join('') : '<p class="ek-bme">Haritada bir yere gelip ☆ işaretine dokun.</p>') + '</div></div>';
   }
+  W.ekOpenCoord = function () { openCoord(); }; W.ekAddBm = function () { addBm(); }; W.ekHasBm = function () { var p = camLogical(); return !!p && bms().some(function (b) { return b.x === p.x && b.y === p.y; }); };
   function openCoord() {
     var o = document.getElementById('ek-coordov');
     if (!o) {
