@@ -832,8 +832,19 @@
     }
     try { if (W.ekAwQuick) W.ekAwQuick(c); } catch (e) {} /* 01.12: hızlı işler (aynı mikro görevde: zıplama olmasın) */
   }
+  /* 01.12: başlık plakası — yazı kurtların arasına sığmazsa önce yazı, sonra kurtlar küçülür */
+  var HF = ['hf1', 'hf2', 'hf3'];
+  function fitHeads() {
+    D.querySelectorAll('.ek-ov .yk-head h2,#ek-yapi .yk-head h2,.ek-ov .ek-mh h2,.game-page-header h2').forEach(function (h) {
+      var hd = h.parentElement; if (!h.offsetWidth || !hd) return; var k = h.textContent + '|' + hd.clientWidth; if (h.__hf === k) return;
+      HF.forEach(function (c) { if (h.classList.contains(c)) h.classList.remove(c); });
+      for (var i = 0; i < HF.length && h.scrollWidth > h.clientWidth + 1; i++) { if (i) h.classList.remove(HF[i - 1]); h.classList.add(HF[i]); }
+      h.__hf = k;
+    });
+  }
   function fitAll() {
     try {
+      fitHeads();
       awKoa();
       researchTiers();
       D.querySelectorAll(LIST).forEach(function (el) { var m = LIST.split(',').filter(function (q) { return el.matches(q); })[0]; pageList(el, m); });

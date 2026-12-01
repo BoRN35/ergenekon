@@ -105,3 +105,72 @@ html body #ek-strip.ms-on .ms-all b,html body #ek-strip.ms-on .ms-all small{colo
 html body .ks-have{grid-template-columns:repeat(6,1fr)!important;gap:4px!important}
 html body .ks-use{grid-template-columns:repeat(6,1fr)!important;gap:4px!important}
 html body .ks-use button{padding-left:2px!important;padding-right:2px!important;font-size:13px!important;white-space:nowrap}
+/* 01.12 başlık plakası (kullanıcı: "yazı kurtların tam ortasında, kabartmalı; geri ve ! uygun yerde"):
+   kurt kabartmaları başlık yazısının iki yanına yapışır (yazı uzunluğu ne olursa olsun tam ortada), yazı tunç kabartma;
+   geri ve bilgi düğmeleri plakanın iki ucundaki gömme yuvalarda; köşe oymaları kaldırıldı, yerine ince altın iç çerçeve */
+html.altay:not(#_):not(#__) body .ek-ov .yk-head,html.altay:not(#_):not(#__) body #ek-yapi .yk-head,html.altay:not(#_):not(#__) body .ek-ov .ek-mh{
+  background:linear-gradient(180deg,rgba(255,196,150,.13),rgba(255,196,150,0) 45%,rgba(0,0,0,.16)),linear-gradient(180deg,#8f2c18,#5c170b)!important;
+  min-height:54px!important;overflow:hidden!important;justify-content:center!important;text-align:center!important;padding-left:0!important;padding-right:0!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head::before,html.altay:not(#_):not(#__) body #ek-yapi .yk-head::before,html.altay:not(#_):not(#__) body .ek-ov .ek-mh::before{
+  content:''!important;position:absolute!important;inset:4px!important;left:4px!important;right:4px!important;top:4px!important;bottom:4px!important;width:auto!important;height:auto!important;margin:0!important;
+  border:1px solid rgba(233,190,110,.5)!important;border-radius:4px!important;background:none!important;box-shadow:inset 0 0 0 1px rgba(40,8,2,.35),0 0 0 1px rgba(40,8,2,.35)!important;
+  mix-blend-mode:normal!important;opacity:1!important;filter:none!important;transform:none!important;pointer-events:none!important;z-index:0!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head::after,html.altay:not(#_):not(#__) body #ek-yapi .yk-head::after,html.altay:not(#_):not(#__) body .ek-ov .ek-mh::after{
+  content:''!important;position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:0!important;width:8px!important;height:8px!important;margin:0 0 0 -4px!important;
+  transform:rotate(45deg)!important;background:linear-gradient(135deg,#ffe6a8,#c8902e 60%,#7a4e14)!important;border:1px solid #4a2a0c!important;box-shadow:none!important;
+  mix-blend-mode:normal!important;opacity:1!important;filter:none!important;pointer-events:none!important;z-index:0!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head h2,html.altay:not(#_):not(#__) body #ek-yapi .yk-head h2,html.altay:not(#_):not(#__) body .ek-ov .ek-mh h2{
+  position:relative!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  margin:0 auto!important;padding:0!important;width:auto!important;max-width:calc(100% - 110px)!important;flex:none!important;box-sizing:border-box!important;
+  font:800 20px/1.15 Nunito,system-ui,sans-serif!important;letter-spacing:.09em!important;text-transform:uppercase!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+  color:#f7dd9c!important;-webkit-text-stroke:.3px #8a5418;
+  text-shadow:0 -1px 0 rgba(255,246,214,.55),0 1px 0 #a8661f,0 2px 0 #6a370c,0 3px 0 #3e1c05,0 4px 5px rgba(20,4,0,.6)!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head h2::before,html.altay:not(#_):not(#__) body #ek-yapi .yk-head h2::before,html.altay:not(#_):not(#__) body .ek-ov .ek-mh h2::before,
+html.altay:not(#_):not(#__) body .ek-ov .yk-head h2::after,html.altay:not(#_):not(#__) body #ek-yapi .yk-head h2::after,html.altay:not(#_):not(#__) body .ek-ov .ek-mh h2::after{
+  content:''!important;display:block!important;position:static!important;flex:none!important;width:46px!important;height:31px!important;margin:0!important;
+  background:url('./assets/img/ui_kurt.webp') center/contain no-repeat!important;filter:drop-shadow(0 2px 1px rgba(30,6,0,.6))!important;opacity:1!important;border:0!important;box-shadow:none!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head h2::after,html.altay:not(#_):not(#__) body #ek-yapi .yk-head h2::after,html.altay:not(#_):not(#__) body .ek-ov .ek-mh h2::after{transform:scaleX(-1)!important}
+/* uzun başlık: önce yazı küçülür, en son kurtlar küçülür (JS: hf1/hf2/hf3) */
+html.altay:not(#_):not(#__):not(#___):not(#____) body h2.hf1{font-size:17px!important;letter-spacing:.06em!important}
+html.altay:not(#_):not(#__):not(#___):not(#____) body h2.hf2{font-size:15px!important;letter-spacing:.04em!important;gap:3px!important}
+html.altay:not(#_):not(#__):not(#___):not(#____) body h2.hf3{font-size:14px!important;letter-spacing:.02em!important;gap:2px!important}
+html.altay:not(#_):not(#__):not(#___):not(#____) body h2.hf2::before,html.altay:not(#_):not(#__):not(#___):not(#____) body h2.hf2::after{width:36px!important;height:24px!important}
+html.altay:not(#_):not(#__):not(#___):not(#____) body h2.hf3::before,html.altay:not(#_):not(#__):not(#___):not(#____) body h2.hf3::after{width:26px!important;height:18px!important}
+/* yuvalar: geri solda, bilgi sağda — gömme tunç halka, altın simge */
+html.altay:not(#_):not(#__) body .ek-ov .yk-head .yk-x,html.altay:not(#_):not(#__) body #ek-yapi .yk-head .yk-x,html.altay:not(#_):not(#__) body .ek-ov .ek-mh .ek-x,
+html.altay:not(#_):not(#__) body .ek-ov .yk-head .yk-info,html.altay:not(#_):not(#__) body #ek-yapi .yk-head .yk-info{
+  position:absolute!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;z-index:2!important;width:38px!important;height:38px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;border:2px solid #d9aa5e!important;
+  background:radial-gradient(circle at 50% 36%,#62281a,#3a130b 62%,#230904)!important;
+  box-shadow:0 0 0 3px rgba(44,8,2,.5),0 0 0 4px rgba(233,190,110,.28),inset 0 2px 4px rgba(0,0,0,.65),inset 0 -1px 0 rgba(255,200,140,.18)!important;transition:none!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head .yk-x,html.altay:not(#_):not(#__) body #ek-yapi .yk-head .yk-x,html.altay:not(#_):not(#__) body .ek-ov .ek-mh .ek-x{left:10px!important;right:auto!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head .yk-info,html.altay:not(#_):not(#__) body #ek-yapi .yk-head .yk-info{right:10px!important;left:auto!important;color:#f3d58f!important;font:900 20px/1 Georgia,serif!important;text-shadow:0 1px 0 #000!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head .yk-x::before,html.altay:not(#_):not(#__) body #ek-yapi .yk-head .yk-x::before{content:'‹'!important;font:900 28px/1 Georgia,serif!important;color:#f3d58f!important;margin-top:-4px!important;text-shadow:0 1px 0 #000!important}
+html.altay:not(#_):not(#__) body .ek-ov .ek-mh .ek-x{color:#f3d58f!important;font:900 17px/1 system-ui,sans-serif!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head .yk-x:active,html.altay:not(#_):not(#__) body #ek-yapi .yk-head .yk-x:active,html.altay:not(#_):not(#__) body .ek-ov .ek-mh .ek-x:active,
+html.altay:not(#_):not(#__) body .ek-ov .yk-head .yk-info:active,html.altay:not(#_):not(#__) body #ek-yapi .yk-head .yk-info:active{transform:translateY(calc(-50% + 1px))!important;box-shadow:0 0 0 3px rgba(44,8,2,.5),inset 0 3px 6px rgba(0,0,0,.8)!important}
+/* Oba Çağı: çağ resmi madalyonlu tunç plaka (emoji yerine) */
+html.altay:not(#_):not(#__) body .era-chip{position:absolute!important;left:22px!important;top:14px!important;z-index:3;display:flex!important;align-items:center;height:26px;padding:0 12px 0 30px!important;border-radius:3px!important;
+  background:linear-gradient(180deg,#4e2c15,#2b170a)!important;border:1px solid #c99a52!important;box-shadow:inset 0 1px 0 rgba(255,220,160,.22),inset 0 0 0 2px rgba(0,0,0,.28),0 2px 5px rgba(0,0,0,.55)!important;
+  color:#f3d58f!important;font:800 11.5px/1 Nunito,system-ui,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase;text-shadow:0 1px 0 #000;white-space:nowrap}
+html.altay:not(#_):not(#__) body .era-chip i{position:absolute;left:-14px;top:50%;width:38px;height:38px;margin-top:-19px;border-radius:50%;box-sizing:border-box;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 38%,#6a3a1c,#2a1408 76%);border:2px solid #d9aa5e;box-shadow:0 0 0 2px rgba(30,14,4,.6),0 2px 5px rgba(0,0,0,.6)}
+html.altay:not(#_):not(#__) body .era-chip i img{width:86%;height:86%;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+/* 01.12 sayfa başlıkları (Ulak Otağı, Alpler Meclisi, Boylar Meclisi…): aynı kurtlu, ortalı, kabartmalı başlık */
+html.altay:not(#_):not(#__) body .game-page-header{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;padding-left:0!important;padding-right:0!important;
+  background:linear-gradient(180deg,rgba(255,196,150,.13),rgba(255,196,150,0) 45%,rgba(0,0,0,.16)),linear-gradient(180deg,#8f2c18,#5c170b)!important}
+html.altay:not(#_):not(#__) body .game-page-header::before{content:''!important;display:block!important;position:absolute!important;left:4px!important;right:4px!important;top:4px!important;bottom:4px!important;width:auto!important;height:auto!important;margin:0!important;
+  border:1px solid rgba(233,190,110,.5)!important;border-radius:4px!important;background:none!important;box-shadow:inset 0 0 0 1px rgba(40,8,2,.35),0 0 0 1px rgba(40,8,2,.35)!important;opacity:1!important;filter:none!important;transform:none!important;pointer-events:none!important;z-index:0!important}
+html.altay:not(#_):not(#__) body .game-page-header::after{content:''!important;display:block!important;position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:0!important;width:8px!important;height:8px!important;margin:0 0 0 -4px!important;
+  transform:rotate(45deg)!important;background:linear-gradient(135deg,#ffe6a8,#c8902e 60%,#7a4e14)!important;border:1px solid #4a2a0c!important;box-shadow:none!important;opacity:1!important;filter:none!important;pointer-events:none!important;z-index:0!important}
+html.altay:not(#_):not(#__) body .game-page-header .game-page-heading{position:relative!important;z-index:1!important;flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;margin:0!important;padding:0 56px!important;box-sizing:border-box!important;width:100%!important}
+html.altay:not(#_):not(#__) body .game-page-header h2{position:relative!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  margin:0 auto!important;padding:0!important;width:auto!important;max-width:100%!important;flex:none!important;box-sizing:border-box!important;
+  font:800 20px/1.15 Nunito,system-ui,sans-serif!important;letter-spacing:.09em!important;text-transform:uppercase!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+  color:#f7dd9c!important;-webkit-text-stroke:.3px #8a5418;
+  text-shadow:0 -1px 0 rgba(255,246,214,.55),0 1px 0 #a8661f,0 2px 0 #6a370c,0 3px 0 #3e1c05,0 4px 5px rgba(20,4,0,.6)!important}
+html.altay:not(#_):not(#__) body .game-page-header h2::before,html.altay:not(#_):not(#__) body .game-page-header h2::after{content:''!important;display:block!important;position:static!important;flex:none!important;width:46px!important;height:31px!important;margin:0!important;
+  background:url('./assets/img/ui_kurt.webp') center/contain no-repeat!important;filter:drop-shadow(0 2px 1px rgba(30,6,0,.6))!important;opacity:1!important;border:0!important;box-shadow:none!important}
+html.altay:not(#_):not(#__) body .game-page-header h2::after{transform:scaleX(-1)!important}
+html.altay:not(#_):not(#__) body .game-page-header .reference-header-wolf{display:none!important}

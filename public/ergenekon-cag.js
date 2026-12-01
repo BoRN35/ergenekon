@@ -32,6 +32,7 @@
   function eraIdx(o) { var i = 0; ERAS.forEach(function (e, j) { if (o >= e[0]) i = j; }); return i; }
   function era() { return ERAS[eraIdx(S().l.ocak || 1)]; }
   W.ekEra = era;
+  var ERA_IMG = ['bina_yurt_t1', 'ui_kurt', 'kale_3', 'kale_5']; // 01.12: çağ rozeti resmi (emoji yerine)
   function eraTick() {
     var e = ek(), i = eraIdx(S().l.ocak || 1); if (e.era == null) { e.era = i; save(); return; } if (i <= e.era) return;
     e.era = i; var s = S(), m = mats(), g = Math.round(5000 * Math.pow(1.3, S().l.ocak || 1));
@@ -42,7 +43,7 @@
   function eraUI() {
     var v = document.querySelector('.ek-vt .vt-ti'); var er = era();
     if (v && !v.querySelector('.era')) v.insertAdjacentHTML('afterbegin', '<span class="era">' + er[2] + ' ' + er[1] + ' · </span>');
-    var yk = document.getElementById('ek-yapi'); if (yk && yk.dataset.k === 'ocak' && !yk.querySelector('.era-chip')) { var hero = yk.querySelector('.yk-hero'); if (hero) hero.insertAdjacentHTML('beforeend', '<span class="era-chip">' + er[2] + ' ' + er[1] + ' Çağı</span>'); }
+    var yk = document.getElementById('ek-yapi'); if (yk && yk.dataset.k === 'ocak' && !yk.querySelector('.era-chip')) { var hero = yk.querySelector('.yk-hero'); if (hero) hero.insertAdjacentHTML('beforeend', '<span class="era-chip"><i><img src="./assets/img/' + ERA_IMG[eraIdx(S().l.ocak || 1)] + '.webp" alt=""></i>' + er[1] + ' Çağı</span>'); }
   }
 
 
