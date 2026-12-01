@@ -327,3 +327,11 @@ Ortak: `u` = bir kafilenin saatlik toplaması = `nrate(maxLv) × 3`. Ödüller d
 ## 17. Yeni oyunun kapsamı (public/yeni/)
 
 Yeni oyun aynı kaydı okur/yazar ve §3–§14 kurallarını kendi motorunda (`yeni/motor.js`) uygular. İlk sürümde motorda olmayan ek sistemler (parsel/tarla, Akıncı, Ocak ilimleri, müfrezeler, arena, araştırma ekranı vb.) **kayıtta korunur**; eski oyun açıldığında kaldığı yerden devam eder. Eksik kalan sistemler sırayla yeni oyuna taşınacak.
+
+## 18. Geç oyun hızı ve toplama konforu (1 Aralık 2026, kullanıcı kararı "A")
+- **Boy yardımı:** her yardım yapım süresini **en az %1** kısaltır (önce düz 4 dk). Yardım sayısı `10 + Ocak/4`.
+- **Hız payı (kum saati, satılmaz):** günlük toplam `max(1, 0,5 × Ocak − 2,5)` saat (Sv10 2,5 sa · Sv20 7,5 sa · Sv25 10 sa · Sv30 12,5 sa).
+  Dağılım: günün ilk girişi %15 · her günlük görev %12, üçü bitince +%14 · av (günde 20) %20 · dönen kafile (günde 15) %15.
+  Kum saati olarak verilir; yapı, araştırma, eğitim ve iyileştirmede kullanılır. Günlük pay birikmez (her gün yeniden), kazanılan kum saatleri çantada kalır.
+- **Toplama konforu:** Hepsini gönder (en iyi madenler), Tekrar gönder (son tür), Otomatik toplama (Ayarlar; yalnız oyun açıkken), bildirimler (kafile döndü, yapı bitti, depo doldu).
+- En iyi maden: sis dışında, kilitsiz, dolu, boş; önce en yüksek seviye, aynı seviyede bir sonraki Ocak için en çok eksik kaynak, sonra yakınlık.

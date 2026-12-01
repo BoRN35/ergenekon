@@ -46,6 +46,40 @@
   }
   W.ekGather = { best: best, sendAll: sendAll, resend: resend, idle: idle, need: need };
 
+  /* ---------- Hız payı (1.12, ekonomi kararı A: emekle kazanılan zaman kısaltma, satılmaz) ----------
+     Günlük toplam (bütün kaynaklar dolunca) = max(1, 0,5·Ocak − 2,5) saat: Sv10 2,5 sa · Sv20 7,5 sa · Sv25 10 sa · Sv30 12,5 sa.
+     Dağılım: günün ilk girişi %15 · 3 günlük görevin her biri %12 + üçü bitince %14 · av (günde 20'ye kadar) %20 · dönen kafile (günde 15'e kadar) %15.
+     Kum saati olarak verilir (8 sa/1 sa/30 dk/5 dk/1 dk); yapı, araştırma, eğitim, iyileştirmede "Kullan" ile harcanır. Kayıt: s.ek.hzp {d,g,q,k,r}. */
+  function dayKey() { try { if (W.X6 && W.X6.dayTR) return 'tr' + W.X6.dayTR(); } catch (e) {} try { return W.dayk(); } catch (e) { return new Date().toISOString().slice(0, 10); } } // günlük görevlerle aynı gün (Türkiye saati)
+  function dailyHours() { var L = (S().l && S().l.ocak) || 1; return Math.max(1, .5 * L - 2.5); }
+  function grant(frac, why) {
+    var sec = Math.round(dailyHours() * 3600 * frac); if (sec < 60 || !W.ekHourglass || !W.ekHourglass.addT) return;
+    var got = {}, U = [['h8', 28800], ['h1', 3600], ['m30', 1800], ['m5', 300], ['m1', 60]];
+    U.forEach(function (u) { var n = Math.floor(sec / u[1]); if (n) { got[u[0]] = n; sec -= n * u[1]; } });
+    W.ekHourglass.addT(got);
+    var txt = []; U.forEach(function (u) { if (got[u[0]]) txt.push(got[u[0]] + '×' + ({ h8: '8sa', h1: '1sa', m30: '30dk', m5: '5dk', m1: '1dk' })[u[0]]); });
+    try { W.add('⏳ Hız payı (' + why + '): ' + txt.join(' · ')); } catch (e) {}
+  }
+  var hzPrev = null;
+  function hzTick() {
+    var s = S(), e = ek(), d = dayKey(); if (!s || !s.stat) return;
+    if (!e.hzp || e.hzp.d !== d) { e.hzp = { d: d, g: 0, q: 0, k: 0, r: 0 }; hzPrev = null; }
+    var p = e.hzp, now = { q: 0, k: s.stat.kills || 0 };
+    try { now.q = W.X6 ? W.X6.dqDone() : 0; } catch (x) {}
+    if (!p.g) { p.g = 1; grant(.15, 'günün ilk girişi'); save(); }
+    if (hzPrev) {
+      if (now.q > p.q) { for (var i = p.q; i < Math.min(3, now.q); i++) grant(.12, 'günlük görev'); if (now.q >= 3 && p.q < 3) grant(.14, 'üç görev tamam'); p.q = now.q; save(); }
+      var dk = Math.max(0, now.k - hzPrev.k); if (dk && p.k < 20) { var n = Math.min(dk, 20 - p.k); p.k += n; hzBuf.k += n; }
+    } else p.q = Math.max(p.q, now.q);
+    hzPrev = now;
+    // av ve kafile payları biriktirilip topluca verilir (her av için ayrı ileti olmasın)
+    if (hzBuf.k >= 5 || (hzBuf.k && Date.now() - hzBuf.t > 60000)) { grant(.20 * hzBuf.k / 20, hzBuf.k + ' av'); hzBuf.k = 0; hzBuf.t = Date.now(); save(); }
+    if (hzBuf.r >= 5 || (hzBuf.r && Date.now() - hzBuf.t2 > 60000)) { grant(.15 * hzBuf.r / 15, hzBuf.r + ' kafile'); hzBuf.r = 0; hzBuf.t2 = Date.now(); save(); }
+  }
+  var hzBuf = { k: 0, r: 0, t: Date.now(), t2: Date.now() };
+  function hzReturn() { var p = ek().hzp; if (p && p.r < 15) { p.r++; hzBuf.r++; } }
+  W.ekHiz = { daily: dailyHours, tick: hzTick };
+
   /* ---------- 3 dakikalık oturum: hoş geldin penceresinde hızlı işler ---------- */
   function upgradable() { // şimdi yükseltilebilen yapılardan en kısa süreli
     var s = S(), B = W.B || {}, best = null, bt = 1e15;
@@ -82,7 +116,7 @@
     s.sq.forEach(function (q, j) {
       if (q.st > 0 && q.st < 4 && q.n >= 0) memo[j] = q.n;
       else if (q.st === 0 && memo[j] != null) {
-        var n = s.nodes[memo[j]]; if (n) { e.sqt[j] = { t: n.t, lv: n.lv }; notify('Kafile döndü', (NAME[n.t] || 'Kaynak') + ' Sv ' + n.lv + ' · yük obaya geldi', 'sq' + j); }
+        var n = s.nodes[memo[j]]; if (n) { e.sqt[j] = { t: n.t, lv: n.lv }; hzReturn(); notify('Kafile döndü', (NAME[n.t] || 'Kaynak') + ' Sv ' + n.lv + ' · yük obaya geldi', 'sq' + j); }
         delete memo[j];
       }
     });
@@ -93,6 +127,7 @@
     // depo doldu
     var cp = 0; try { cp = W.cap(); } catch (x) {}
     if (cp) RES.forEach(function (r) { var f = (s.r[r] || 0) >= cp * .99; if (f && !full[r]) notify('Depo doldu', RN[r] + ' deposu dolu: üretim boşa gidiyor', 'f' + r); full[r] = f; });
+    try { hzTick(); } catch (x) {}
     // otomatik toplama (yalnız oyun açıkken)
     var now = Date.now(); if (e.ag && !D.hidden && now - lastAuto > 2500 && idle().length) { lastAuto = now; sendAll(); }
   }
