@@ -182,11 +182,11 @@
 
   var lf = 0, ls = 0, nextFeed = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden) return;
+    (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return;
     if (now - ls > 500) { ls = now; try { panel(); light(); } catch (e) {} }
     if (now > nextFeed) { nextFeed = now + 40000 + Math.random() * 50000; if (lf) try { feedTick(); save(); } catch (e) {} lf = 1; }
   }
-  function start() { if (!S() || !W.MEM || typeof W.cs !== 'function') { setTimeout(start, 400); return; } giftAccrue(); requestAnimationFrame(frame); }
+  function start() { if (!S() || !W.MEM || typeof W.cs !== 'function') { setTimeout(start, 400); return; } giftAccrue(); (window.ekRaf || requestAnimationFrame)(frame); }
   start();
   W.ergenekonOcak = { panel: panel, members: members, claimGifts: claimGifts, runWaves: runWaves, feedTick: feedTick };
 })();

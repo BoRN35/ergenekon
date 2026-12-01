@@ -379,7 +379,7 @@
   }
   var last = 0;
   function loop(now) {
-    requestAnimationFrame(loop);
+    (window.ekRaf || requestAnimationFrame)(loop);
     var o = on(); H.classList.toggle('ao', o);
     if (!o) { if (R.el) R.el.hidden = true; if (R.jobs) R.jobs.hidden = true; return; }
     if (!R.built) { if (!build()) return; }
@@ -390,7 +390,7 @@
     var cw = R.el.clientWidth; if (cw && (cw !== R.lw || !OW)) om(); if (cw && cw !== R.lw) { var first = !R.lw; R.lw = cw; if (!first) fit(); else { clamp(); apply(); } }
     try { update(); } catch (e) {}
   }
-  requestAnimationFrame(loop);
+  (window.ekRaf || requestAnimationFrame)(loop);
   var lw = 0; W.addEventListener('resize', function () { if (R.built && R.el.clientWidth !== lw) { lw = R.el.clientWidth; fit(true); } });
   W.ekBinaArt = function (k) { if (!SL[k]) return null; var L = (S() && S().l && S().l[k]) || 1; return art(k, Math.max(1, L)); };
   W.ekAO = { fit: fit, state: R, update: update };

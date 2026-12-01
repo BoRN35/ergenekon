@@ -185,8 +185,8 @@
   function toast(t) { if (!tEl) { tEl = document.createElement('div'); tEl.id = 'ek-rec-t'; document.body.appendChild(tEl); } tEl.textContent = t; tEl.className = ''; void tEl.offsetWidth; tEl.classList.add('on'); clearTimeout(tEl.__t); tEl.__t = setTimeout(function () { tEl.classList.remove('on'); }, 2500); }
 
   var l1 = 0;
-  function frame(now) { requestAnimationFrame(frame); if (document.hidden) return; if (now - l1 > 400) { l1 = now; try { settings(); } catch (e) {} } }
-  function start() { if (!S()) { setTimeout(start, 400); return; } if (lang() !== 'tr') loadLang(lang()); requestAnimationFrame(frame); }
+  function frame(now) { (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return; if (now - l1 > 400) { l1 = now; try { settings(); } catch (e) {} } }
+  function start() { if (!S()) { setTimeout(start, 400); return; } if (lang() !== 'tr') loadLang(lang()); (window.ekRaf || requestAnimationFrame)(frame); }
   swInit(); start();
   W.ergenekonTeknik = { openBug: openBug, openAdmin: openAdmin, install: install, loadLang: loadLang };
 })();

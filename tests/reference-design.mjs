@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 const {parseHTML}=await import(process.env.LINKEDOM_PATH||'linkedom');
 const repo=fileURLToPath(new URL('..',import.meta.url));
-const html=fs.readFileSync(repo+'/public/index.html','utf8');
+const html=(h=>h.replace(/<script src="\.\/ergenekon-oyun\.js[^"]*"><\/script>/,()=>'<script>'+fs.readFileSync(new URL('../public/ergenekon-oyun.js',import.meta.url),'utf8')+'</script>'))(fs.readFileSync(repo+'/public/index.html','utf8'));
 const {document,window:dom}=parseHTML(html.replace(/<script\b[\s\S]*?<\/script>/g,''));
 Object.defineProperty(document,'hidden',{value:false,writable:true});
 for(const [name,get] of Object.entries({offsetHeight(){return this.id==='top'?76:400},clientHeight(){return 400},clientWidth(){return 800}}))Object.defineProperty(dom.HTMLElement.prototype,name,{get});

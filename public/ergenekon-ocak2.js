@@ -163,10 +163,10 @@
 
   var l1 = 0, l2 = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden) return;
+    (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return;
     if (now - l1 > 400) { l1 = now; try { ocakButtons(); rallyBtn(); locShare(); chatLinks(); vitrinBtn(); } catch (e) {} }
     if (now - l2 > 5000) { l2 = now; try { hooks(); hookGift(); aiTick(); rallyTick(); } catch (e) {} }
   }
-  function start() { if (!S() || !W.MEM || typeof W.cb !== 'function') { setTimeout(start, 400); return; } hooks(); hookGift(); requestAnimationFrame(frame); }
+  function start() { if (!S() || !W.MEM || typeof W.cb !== 'function') { setTimeout(start, 400); return; } hooks(); hookGift(); (window.ekRaf || requestAnimationFrame)(frame); }
   start();
 })();

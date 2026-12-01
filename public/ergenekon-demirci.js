@@ -427,7 +427,7 @@
 
   var lastSec = 0;
   function frame(now) {
-    requestAnimationFrame(frame);
+    (window.ekRaf || requestAnimationFrame)(frame);
     if (document.hidden) return;
     if (!document.documentElement.classList.contains('ao')) { try { if (!G.ready) initScene(); animate(now); marker(); } catch (e) {} } /* 26.11: gizli 3D demirci sahnesi */
     if (now - lastSec > 1000) {
@@ -438,7 +438,7 @@
   function start() {
     if (!S() || typeof W.render !== 'function') { setTimeout(start, 400); return; }
     dm(); hookBonuses(); hookFight(); settle();
-    requestAnimationFrame(frame);
+    (window.ekRaf || requestAnimationFrame)(frame);
   }
   start();
   function canEnhance(id) {

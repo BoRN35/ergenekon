@@ -73,11 +73,11 @@
 
   var last = 0;
   function frame(now) {
-    requestAnimationFrame(frame);
+    (window.ekRaf || requestAnimationFrame)(frame);
     if (document.hidden) return;
     try { camera(); } catch (e) {}
     if (now - last > 30000 || last === 0) { last = now || 1; try { applyDN(true); } catch (e) {} }
   }
-  function start() { if (!W.s || !W.city3d) { setTimeout(start, 400); return; } requestAnimationFrame(frame); }
+  function start() { if (!W.s || !W.city3d) { setTimeout(start, 400); return; } (window.ekRaf || requestAnimationFrame)(frame); }
   start();
 })();

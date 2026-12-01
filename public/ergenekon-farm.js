@@ -241,10 +241,10 @@
 
   var l1 = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden) return;
+    (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return;
     if (now - l1 > 300) { l1 = now; try { findTabs(); ksButtons(); mfChip(); adminRates(); } catch (e) {} }
   }
-  function start() { if (!S() || !W.M || typeof W.fight !== 'function') { setTimeout(start, 400); return; } requestAnimationFrame(frame); }
+  function start() { if (!S() || !W.M || typeof W.fight !== 'function') { setTimeout(start, 400); return; } (window.ekRaf || requestAnimationFrame)(frame); }
   start();
   function nearestMonster() { var M = W.M || [], best = -1, bd = 1e9; M.forEach(function (m, i) { if (!alive(i) || lvOf(i) > maxAtk()) return; var d = dist(i); if (d < bd) { bd = d; best = i; } }); return best; }
   function useKs(id, type) { var t = timers().find(function (x) { return x.id === id; }), k = ks(); if (!t || !KD[type] || !k[type]) return false; k[type]--; t.q.left = Math.max(1, t.q.left - KD[type][1]); try { navigator.vibrate && navigator.vibrate(15); W.snd(880, .05); } catch (e) {} save(); rer(); return true; }

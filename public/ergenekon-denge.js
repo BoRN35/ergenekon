@@ -174,11 +174,11 @@
 
   var l1 = 0, l2 = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden) return;
+    (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return;
     if (now - l1 > 300) { l1 = now; try { triPanel(); armyChips(); heroWeapon(); } catch (e) {} }
     if (now - l2 > 3000) { l2 = now; try { hooks(); alScan(); } catch (e) {} }
   }
-  function start() { if (!S() || !W.M || typeof W.cb !== 'function' || typeof W.mt !== 'function') { setTimeout(start, 400); return; } hooks(); alScan(); requestAnimationFrame(frame); }
+  function start() { if (!S() || !W.M || typeof W.cb !== 'function' || typeof W.mt !== 'function') { setTimeout(start, 400); return; } hooks(); alScan(); (window.ekRaf || requestAnimationFrame)(frame); }
   start();
   W.ergenekonDenge = { openAlbum: openAlbum, openHorses: openHorses, openSet: openSet, triOf: triOf, weaponFit: weaponFit, setPct: setPct, SETS: SETS, horse: horse, owned: owned, fed: fed, bestFor: bestFor };
 })();

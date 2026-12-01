@@ -82,13 +82,14 @@
   }, true);
   var t0 = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden) return;
-    if (!A.g) { if (now - t0 > 800) { t0 = now; try { build(); } catch (e) {} } return; }
+    if (W.city3d && W.city3d.flat) return; /* 01.12: 3D sahne yok → bu döngü (yalnız 3D arena NPC'si) hiç çalışmaz */
+    (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return;
+    if (!A.g) { if (now - t0 > 800) { t0 = now; try { build(); } catch (e) {} } return; } /* 3D sahne yok: arena NPC'si kurulmaz */
     if (W.tab === 'c' && !document.documentElement.classList.contains('ao')) {
       var t = now / 1000; A.npc.position.y = .12 + Math.sin(t * 1.6) * .03; A.npc.rotation.y = -.6 + Math.sin(t * .4) * .25;
       A.g.children.forEach(function (o) { if (o.userData.flag) o.rotation.y = Math.sin(t * 2 + o.userData.flag) * .25; });
       try { marker(); } catch (e) {}
     } else if (A.el) A.el.hidden = true;
   }
-  requestAnimationFrame(frame);
+  (window.ekRaf || requestAnimationFrame)(frame);
 })();

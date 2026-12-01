@@ -3,7 +3,7 @@
 import {fileURLToPath} from 'node:url';
 const {parseHTML}=await import(process.env.LINKEDOM_PATH||'linkedom');
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
-const repo=fileURLToPath(new URL('..',import.meta.url)),html=fs.readFileSync(repo+'/public/index.html','utf8'),{document,window:domWindow}=parseHTML(html.replace(/<script\b[\s\S]*?<\/script>/g,''));
+const repo=fileURLToPath(new URL('..',import.meta.url)),html=(h=>h.replace(/<script src="\.\/ergenekon-oyun\.js[^"]*"><\/script>/,()=>'<script>'+fs.readFileSync(new URL('../public/ergenekon-oyun.js',import.meta.url),'utf8')+'</script>'))(fs.readFileSync(repo+'/public/index.html','utf8')),{document,window:domWindow}=parseHTML(html.replace(/<script\b[\s\S]*?<\/script>/g,''));
 Object.defineProperty(document,'hidden',{value:false,writable:true});
 for(const [key,get] of Object.entries({offsetHeight(){return this.id==='top'?64:400},clientHeight(){return 400},clientWidth(){return 800}}))Object.defineProperty(domWindow.HTMLElement.prototype,key,{get});
 domWindow.HTMLElement.prototype.getBoundingClientRect=function(){return{x:0,y:0,left:0,top:0,width:800,height:400}};domWindow.HTMLElement.prototype.scrollTo=function(opts){this.scrollTop=opts.top||0;this.scrollLeft=opts.left||0};

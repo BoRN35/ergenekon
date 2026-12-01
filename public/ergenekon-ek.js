@@ -740,7 +740,22 @@
   }
   // Mobilde bir pencere (.ovp) açıkken üst bar gizlenir, pencere tam ekran olur.
   var lastWin = null;
-  function winMode() {
+  /* 01.12 hız: CSS'teki body:has(...) kuralları yerine sayfa bayrakları (her değişiklikte tüm sayfa yeniden değerlendiriliyordu) */
+  function flags() {
+    var B = document.body, tc = document.getElementById('tc'), tm = document.getElementById('tm'), pop = document.getElementById('pop');
+    var st = function (e) { return e ? (e.getAttribute('style') || '') : ''; };
+    var f = { 'ek-tcv': !!tc && st(tc).indexOf('none') < 0, 'ek-tmv': !!tm && st(tm).indexOf('none') < 0, 'ek-tmf': !!tm && st(tm).indexOf('flex') >= 0,
+      'ek-tmdo': !!tm && tm.classList.contains('world-detail-open') && st(tm).indexOf('none') < 0, 'ek-popv': !!pop && st(pop).indexOf('none') < 0,
+      'ek-ovon': !!document.querySelector('.ek-ov'), 'ek-awv': !!document.getElementById('aw') };
+    for (var k in f) if (B.classList.contains(k) !== f[k]) B.classList.toggle(k, f[k]);
+  }
+  W.ekFlags = flags;
+  // gecikme olmasın: ilgili öğeler değişir değişmez (boyamadan önce) bayraklar güncellenir; ayrıca her karede
+  (function fw() { var tc = document.getElementById('tc'), tm = document.getElementById('tm'); if (!document.body || !tc || !tm) { setTimeout(fw, 200); return; }
+    var mo = new MutationObserver(function () { try { flags(); } catch (e) {} });
+    ['tc', 'tm', 'pop', 'aw'].forEach(function (id) { var e = document.getElementById(id); if (e) mo.observe(e, { attributes: true, attributeFilter: ['style', 'class'] }); });
+    mo.observe(document.body, { childList: true }); try { flags(); } catch (e) {} })();
+  function winMode() { flags();
     var open = false, list = document.querySelectorAll('.ovp');
     for (var i = 0; i < list.length; i++) { var o = list[i]; if (o.offsetWidth > 0 && o.offsetHeight > 0 && getComputedStyle(o).display !== 'none') { open = true; break; } }
     if (open !== lastWin) { lastWin = open; document.body.classList.toggle('ek-win', open); }
@@ -937,11 +952,12 @@
     o.addEventListener('click', function (ev) { if (ev.target === o || ev.target.closest('.ek-x')) o.remove(); });
     document.body.appendChild(o);
   }
+  var lastWin = 0;
   function frame() {
-    requestAnimationFrame(frame);
+    (window.ekRaf || requestAnimationFrame)(frame);
     if (document.hidden) return;
-    try { winMode(); } catch (e) {}
-    try { if (W.tab === 'm') { tuneWorld(); badges(Date.now()); } coordBar(Date.now()); } catch (e) {}
+    var nt = performance.now(); if (nt - lastWin > 100) { lastWin = nt; try { winMode(); } catch (e) {} } /* 01.12: her kare yerine 100 ms (bayraklar ayrıca anında güncellenir) */
+    if (W.world3d) try { if (W.tab === 'm') { tuneWorld(); badges(Date.now()); } coordBar(Date.now()); } catch (e) {} /* eski 3D harita yoksa çalışmaz */
     var ao = document.documentElement.classList.contains('ao');
     try { if (!F.ready) initForest(); if (F.ready && ao) { var nw = Date.now(); if (nw - lastSettle > 1000) { lastSettle = nw; settleJobs(nw); } } } catch (e) {} /* 29.11: 2.5D obada da tarla işleri kurulur ve biter; yalnız 3D çizim atlanır */
     if (!ao) { try { tickVisual(); placeMarks(Date.now()); } catch (e) {} }
@@ -961,7 +977,7 @@
       ['ek-bag', 'ek-parcel', 'ek-findov', 'ek-coordov'].forEach(function (id) { var o = document.getElementById(id); if (o) o.remove(); });
     });
     afterRender();
-    requestAnimationFrame(frame);
+    (window.ekRaf || requestAnimationFrame)(frame);
     W.ergenekonEk = { openBag: openBag, rollPack: rollPack, packs: function () { return ek().pk; }, usePack: usePack, packAmount: packAmount, packName: packName, rsvg: rsvg, capOf: capOf, _dbg: function () { tickVisual(); placeMarks(Date.now()); return F.parcels.slice(0,3).map(function (p) { var v = new F.V3(p.x, 8, p.z).project(F.c3.camera); return [p.id, p.n, Math.round(p.x), Math.round(p.z), v.x.toFixed(2), v.y.toFixed(2), v.z.toFixed(3)]; }); }, state: function () { return { forest: F.ready, parcels: F.parcels ? F.parcels.length : 0, ek: ek() }; } };
   }
   start();

@@ -205,11 +205,11 @@
 
   var l1 = 0, l2 = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden) return;
+    (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return;
     if (now - l1 > 300) { l1 = now; try { heroUI(); applyFrame(); hookPrf(); } catch (e) {} }
     if (now - l2 > 2000) { l2 = now; try { scan(); rkTick(); hookFight(); } catch (e) {} }
   }
-  function start() { if (!S() || !W.HH || typeof W.prfGen !== 'function') { setTimeout(start, 400); return; } hookPrf(); hookFight(); scan(); requestAnimationFrame(frame); }
+  function start() { if (!S() || !W.HH || typeof W.prfGen !== 'function') { setTimeout(start, 400); return; } hookPrf(); hookFight(); scan(); (window.ekRaf || requestAnimationFrame)(frame); }
   start();
   W.ergenekonProfil = { openGuc: openGuc, openDefter: openDefter, openRekor: openRekor, openFrames: openFrames, openTarih: openTarih, bubble: bubble, HIST: HIST };
 })();

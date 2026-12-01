@@ -294,12 +294,12 @@
 
   var lastSec = 0, lastMid = 0;
   function frame(now) {
-    requestAnimationFrame(frame);
+    (window.ekRaf || requestAnimationFrame)(frame);
     if (document.hidden) return;
     if (now - lastMid > 400) { lastMid = now; try { kutBadge(); usBtn(); edView(); petBtn(); dsChip(); settingsRow(); ambient(); } catch (e) {} }
     if (now - lastSec > 5000) { lastSec = now; try { hookBonus(); hookCb(); petTick(); ek().seen = Date.now(); } catch (e) {} }
   }
-  function start() { if (!S() || typeof W.cs !== 'function') { setTimeout(start, 400); return; } hookBonus(); hookCb(); backChest(); requestAnimationFrame(frame); }
+  function start() { if (!S() || typeof W.cs !== 'function') { setTimeout(start, 400); return; } hookBonus(); hookCb(); backChest(); (window.ekRaf || requestAnimationFrame)(frame); }
   start();
   W.ergenekonIlerleme = { kut: kutLevel, openKut: openKut, openPets: openPets, openDestanSefer: openDestanSefer, ed: edProg };
 })();

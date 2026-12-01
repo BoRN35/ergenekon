@@ -223,13 +223,13 @@
 
   var l1 = 0, t0 = 0;
   function frame(ts) {
-    requestAnimationFrame(frame); if (document.hidden) return;
+    (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return;
     var built = true; NPCS.forEach(function (n) { if (!G[n.id]) built = false; });
     if (!built && W.city3d && W.city3d.scene && ts - t0 > 800) { t0 = ts; try { NPCS.forEach(function (n) { if (!G[n.id]) G[n.id] = build(n); }); } catch (e) {} }
     if (W.tab === 'c' && !document.documentElement.classList.contains('ao')) { anim(ts / 1000); try { markers(); } catch (e) {} } else if (L.el) L.el.hidden = true; /* 26.11: 2.5D obada eski 3D işaretler güncellenmez */
     if (ts - l1 > 300) { l1 = ts; try { barTick(); menu(); intro(); } catch (e) {} }
   }
-  function start() { if (!S()) { setTimeout(start, 500); return; } requestAnimationFrame(frame); } /* 30.11: 3D sahne yok; menü ve çubuk yine çalışır */
+  function start() { if (!S()) { setTimeout(start, 500); return; } (window.ekRaf || requestAnimationFrame)(frame); } /* 30.11: 3D sahne yok; menü ve çubuk yine çalışır */
   start();
   W.ergenekonNpc = { open: open, NPCS: NPCS, close: closeAll };
 })();

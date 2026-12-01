@@ -131,13 +131,13 @@
 
   var lastSec = 0;
   function frame(now) {
-    requestAnimationFrame(frame);
+    (window.ekRaf || requestAnimationFrame)(frame);
     if (document.hidden || now - lastSec < 700) return; lastSec = now;
     try { arrow(); } catch (e) {}
     try { sage(Date.now()); } catch (e) {}
     try { hideDescs(); } catch (e) {}
   }
-  function start() { if (!S() || typeof W.can !== 'function') { setTimeout(start, 400); return; } requestAnimationFrame(frame); }
+  function start() { if (!S() || typeof W.can !== 'function') { setTimeout(start, 400); return; } (window.ekRaf || requestAnimationFrame)(frame); }
   start();
   W.ergenekonRehber = { suggestion: suggestion, go: function () { go(suggestion()); }, sage: function () { SG.next = 0; } };
 })();

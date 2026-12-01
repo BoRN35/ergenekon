@@ -38,7 +38,7 @@
   }
   function cityLayer() {
     var cv = document.getElementById('cityv');
-    if (!cv || W.tab !== 'c' || !W.city3d) { if (L.el) L.el.hidden = true; return; }
+    if (!cv || W.tab !== 'c' || !W.city3d || W.city3d.flat) { if (L.el) L.el.hidden = true; return; }
     if (!L.el || !L.el.isConnected) {
       L.el = document.createElement('div'); L.el.id = 'ek-hil'; L.pool = {}; cv.appendChild(L.el);
       L.el.addEventListener('click', function (ev) {
@@ -183,7 +183,7 @@
     for (var id in RV.pool) if (!seen[id]) RV.pool[id].hidden = true;
   }
   function fieldLayer() {
-    var cv = document.getElementById('cityv'); if (!cv || W.tab !== 'c' || !W.ekFields) { if (TF.el) TF.el.hidden = true; return; }
+    var cv = document.getElementById('cityv'); if (!cv || W.tab !== 'c' || !W.ekFields || (W.city3d && W.city3d.flat)) { if (TF.el) TF.el.hidden = true; return; }
     if (!TF.el || !TF.el.isConnected) { TF.el = document.createElement('div'); TF.el.id = 'ek-tarla'; TF.pool = {}; cv.appendChild(TF.el); }
     TF.el.hidden = false; var seen = {};
     W.ekFields().forEach(function (f) {
@@ -197,10 +197,10 @@
 
   var l1 = 0, l2 = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden) return;
+    (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return;
     if (now - l1 > 90) { l1 = now; try { cityLayer(); reserveLayer(); fieldLayer(); } catch (e) {} }
     if (now - l2 > 500) { l2 = now; try { navBadges(); kutPreview(); prodCard(); mapCard(); } catch (e) {} }
   }
-  function start() { if (!S() || !W.city3d || typeof W.cs !== 'function') { setTimeout(start, 400); return; } requestAnimationFrame(frame); }
+  function start() { if (!S() || !W.city3d || typeof W.cs !== 'function') { setTimeout(start, 400); return; } (window.ekRaf || requestAnimationFrame)(frame); }
   start();
 })();

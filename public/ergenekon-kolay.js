@@ -193,12 +193,12 @@
 
   var l1 = 0, l2 = 0, wnT = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden) return;
+    (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return;
     try { gqTick(now); } catch (e) {}
     if (now - l1 > 300) { l1 = now; try { researchUI(); hand(); settings(); armyChip(); } catch (e) {} }
     if (now - l2 > 1000) { l2 = now; try { autoTick(); ydTick(); ydLine(); applyCb(); } catch (e) {} if (!wnT) wnT = now; if (now - wnT > 5000) try { whatsNew(); } catch (e) {} }
   }
-  function start() { if (!S() || typeof W.train !== 'function') { setTimeout(start, 400); return; } ydTick(); applyCb(); requestAnimationFrame(frame); }
+  function start() { if (!S() || typeof W.train !== 'function') { setTimeout(start, 400); return; } ydTick(); applyCb(); (window.ekRaf || requestAnimationFrame)(frame); }
   start();
   W.ergenekonKolay = { recommend: recommend, nearest: nearest, helpAll: helpAll, applyGq: applyGq };
 })();

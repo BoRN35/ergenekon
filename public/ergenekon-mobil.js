@@ -89,7 +89,7 @@
   }
 
   var l1 = 0;
-  function frame(now) { requestAnimationFrame(frame); if (document.hidden) return; if (now - l1 > 1000) { l1 = now; try { ecoTick(); ecoRow(); layout(); } catch (e) {} } }
-  function start() { if (!S()) { setTimeout(start, 400); return; } guard(); requestAnimationFrame(frame); }
+  function frame(now) { (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return; if (now - l1 > 1000) { l1 = now; try { ecoTick(); ecoRow(); layout(); } catch (e) {} } }
+  function start() { if (!S()) { setTimeout(start, 400); return; } guard(); (window.ekRaf || requestAnimationFrame)(frame); }
   start();
 })();

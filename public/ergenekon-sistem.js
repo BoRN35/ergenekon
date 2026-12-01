@@ -148,14 +148,14 @@
 
   var lastSec = 0, lastFast = 0, chestTried = false;
   function frame(now) {
-    requestAnimationFrame(frame);
+    (window.ekRaf || requestAnimationFrame)(frame);
     if (document.hidden) return;
     if (now - lastFast > 250) { lastFast = now; try { sendSheet(); } catch (x) {} }
     if (now - lastSec < 1000) return; lastSec = now;
     try { processQueue(); strip(); } catch (x) {}
     try { if (!chestTried && chestDue() && !document.getElementById('aw') && !document.querySelector('.ek-ov') && W.tab === 'c') { chestTried = true; setTimeout(openChest, 600); } } catch (x) {}
   }
-  function start() { if (!S() || typeof W.can !== 'function') { setTimeout(start, 400); return; } requestAnimationFrame(frame); }
+  function start() { if (!S() || typeof W.can !== 'function') { setTimeout(start, 400); return; } (window.ekRaf || requestAnimationFrame)(frame); }
   start();
   W.ergenekonSistem = { openChest: openChest, enqueue: enqueue };
 })();

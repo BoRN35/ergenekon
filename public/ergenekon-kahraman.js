@@ -203,12 +203,12 @@
 
   var lastSec = 0;
   function frame(now) {
-    requestAnimationFrame(frame);
+    (window.ekRaf || requestAnimationFrame)(frame);
     if (document.hidden || now - lastSec < 500) return; lastSec = now;
     try { hookHb(); hookCs(); hookTier(); } catch (e) {}
     try { heroView(); armyBar(); tacPanel(); } catch (e) {}
   }
-  function start() { if (!S() || typeof W.hsUp !== 'function') { setTimeout(start, 400); return; } requestAnimationFrame(frame); }
+  function start() { if (!S() || typeof W.hsUp !== 'function') { setTimeout(start, 400); return; } (window.ekRaf || requestAnimationFrame)(frame); }
   start();
   W.ergenekonKahraman = { pairs: PAIRS, best: bestFormation, destan: destan, openDestan: openDestan };
   W.ekHeroView = function () { try { heroView(); } catch (e) {} };

@@ -197,12 +197,12 @@
 
   var l1 = 0, l2 = 0, l3 = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden) return;
+    (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return;
     if (now - l1 > 400) { l1 = now; try { adminButtons(); } catch (e) {} }
     if (now - l2 > 5000) { l2 = now; try { ecoHooks(); annTick(); } catch (e) {} }
     if (now - l3 > 120000) { l3 = now; checkMaint(); }
   }
-  function start() { if (!S() || typeof W.fight !== 'function') { setTimeout(start, 400); return; } ecoHooks(); txStart(); checkMaint(); l3 = performance.now(); requestAnimationFrame(frame); }
+  function start() { if (!S() || typeof W.fight !== 'function') { setTimeout(start, 400); return; } ecoHooks(); txStart(); checkMaint(); l3 = performance.now(); (window.ekRaf || requestAnimationFrame)(frame); }
   start();
   W.ergenekonYonetim = { openEco: openEco, openCal: openCal, openTxt: openTxt, openModel: openModel, openLog: openLog, inspectGlb: inspectGlb };
 })();

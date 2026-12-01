@@ -183,11 +183,11 @@
 
   var l1 = 0, l2 = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden) return; fpsTick(now);
+    (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return; fpsTick(now);
     if (now - l1 > 400) { l1 = now; try { eraUI(); awUI(); clanUI(); passiveUI(); flagUI(); techGate(); nameBtn(); verRow(); adminFps(); addTugTab(); applyName(); } catch (e) {} }
     if (now - l2 > 4000) { l2 = now; try { eraTick(); hooksAw(); cxTick(); welcomeTick(); talisman(); gg(); } catch (e) {} }
   }
-  function start() { if (!S() || typeof W.hb !== 'function') { setTimeout(start, 400); return; } hooksAw(); applyName(); requestAnimationFrame(frame); }
+  function start() { if (!S() || typeof W.hb !== 'function') { setTimeout(start, 400); return; } hooksAw(); applyName(); (window.ekRaf || requestAnimationFrame)(frame); }
   start();
   W.ergenekonCag = { era: era, clanLv: clanLv, openName: openName, clanProfile: clanProfile, daily: ggHtml };
 })();

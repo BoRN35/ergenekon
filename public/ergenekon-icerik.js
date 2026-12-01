@@ -199,11 +199,11 @@
 
   var l1 = 0, l2 = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden) return;
+    (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return;
     if (now - l1 > 500) { l1 = now; try { addTabs(); premSettings(); premBadge(); adminExtra(); commBtn(); hookVoice(); offlineBonus(); } catch (e) {} }
     if (now - l2 > 5000) { l2 = now; try { heroTick(); regionTick(); setTick(); chTick(); hookPrem(); surveyTick(); } catch (e) {} }
   }
-  function start() { if (!S() || !W.HH) { setTimeout(start, 400); return; } setTick(); chTick(); hookPrem(); requestAnimationFrame(frame); }
+  function start() { if (!S() || !W.HH) { setTimeout(start, 400); return; } setTick(); chTick(); hookPrem(); (window.ekRaf || requestAnimationFrame)(frame); }
   start();
   W.ergenekonIcerik = { ROSTER: ROSTER, REGIONS: REGIONS, SEASON_SETS: SEASON_SETS, EXTRA_CH: EXTRA_CH, survey: survey, premCard: premCard };
 })();

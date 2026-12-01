@@ -181,13 +181,13 @@
 
   var lastSec = 0, lastMid = 0;
   function frame(now) {
-    requestAnimationFrame(frame);
+    (window.ekRaf || requestAnimationFrame)(frame);
     if (document.hidden) return;
     try { mapFx(now); } catch (e) {}
     if (now - lastMid > 120) { lastMid = now; try { kurganLayer(); } catch (e) {} }
     if (now - lastSec > 700) { lastSec = now; try { hookFight(); panel(); marked(); } catch (e) {} }
   }
-  function start() { if (!S() || typeof W.fight !== 'function') { setTimeout(start, 400); return; } hookFight(); hookFog(); requestAnimationFrame(frame); }
+  function start() { if (!S() || typeof W.fight !== 'function') { setTimeout(start, 400); return; } hookFight(); hookFog(); (window.ekRaf || requestAnimationFrame)(frame); }
   start();
   W.ergenekonAv = { mastery: mastery, marked: marked, kurgans: kurgans, openKurgan: openKurgan };
 })();

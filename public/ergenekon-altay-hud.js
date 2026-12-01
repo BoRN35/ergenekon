@@ -880,11 +880,11 @@
   }
   var last = 0;
   function loop(now) {
-    requestAnimationFrame(loop);
+    (window.ekRaf || requestAnimationFrame)(loop);
     if (!R.nav) { if (!build()) return; }
     hookRender(); arenaQuick();
     if (now - last < 400 || now - (R.upd || 0) < 350) return; last = now;
     try { update(); } catch (e) {}
   }
-  requestAnimationFrame(loop);
+  (window.ekRaf || requestAnimationFrame)(loop);
 })();

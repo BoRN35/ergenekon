@@ -170,9 +170,9 @@
 
   var l1 = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden) return;
+    (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return;
     if (now - l1 > 250) { l1 = now; try { mergeWelcome(); hookReport(); drain(); resBar(); profileForge(); setRows(); searchBtn(); camBtn(); classes(); applyFs(); } catch (e) {} }
   }
-  function start() { if (!S()) { setTimeout(start, 300); return; } applyFs(); classes(); requestAnimationFrame(frame); }
+  function start() { if (!S()) { setTimeout(start, 300); return; } applyFs(); classes(); (window.ekRaf || requestAnimationFrame)(frame); }
   start();
 })();

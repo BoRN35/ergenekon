@@ -137,10 +137,10 @@
   (window.__ykInj = window.__ykInj || []).push(bagButton);
   var l1 = 0, l2 = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden) return;
+    (window.ekRaf || requestAnimationFrame)(frame); if (document.hidden) return;
     if (now - l1 > 400) { l1 = now; try { settings(); heroExtra(); bagButton(); } catch (e) {} }
     if (now - l2 > 3000) { l2 = now; try { autoMelt(); autoHelp(); hooksTrain(); hooksHeal(); } catch (e) {} }
   }
-  function start() { if (!S() || typeof W.train !== 'function') { setTimeout(start, 400); return; } hooksTrain(); hooksHeal(); requestAnimationFrame(frame); }
+  function start() { if (!S() || typeof W.train !== 'function') { setTimeout(start, 400); return; } hooksTrain(); hooksHeal(); (window.ekRaf || requestAnimationFrame)(frame); }
   start();
 })();

@@ -230,13 +230,13 @@
 
   var last = 0, lastFast = 0;
   function frame(now) {
-    requestAnimationFrame(frame);
+    (window.ekRaf || requestAnimationFrame)(frame);
     if (document.hidden) return;
     if (!document.documentElement.classList.contains('ao')) { try { bars(); } catch (e) {} } /* 26.11: gizli 3D yapım çubukları */
     if (now - lastFast > 300) { lastFast = now; try { rsFast(); bagBtn(); mapButtons(); roadmap(); cardFast(); seals(); flushReport(); } catch (e) {} }
     if (now - last > 3000) { last = now; try { autoHeal(); hookFightReport(); } catch (e) {} }
   }
-  function start() { if (!S() || typeof W.render !== 'function') { setTimeout(start, 400); return; } hookFightReport(); requestAnimationFrame(frame); }
+  function start() { if (!S() || typeof W.render !== 'function') { setTimeout(start, 400); return; } hookFightReport(); (window.ekRaf || requestAnimationFrame)(frame); }
   start();
   W.ergenekonKonfor = { openAll: openAll, series: series, report: report };
 })();

@@ -118,7 +118,7 @@ html.tas body .ek-btn.gold,html.tas body .yk-main.yk-main{white-space:nowrap}
 @media(max-width:700px){html body #tg #ek-set{padding-top:46px!important}}
 
 /* pencere açıkken oba üstü düğmeler ve danışman notu pencereyi kapatmasın */
-body:has(.ek-ov) #ek-rally,body:has(.ek-ov) #ek-sage,body:has(#pop:not([style*="none"])) #ek-rally,body:has(#pop:not([style*="none"])) #ek-sage,body:has(#aw) #ek-rally,body:has(#aw) #ek-sage{display:none!important}
+body.ek-ovon #ek-rally,body.ek-ovon #ek-sage,body.ek-popv #ek-rally,body.ek-popv #ek-sage,body.ek-awv #ek-rally,body.ek-awv #ek-sage{display:none!important}
 /* yapı penceresi: bilgi düğmesi "!" diğer yazılarla aynı renkte, sade çerçeve */
 html body .ek-ov .yk-head .yk-info{background:transparent!important;border:1px solid #55524b!important;border-radius:3px!important;color:#e9e2d0!important;font:700 19px Georgia,'Times New Roman',serif!important;box-shadow:none!important;text-shadow:none!important}
 html body .ek-ov .yk-head .yk-info::before,html body .ek-ov .yk-head .yk-info::after{display:none!important}
@@ -151,12 +151,12 @@ html body #ek-sage{left:auto!important;max-width:min(320px,calc(100vw - 72px))!i
 @media (max-width:699px){
  html body[data-game-page="m"] #ek-rally{top:calc(env(safe-area-inset-top) + 246px)!important;bottom:auto!important;left:auto!important;right:6px!important;transform:none!important;padding:6px 10px 6px 6px!important;gap:6px!important}
  html body[data-game-page="m"] #ek-rally i{font-size:20px!important}
- html body:has(#tm:not([style*="none"])) #ek-hand{top:calc(env(safe-area-inset-top) + 186px)!important;bottom:auto!important}
+ html body.ek-tmv #ek-hand{top:calc(env(safe-area-inset-top) + 186px)!important;bottom:auto!important}
 }
 @media (min-width:700px){
  html body[data-game-page="m"] #ek-rally{top:230px!important;bottom:auto!important;left:96px!important;right:auto!important;transform:none!important}
  html body #mapv #ek-world{bottom:76px!important}
- html body:has(#tc:not([style*="none"]) #cityv) #ek-hand{bottom:calc(env(safe-area-inset-bottom) + 230px)!important;right:14px!important}
+ html body.ek-tcv #ek-hand{bottom:calc(env(safe-area-inset-bottom) + 230px)!important;right:14px!important}
 }
 /* yapı penceresi: özellik tablosu görünür, pencere kaydırılabilir, kapat hep erişilebilir */
 html body .ek-ov .yk-card .yk-tab-in{margin:0 14px 10px!important;border-radius:6px!important}
@@ -166,9 +166,9 @@ html body .ek-ov .yk-card>.yk-head{position:sticky!important;top:0!important;z-i
 /* dokunma alanı */
 html body .ek-ov .yk-x,html body .ek-ov .ek-x{min-width:36px!important;min-height:36px!important}
 @media (max-width:699px){
- html body:has(#tm.world-detail-open:not([style*="none"])) #ek-strip{top:calc(env(safe-area-inset-top) + 236px)!important;bottom:auto!important}
+ html body.ek-tmdo #ek-strip{top:calc(env(safe-area-inset-top) + 236px)!important;bottom:auto!important}
 }
-@media (min-width:700px){ html body:has(#tm:not([style*="none"])) #ek-hand{top:290px!important;bottom:auto!important;left:104px!important;right:auto!important} }
+@media (min-width:700px){ html body.ek-tmv #ek-hand{top:290px!important;bottom:auto!important;left:104px!important;right:auto!important} }
 /* küçük düğmelerin dokunma alanı (görünüm değişmez) */
 html body .ek-st::after,html body .ek-hl::after,html body #ek-strip .sp-fold::after,html body #ek-strip .sp::after,html body #ek-jclose::after{content:'';position:absolute;inset:-8px}
 html body #ek-strip .sp-fold,html body #ek-strip .sp,html body #ek-jclose{position:relative}
