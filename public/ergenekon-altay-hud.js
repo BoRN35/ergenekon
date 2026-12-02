@@ -645,7 +645,7 @@
     var pop = D.getElementById('pop'), modal = ov || (pop && pop.style.display && pop.style.display !== 'none') || !!D.querySelector('.hearth-gallery:not([hidden]),.building-gallery:not([hidden]),#aw') || (tab === 'c' && !!W.BMK);
     var main = tab === 'c' && !modal, hq = (s.al && s.al.hq) || 0;
     [R.strip, R.left, R.right].forEach(function (x) { x.hidden = !main; }); R.pw.hidden = false;
-    R.act.hidden = !(main || (hq > 0 && !modal));
+    R.act.hidden = !(main || (hq > 0 && !modal && (tab === 'c' || tab === 'm'))); /* 02.12: sayfalarda alttaki işlem düğmelerinin üstüne binmesin (araştırma vb.) */
     var tb = R.act.querySelector('[data-ah="topla"]'), yb = R.act.querySelector('[data-ah="yardim"]'); tb.hidden = !main; yb.hidden = !hq;
     H.classList.toggle('ah-main', main);
     if (tab === 'm') { monWatch(); if (D.getElementById('mapi') && !D.getElementById('mapi').classList.contains('ah-mon')) R.tak = false; }
@@ -785,15 +785,23 @@
     if (!/[A-Za-zÇĞİÖŞÜçğıöşü]{2,}/.test(keep)) return; // simge kendi başına duruyorsa (kart/düğme simgesi) dokunma; yalnız yazının önündeki süs silinir
     t.data = keep;
   }
+  /* 02.12: boyalı karşılığı olmayan renkli emojiler tunç tonlu simgeye (<i class="ah-em">) — karikatür renkler arayüzle uyumlu olur.
+     Anlam taşıyan renkli işaretler (renkli noktalar, ✅ ❌) olduğu gibi kalır. */
+  var EMX = /^(?:🔴|🟢|🟡|🟠|🔵|🟣|⚪|⚫|🟥|🟧|🟨|🟩|🟦|✅|❌|⭕|❗|❓)$/u;
+  var EIU = new RegExp('(' + Object.keys(EI).join('|') + ')\uFE0F?|((?:\\p{Emoji_Presentation}|\\p{Extended_Pictographic}\uFE0F)(?:\u200D(?:\\p{Emoji_Presentation}|\\p{Extended_Pictographic}\uFE0F?))*)', 'gu');
   function eiText(t) {
     eiStrip(t);
-    var p = t.parentNode; if (!p || p.nodeType !== 1 || !t.data || !EIR.test(t.data)) return; EIR.lastIndex = 0;
+    var p = t.parentNode; if (!p || p.nodeType !== 1 || !t.data || p.classList.contains('ah-em')) return; EIU.lastIndex = 0; if (!EIU.test(t.data)) return; EIU.lastIndex = 0;
     if (p.closest(EIX) || !p.closest(EIQ)) return;
-    var f = D.createDocumentFragment(), last = 0, m; EIR.lastIndex = 0;
-    while ((m = EIR.exec(t.data))) {
+    var f = D.createDocumentFragment(), last = 0, m, any = false;
+    while ((m = EIU.exec(t.data))) {
+      if (!m[1] && EMX.test(m[2])) continue;
       if (m.index > last) f.appendChild(D.createTextNode(t.data.slice(last, m.index)));
-      var im = D.createElement('img'); im.className = 'ah-ei'; im.src = EI[m[1]]; im.alt = m[1]; im.draggable = false; f.appendChild(im); last = m.index + m[0].length;
+      if (m[1]) { var im = D.createElement('img'); im.className = 'ah-ei'; im.src = EI[m[1]]; im.alt = m[1]; im.draggable = false; f.appendChild(im); }
+      else { var em = D.createElement('i'); em.className = 'ah-em'; em.textContent = m[2]; f.appendChild(em); }
+      last = m.index + m[0].length; any = true;
     }
+    if (!any) return;
     if (last < t.data.length) f.appendChild(D.createTextNode(t.data.slice(last)));
     p.replaceChild(f, t);
   }
@@ -833,12 +841,23 @@
     try { if (W.ekAwQuick) W.ekAwQuick(c); } catch (e) {} /* 01.12: hızlı işler (aynı mikro görevde: zıplama olmasın) */
   }
   /* 01.12: başlık plakası — yazı kurtların arasına sığmazsa önce yazı, sonra kurtlar küçülür */
-  var HF = ['hf1', 'hf2', 'hf3'];
+  var HF = ['hf1', 'hf2', 'hf3'], HRG = D.createRange();
+  // içerik (kurtlar + yazı + satır içi öğeler) kullanılabilir genişliği aşıyor mu (taşma dolgu içinde kalsa bile)
+  function hOver(h) {
+    var cs = getComputedStyle(h), av = h.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0), w = 0, n = 0;
+    [].forEach.call(h.childNodes, function (c) {
+      if (c.nodeType === 3) { if (!c.data.trim()) return; HRG.selectNodeContents(c); w += HRG.getBoundingClientRect().width; n++; }
+      else if (c.nodeType === 1 && getComputedStyle(c).position !== 'absolute' && c.offsetWidth) { w += c.getBoundingClientRect().width; n++; }
+    });
+    ['::before', '::after'].forEach(function (ps) { var q = getComputedStyle(h, ps); if (q.content && q.content !== 'none' && q.display !== 'none') { w += parseFloat(q.width) || 0; n++; } });
+    w += (parseFloat(cs.columnGap) || 0) * Math.max(0, n - 1);
+    return w > av + 1 || h.scrollWidth > h.clientWidth + 1;
+  }
   function fitHeads() {
-    D.querySelectorAll('.ek-ov .yk-head h2,#ek-yapi .yk-head h2,.ek-ov .ek-mh h2,.game-page-header h2').forEach(function (h) {
-      var hd = h.parentElement; if (!h.offsetWidth || !hd) return; var k = h.textContent + '|' + hd.clientWidth; if (h.__hf === k) return;
+    D.querySelectorAll('.ek-ov .yk-head h2,#ek-yapi .yk-head h2,.ek-ov .ek-mh h2,.game-page-header h2,#pop .pb>.ph>b,#aw.aw-koa h4,#tg .ah-setg .asg-head').forEach(function (h) {
+      var hd = h.parentElement; if (!h.offsetWidth || !hd) return; var k = h.textContent + '|' + hd.clientWidth; if (h.__hf === k && (h.classList.contains('hf3') || !hOver(h))) return; /* stil sonradan gelirse (ör. hoş geldin) yeniden ölç */
       HF.forEach(function (c) { if (h.classList.contains(c)) h.classList.remove(c); });
-      for (var i = 0; i < HF.length && h.scrollWidth > h.clientWidth + 1; i++) { if (i) h.classList.remove(HF[i - 1]); h.classList.add(HF[i]); }
+      for (var i = 0; i < HF.length && hOver(h); i++) { if (i) h.classList.remove(HF[i - 1]); h.classList.add(HF[i]); }
       h.__hf = k;
     });
   }
