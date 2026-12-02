@@ -198,15 +198,29 @@
   function clearOf(x, y, r) { var L = spots(); for (var i = 0; i < L.length; i++) if (Math.hypot(x - L[i][0], y - L[i][1]) < r * L[i][2] + (L[i][2] > 1 ? L[i][2] : 0)) return true; return false; }
 
   /* ---------- sis bulutu ---------- */
-  var FN = 300, FOGTEX = null;
+  /* 02.12: keşfedilmemiş yerler boyalı bulut örtüsü (assets/img/sis.webp parlatılıp beyaz bulut kümeleri hâlinde serpilir); görsel gelene dek eski düz sis */
+  var FN = 420, FOGTEX = null, CLD = null;
+  function cloudImg() { if (!CLD) { CLD = new Image(); CLD.src = 'assets/img/sis.webp'; } return CLD; }
   function fogTex() {
     if (FOGTEX) return FOGTEX; var c = D.createElement('canvas'); c.width = c.height = FN; var g = c.getContext('2d'), id = g.createImageData(FN, FN), d = id.data;
     function grid(cell, seed) { var gw = Math.ceil(FN / cell) + 2, a = new Float32Array(gw * gw); for (var j = 0; j < a.length; j++) a[j] = rnd(j * 2.71 + seed); return { c: cell, w: gw, a: a }; }
     function smp(G, x, y) { var fx = x / G.c, fy = y / G.c, ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy; tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty); var o = iy * G.w + ix, a = G.a; return (a[o] * (1 - tx) + a[o + 1] * tx) * (1 - ty) + (a[o + G.w] * (1 - tx) + a[o + G.w + 1] * tx) * ty; }
-    var A = grid(40, 5), B = grid(14, 9), C = grid(5, 11);
-    for (var y = 0; y < FN; y++) for (var x = 0; x < FN; x++) { var n = smp(A, x, y) * .55 + smp(B, x, y) * .3 + smp(C, x, y) * .15, o = (y * FN + x) * 4, v = 190 + n * 56;
-      d[o] = v - 34; d[o + 1] = v - 31; d[o + 2] = v - 10; d[o + 3] = 232 + n * 23; }
-    g.putImageData(id, 0, 0); return (FOGTEX = c);
+    var A = grid(56, 5), B = grid(20, 9), C = grid(7, 11);
+    for (var y = 0; y < FN; y++) for (var x = 0; x < FN; x++) { var n = smp(A, x, y) * .55 + smp(B, x, y) * .3 + smp(C, x, y) * .15, o = (y * FN + x) * 4, v = 200 + n * 50;
+      d[o] = v - 12; d[o + 1] = v - 8; d[o + 2] = v + 4; d[o + 3] = 238 + n * 17; }
+    g.putImageData(id, 0, 0);
+    var im = cloudImg();
+    function clouds() { try {
+      // bulut damgası: gri fırtına bulutu piksel piksel parlatılıp ağartılır (canvas süzgeci olmayan tarayıcılarda da aynı)
+      var sc = D.createElement('canvas'), SW = 320, SH = Math.round(SW * im.naturalHeight / im.naturalWidth); sc.width = SW; sc.height = SH; var sg = sc.getContext('2d'); sg.drawImage(im, 0, 0, SW, SH);
+      var sd = sg.getImageData(0, 0, SW, SH), q = sd.data; for (var j = 0; j < q.length; j += 4) { var L = 98 + (q[j] * .3 + q[j + 1] * .59 + q[j + 2] * .11) * 1.72; q[j] = Math.min(255, L * .965); q[j + 1] = Math.min(255, L * .98); q[j + 2] = Math.min(255, L + 6); } sg.putImageData(sd, 0, 0);
+      g.save();
+      for (var i = 0; i < 90; i++) { var w = FN * (.16 + rnd(i * 3.3 + 1) * .2), h = w * .66, x = rnd(i * 7.1 + 2) * FN, y = rnd(i * 5.7 + 3) * FN;
+        g.globalAlpha = .5 + rnd(i * 1.9) * .45; g.translate(x, y); g.rotate((rnd(i * 2.3) - .5) * .6); g.drawImage(sc, -w / 2, -h / 2, w, h); g.setTransform(1, 0, 0, 1, 0, 0); }
+      g.restore();
+    } catch (e) {} }
+    if (im.complete && im.naturalWidth) clouds(); else im.addEventListener('load', function () { clouds(); if (R.fog) { R.fog.__k = ''; try { drawFog(R.fog); } catch (e) {} } });
+    return (FOGTEX = c);
   }
   function drawFog(cv) {
     var s = S(), rv = (ek().rv || []), key = s.fx + ':' + rv.length; if (cv.__k === key) return; cv.__k = key;

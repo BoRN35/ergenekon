@@ -355,6 +355,10 @@
       var nt = (SL[k][1] + 6) + 'px'; if (it.pl.style.top !== nt) it.pl.style.top = nt;
       if (!show) { if (!it.up.hidden) it.up.hidden = true; bubble(it, null); continue; }
       var src = L > 0 ? art(k, L) : IMGP + 'dekor_cit_odun.webp'; if (it.src !== src) { it.src = src; it.im.src = src; it.im.classList.toggle('ao-plot', !L); }
+      /* 02.12: yükseltme bitince binada tek seferlik altın ışık (ilk açılışta değil; yalnız seviye bu oturumda artınca) */
+      if (it.lv != null && L > it.lv && W.tab === 'c') { var fx = D.createElement('i'); fx.className = 'ao-upfx'; fx.style.cssText = 'left:' + (SL[k][0] - SL[k][2] * .6) + 'px;top:' + (SL[k][1] - SL[k][2] * .95) + 'px;width:' + (SL[k][2] * 1.2) + 'px;height:' + (SL[k][2] * 1.2) + 'px;z-index:' + (SL[k][1] + 2);
+        R.world.appendChild(fx); setTimeout(function (e) { return function () { e.remove(); }; }(fx), 2200); }
+      it.lv = L;
       var q = null, can = false; try { q = W.buildQueue(k); can = !q && L > 0 && W.can(k); } catch (e) {}
       var nm = def.n.length > 14 ? def.n.split(' ')[0] : def.n;
       var h = L > 0 ? '<span class="ao-n"><b>' + L + '</b>' + nm + (can ? '<i class="ao-ar">' + svg('up', 13) + '</i>' : '') + '</span>' : '<span class="ao-n ao-new">🔨 ' + nm + '</span>';
