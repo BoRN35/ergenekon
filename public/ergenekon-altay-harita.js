@@ -28,7 +28,8 @@
      ışığı sol üstten alan keskin kaya dağ kütleleri (kenar halkası + iç bölgelerde, hedeflerin uzağında), donmuş göller, koyu karlı çam öbekleri. */
   var MTEX = null; function mtex() { if (!MTEX) { MTEX = new Image(); MTEX.src = 'assets/img/harita.jpg'; } return MTEX; }
   /* boyama parça parça yapılır (job.step(ms)): ön boyama boş anlarda küçük dilimlerle, harita açılırken kalan kısım bir kerede */
-  function paint(cv) {
+  function paint(cv, onDone) {
+    var texWait = false, fired = false; function fire() { if (fired || !onDone) return; fired = true; try { onDone(); } catch (e) {} }
     var K = .4, N = Math.round(WS * K); cv.width = N; cv.height = N; var g = cv.getContext('2d');
     var R2 = 640, oc = D.createElement('canvas'); oc.width = oc.height = R2;
     var og = oc.getContext('2d'), id = og.createImageData(R2, R2), d = id.data;
@@ -98,7 +99,7 @@
     })(bi);
     var f1 = 0;
     function fin1() { // bir parça; doku henüz yüklenmediyse yüklenince kalan parçalar birlikte
-      if (f1 >= 2 && !texOk()) { var k = f1; f1 = F1.length; mtex().addEventListener('load', function () { try { for (; k < F1.length; k++) F1[k](); } catch (e) {} }); return true; }
+      if (f1 >= 2 && !texOk()) { var k = f1; f1 = F1.length; texWait = true; mtex().addEventListener('load', function () { try { for (; k < F1.length; k++) F1[k](); } catch (e) {} texWait = false; if (ph >= 6) fire(); }); return true; }
       try { F1[f1](); } catch (e) { f1 = F1.length - 1; } return ++f1 >= F1.length;
     }
     function fin2() {
@@ -151,7 +152,7 @@
         else if (ph === 3) { if (fin1()) ph = 4; } else if (ph === 4) { fin2(); ph = 5; } else { fin3(); ph = 6; }
         if (ms && performance.now() - t0 > ms) break;
       }
-      spent += performance.now() - t0; W.__ahMapPaint = Math.round(spent); return ph >= 6;
+      spent += performance.now() - t0; W.__ahMapPaint = Math.round(spent); if (ph >= 6 && !texWait) fire(); return ph >= 6;
     }
     return { step: step, done: function () { return ph >= 6; } };
   }
@@ -199,23 +200,23 @@
 
   /* ---------- sis bulutu ---------- */
   /* 02.12: keşfedilmemiş yerler boyalı bulut örtüsü (assets/img/sis.webp parlatılıp beyaz bulut kümeleri hâlinde serpilir); görsel gelene dek eski düz sis */
-  var FN = 420, FOGTEX = null, CLD = null;
+  var FN = 640, FOGTEX = null, CLD = null;
   function cloudImg() { if (!CLD) { CLD = new Image(); CLD.src = 'assets/img/sis.webp'; } return CLD; }
   function fogTex() {
     if (FOGTEX) return FOGTEX; var c = D.createElement('canvas'); c.width = c.height = FN; var g = c.getContext('2d'), id = g.createImageData(FN, FN), d = id.data;
     function grid(cell, seed) { var gw = Math.ceil(FN / cell) + 2, a = new Float32Array(gw * gw); for (var j = 0; j < a.length; j++) a[j] = rnd(j * 2.71 + seed); return { c: cell, w: gw, a: a }; }
     function smp(G, x, y) { var fx = x / G.c, fy = y / G.c, ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy; tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty); var o = iy * G.w + ix, a = G.a; return (a[o] * (1 - tx) + a[o + 1] * tx) * (1 - ty) + (a[o + G.w] * (1 - tx) + a[o + G.w + 1] * tx) * ty; }
-    var A = grid(56, 5), B = grid(20, 9), C = grid(7, 11);
+    var A = grid(85, 5), B = grid(30, 9), C = grid(10, 11);
     for (var y = 0; y < FN; y++) for (var x = 0; x < FN; x++) { var n = smp(A, x, y) * .55 + smp(B, x, y) * .3 + smp(C, x, y) * .15, o = (y * FN + x) * 4, v = 200 + n * 50;
       d[o] = v - 12; d[o + 1] = v - 8; d[o + 2] = v + 4; d[o + 3] = 238 + n * 17; }
     g.putImageData(id, 0, 0);
     var im = cloudImg();
     function clouds() { try {
       // bulut damgası: gri fırtına bulutu piksel piksel parlatılıp ağartılır (canvas süzgeci olmayan tarayıcılarda da aynı)
-      var sc = D.createElement('canvas'), SW = 320, SH = Math.round(SW * im.naturalHeight / im.naturalWidth); sc.width = SW; sc.height = SH; var sg = sc.getContext('2d'); sg.drawImage(im, 0, 0, SW, SH);
+      var sc = D.createElement('canvas'), SW = 400, SH = Math.round(SW * im.naturalHeight / im.naturalWidth); sc.width = SW; sc.height = SH; var sg = sc.getContext('2d'); sg.drawImage(im, 0, 0, SW, SH);
       var sd = sg.getImageData(0, 0, SW, SH), q = sd.data; for (var j = 0; j < q.length; j += 4) { var L = 98 + (q[j] * .3 + q[j + 1] * .59 + q[j + 2] * .11) * 1.72; q[j] = Math.min(255, L * .965); q[j + 1] = Math.min(255, L * .98); q[j + 2] = Math.min(255, L + 6); } sg.putImageData(sd, 0, 0);
       g.save();
-      for (var i = 0; i < 90; i++) { var w = FN * (.16 + rnd(i * 3.3 + 1) * .2), h = w * .66, x = rnd(i * 7.1 + 2) * FN, y = rnd(i * 5.7 + 3) * FN;
+      for (var i = 0; i < 130; i++) { var w = FN * (.13 + rnd(i * 3.3 + 1) * .18), h = w * .66, x = rnd(i * 7.1 + 2) * FN, y = rnd(i * 5.7 + 3) * FN;
         g.globalAlpha = .5 + rnd(i * 1.9) * .45; g.translate(x, y); g.rotate((rnd(i * 2.3) - .5) * .6); g.drawImage(sc, -w / 2, -h / 2, w, h); g.setTransform(1, 0, 0, 1, 0, 0); }
       g.restore();
     } catch (e) {} }
@@ -542,7 +543,26 @@
   W.ekMap = { center: function (x, y) { W.ekGoLogical(x, y); }, home: function () { W.ekGoLogical(50, 50); }, focus: focus, show: show, pick: pick, targets: targets, at: at, view: view, state: R, sync: function () { try { tick(); } catch (e) {} } };
   /* 01.12 hız: zemin, oyun açıldıktan sonra ilk boş anda önceden boyanır (harita ilk açılışta beklemez) */
   var GC = null, PJ = null;
-  function ground(all) { if (!GC) { GC = D.createElement('canvas'); GC.className = 'hm-ground'; PJ = paint(GC); } if (all && !PJ.done()) PJ.step(0); return GC; }
+  /* 02.12: boyanmış zemin tarayıcı önbelleğinde ('ek-zemin'); anahtar = zemin sürümü + hedef yerleşimi (yerleşim değişirse yeniden boyanır).
+     Önbellekten gelirse boyama hiç yapılmaz (yavaş telefonda ~0,85 sn işlemci). Bulunamazsa eskisi gibi dilimli boyama. */
+  var HZV = 'hz1';
+  function hzKey() { var L = layout(), h = 7, t = LAY.key + '|' + Object.keys(L).length; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 2147483647; return HZV + '-' + h; }
+  function hzStore(key) { setTimeout(function () { try { if (!W.caches || !GC.toBlob) return; GC.toBlob(function (bl) { if (!bl) return; caches.open('ek-zemin').then(function (cc) {
+      return cc.keys().then(function (ks) { ks.forEach(function (r) { if (/__ek\/harita-/.test(r.url) && r.url.indexOf(key) < 0) cc.delete(r); }); return cc.put('./__ek/harita-' + key + '.img', new Response(bl)); });
+    }).then(function () { try { localStorage.setItem('ergenekon_hz', key); } catch (e) {} }).catch(function () {}); }, 'image/webp', .9); } catch (e) {} }, 1500); }
+  function ground(all) {
+    if (!GC) {
+      GC = D.createElement('canvas'); GC.className = 'hm-ground'; var key = null, hit = false;
+      try { key = hzKey(); hit = !!(W.caches && W.createImageBitmap && localStorage.getItem('ergenekon_hz') === key); } catch (e) {}
+      if (hit) {
+        var ok = false; PJ = { done: function () { return ok; }, step: function () { return ok; } }; GC.width = GC.height = Math.round(WS * .4);
+        caches.open('ek-zemin').then(function (cc) { return cc.match('./__ek/harita-' + key + '.img'); }).then(function (r) { if (!r) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); })
+          .then(function (bm) { var g = GC.getContext('2d'); g.drawImage(bm, 0, 0, GC.width, GC.height); try { bm.close(); } catch (e) {} ok = true; W.__ahMapPaint = 0; })
+          .catch(function () { try { localStorage.removeItem('ergenekon_hz'); } catch (e) {} PJ = paint(GC, function () { hzStore(key); }); if (R.built) PJ.step(0); });
+      } else PJ = paint(GC, key ? function () { hzStore(key); } : null);
+    }
+    if (all && !PJ.done()) PJ.step(0); return GC;
+  }
   (function pre() {
     var t0 = Date.now(), ric = W.requestIdleCallback || function (f) { return setTimeout(function () { f({ timeRemaining: function () { return 50; }, didTimeout: true }); }, 200); };
     (function tryIt() { if (GC || R.built) return; /* (bir kez başlar; dilimler kendini sürdürür) */ if (Date.now() - t0 > 1500) mtex(); if (!S() || D.hidden || D.getElementById('ek-boot') || Date.now() - t0 < 4000) { setTimeout(tryIt, 1500); return; }
