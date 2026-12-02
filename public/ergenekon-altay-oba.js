@@ -157,9 +157,10 @@
   }
 
   /* yamaç duvarı görseli (Tripo modelinden çevrilen tekrar eden şerit, 25 Kasım): yüklenince çizilmiş kaya bandının üstüne serilir; merdiven ve şelale yeniden üstte */
-  function paintWalls(cv) {
+  function paintWalls(cv, cb) {
     var im = new Image(), st = new Image(), wf = new Image(), left = 3;
-    function done() { if (--left) return;
+    function done() { if (--left) return; try { walls(); } catch (e) {} if (cb) try { cb(); } catch (e) {} }
+    function walls() {
       var g = cv.getContext('2d'), K = cv.width / WW; g.setTransform(K, 0, 0, K, 0, 0);
       var okW = im.naturalWidth > 0, okS = st.naturalWidth > 0, okF = wf.naturalWidth > 0; if (!okW && !okS && !okF) return;
       var h = 168, w = okW ? h * im.naturalWidth / im.naturalHeight : 0;
@@ -201,14 +202,26 @@
     var cv = D.getElementById('cityv'); if (!cv || !S()) return false;
     R.el = D.createElement('div'); R.el.id = 'ek-ao';
     R.world = D.createElement('div'); R.world.className = 'ao-world'; R.world.style.width = WW + 'px'; R.world.style.height = WH + 'px';
-    var c = D.createElement('canvas'); c.className = 'ao-ground'; var t0 = performance.now(); paintGround(c); W.__aoPaint = Math.round(performance.now() - t0); paintWalls(c); R.world.appendChild(c);
+    /* 02.12: zemin oyun durumundan bağımsız; ilk açılışta çizilip tarayıcı önbelleğine resim olarak konur, sonraki açılışlarda oradan
+       (yavaş telefonda açılışta ~0,3 sn). Önbellek yoksa/bozuksa eskisi gibi çizilir. Zemin kodu değişirse GV artırılır. */
+    var c = D.createElement('canvas'); c.className = 'ao-ground'; var t0 = performance.now(), GV = 'ao-zemin-1', GURL = './__ek/' + GV + '.img', SH = [], useC = false;
+    try { useC = !!(W.caches && W.createImageBitmap && localStorage.getItem('ergenekon_aoz') === GV); } catch (e) {}
+    function store() { try { if (!W.caches || !c.toBlob) return; setTimeout(function () { c.toBlob(function (bl) { if (!bl) return; caches.open('ek-zemin').then(function (cc) { return cc.put(GURL, new Response(bl)); }).then(function () { try { localStorage.setItem('ergenekon_aoz', GV); } catch (e) {} }).catch(function () {}); }, 'image/webp', .9); }, 1500); } catch (e) {} }
+    function paintAll() { paintGround(c); W.__aoPaint = Math.round(performance.now() - t0); SH.forEach(function (a) { drawShadow(a[0], a[1], a[2]); }); paintWalls(c, store); }
+    if (useC) { c.width = WW * .5; c.height = WH * .5; W.__aoPaint = 0;
+      caches.open('ek-zemin').then(function (cc) { return cc.match(GURL); }).then(function (r) { if (!r) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); })
+        .then(function (bm) { var g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bm, 0, 0, c.width, c.height); try { bm.close(); } catch (e) {} })
+        .catch(function () { try { localStorage.removeItem('ergenekon_aoz'); } catch (e) {} useC = false; paintAll(); }); }
+    else { paintGround(c); W.__aoPaint = Math.round(performance.now() - t0); paintWalls(c, store); }
+    R.world.appendChild(c);
     R.el.appendChild(R.world); cv.insertBefore(R.el, cv.firstChild);
     // süs: kenarlarda ağaçlar, yollarda köylüler
     var occ = []; for (var q in SL) occ.push(SL[q]); for (q in NP) occ.push(NP[q]);
     function free(x, y, r) { if (Math.abs(x - roadX(y)) < 90) return false; if (Math.abs(y - WALLY + 60) < 120) return false; if (y > 5230 && x > 800) return false; if (x < 130) return false; for (var j = 0; j < occ.length; j++) { var o = occ[j]; if (Math.abs(x - o[0]) < o[2] * .55 + r && y > o[1] - o[2] * .9 - r * .5 && y < o[1] + 60 + r * .3) return false; } for (j = 0; j < CLIFF.length; j++) if (y > CLIFF[j] - 70 && y < CLIFF[j] + 140) return false; return y > 470; }
     // zemine düşen yumuşak gölge (ağaç ve kayalar; güneş sol üstten)
-    var sg = c.getContext('2d'), SK = c.width / WW; sg.setTransform(SK, 0, 0, SK, 0, 0);
-    function shadow(x, y, w) { var gr = sg.createRadialGradient(x + w * .12, y - w * .04, 1, x + w * .12, y - w * .04, w * .42); gr.addColorStop(0, 'rgba(20,26,8,.42)'); gr.addColorStop(1, 'rgba(20,26,8,0)'); sg.fillStyle = gr; sg.beginPath(); sg.ellipse(x + w * .12, y - w * .04, w * .42, w * .17, 0, 0, 7); sg.fill(); }
+    var sg = c.getContext('2d'), SK = c.width / WW;
+    function shadow(x, y, w) { SH.push([x, y, w]); if (!useC) drawShadow(x, y, w); } // önbellekten gelirse gölgeler resmin içinde
+    function drawShadow(x, y, w) { sg.setTransform(SK, 0, 0, SK, 0, 0); var gr = sg.createRadialGradient(x + w * .12, y - w * .04, 1, x + w * .12, y - w * .04, w * .42); gr.addColorStop(0, 'rgba(20,26,8,.42)'); gr.addColorStop(1, 'rgba(20,26,8,0)'); sg.fillStyle = gr; sg.beginPath(); sg.ellipse(x + w * .12, y - w * .04, w * .42, w * .17, 0, 0, 7); sg.fill(); }
     for (var i = 0; i < 380; i++) { var x = 120 + rnd(i * 4.4) * (WW - 140), y = 480 + rnd(i * 2.2) * (WH - 520), sz = 110 + rnd(i) * 80; if (free(x, y, sz * .4)) { shadow(x, y, sz); var tim = sprite(IMGP + 'dekor_agac_' + (1 + Math.floor(rnd(i * 6.6) * 3)) + '.webp', x, y, sz, 'ao-dec'); if (rnd(i * 8.8) < .5) tim.style.transform = 'scaleX(-1)'; } }
     // kaya kümeleri (Tripo modelinden, 25 Kasım)
     for (i = 0; i < 90; i++) { x = 140 + rnd(i * 6.7 + 11) * (WW - 180); y = 500 + rnd(i * 3.9 + 5) * (WH - 560); sz = 70 + rnd(i * 1.9 + 3) * 60; if (free(x, y, sz * .5)) { shadow(x, y, sz * .9); var kim = sprite(IMGP + 'dekor_kaya_' + (1 + (i % 2)) + '.webp', x, y, sz, 'ao-dec'); if (rnd(i * 2.3) < .5) kim.style.transform = 'scaleX(-1)'; } }

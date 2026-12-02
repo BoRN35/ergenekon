@@ -166,11 +166,11 @@
   document.addEventListener('pointerdown', function (ev) { if (detail && ev.target && ev.target.closest && ev.target.closest('#cityv canvas')) { detail = false; document.body.classList.remove('ek-detail'); } }, true);
   var lastSec = 0;
   function tick(now) {
-    requestAnimationFrame(tick);
+    (window.ekRaf || requestAnimationFrame)(tick); /* 02.12: doğrudan her kare istemek obanın büyük zemin tuvalini saniyede 60 kez yeniden işletiyordu */
     if (now - lastSec < 1000) return; lastSec = now;
     try { hook(); if (cur) show(cur); } catch (e) {}
   }
-  function start() { if (!S() || typeof W.render !== 'function') { setTimeout(start, 400); return; } hook(); requestAnimationFrame(tick); }
+  function start() { if (!S() || typeof W.render !== 'function') { setTimeout(start, 400); return; } hook(); (window.ekRaf || requestAnimationFrame)(tick); }
   start();
   W.ergenekonYapi = { show: show, close: close };
 })();

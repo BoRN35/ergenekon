@@ -6,7 +6,7 @@ var CACHE = 'ergenekon-v2';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    var old = ks.filter(function (k) { return k !== CACHE; });
+    var old = ks.filter(function (k) { return k !== CACHE && k.indexOf('ek-zemin') !== 0; }); // 2.12: ek-zemin = oba zemini resmi (oyunun kendi önbelleği), silinmez
     return Promise.all(old.map(function (k) { return caches.delete(k); })).then(function () { return self.clients.claim(); }).then(function () {
       if (!old.length) return;
       // eski sürümle açık kalmış sekmeler yeni sürüme bir kez yenilenir (oyun her saniye kaydeder)

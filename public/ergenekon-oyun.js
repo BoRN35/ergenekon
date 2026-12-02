@@ -1096,7 +1096,11 @@ function denseWorld(){
   best=best.map(function(v){return Math.round(v*100)/100});occupied.push(best);M.push([base[herd.base][0],base[herd.base][1],herd.level,best[0],best[1],herd.base]);
  }});
 }
-lay();
+/* 02.12: dünya yerleşimi sabit tohumla her açılışta aynı çıkar; sonuç girdileriyle birlikte saklanır (yavaş telefonda açılışta ~0,2 sn kazanç).
+   Girdiler (ilk 13 canavar, CHS, LV, M uzunluğu) değişirse yeniden hesaplanır; konumlar birebir aynıdır. Oyuncu kaydına dokunmaz (ayrı anahtar). */
+(function(){var K='ergenekon_lay1',sig;try{sig=JSON.stringify([M.slice(0,13),CHS,LV,M.length]);var c=JSON.parse(localStorage.getItem(K)||'null');
+ if(c&&c.sig===sig&&c.M&&c.M.length>=13&&c.L&&c.C&&c.C.length===CHS.length){LAYN=c.L;c.V.forEach(function(v,i){if(v!=null)LV[i]=v});for(var i=0;i<13;i++){M[i][3]=c.M[i][3];M[i][4]=c.M[i][4]}M.length=13;for(i=13;i<c.M.length;i++)M.push(c.M[i]);CHS.forEach(function(h,i){h[0]=c.C[i][0];h[1]=c.C[i][1]});return}}catch(e){}
+ lay();try{if(sig)localStorage.setItem(K,JSON.stringify({sig:sig,L:LAYN,V:LV,M:M,C:CHS.map(function(h){return[h[0],h[1]]})}))}catch(e){}})();
 
 function awayR(){var e=$('aw');if(AW.shown){if(e)e.remove();return}
 var got=s.lg&&s.lg.d===dayk(),lgo=!got&&s.l.ocak>=2;var dcA0=false;try{dcA0=dcAttn()}catch(x){}if(!(AW.d>=60||lgo||dcA0)){AW.shown=true;return}
