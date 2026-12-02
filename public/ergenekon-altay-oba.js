@@ -344,6 +344,11 @@
   function openWolf() { var s = S(); if (((s.l && s.l.ocak) || 0) < 4) { try { W.add('🐺 Bozkurt Yavrusu Kutsal Ocak Sv 4’te boya katılır.'); } catch (e) {} return; } W.PTP = true; try { W.render(); } catch (e) {} }
   W.ekObaPos = function (k) { var b = SL[k]; if (!b || !R.el || W.tab !== 'c') return null; var r = R.el.getBoundingClientRect(); return { x: r.left + R.x + b[0] * R.s, y: r.top + R.y + (b[1] - b[2] * .7) * R.s, off: false }; };
   function reqOk(k) { var s = S(); try { return (W.buildingRequirements(k) || []).every(function (r) { return (s.l[r.key] || 0) >= r.level; }); } catch (e) { return false; } }
+  /* yükseltme bitti: kısa tunç çan (üç nota) + titreşim — Ses ve Titreşim ayarlarına uyar (snd() s.snd'ye, vibrate s.ek.vib'e bakar) */
+  function upChime() {
+    try { if (W.snd) { W.snd(523, .09); setTimeout(function () { W.snd(659, .09); }, 110); setTimeout(function () { W.snd(784, .22); }, 220); } } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate([25, 40, 25]); } catch (e) {}
+  }
   function update() {
     var s = S(), B = W.B || {};
     for (var k in SL) {
@@ -357,7 +362,7 @@
       var src = L > 0 ? art(k, L) : IMGP + 'dekor_cit_odun.webp'; if (it.src !== src) { it.src = src; it.im.src = src; it.im.classList.toggle('ao-plot', !L); }
       /* 02.12: yükseltme bitince binada tek seferlik altın ışık (ilk açılışta değil; yalnız seviye bu oturumda artınca) */
       if (it.lv != null && L > it.lv && W.tab === 'c') { var fx = D.createElement('i'); fx.className = 'ao-upfx'; fx.style.cssText = 'left:' + (SL[k][0] - SL[k][2] * .6) + 'px;top:' + (SL[k][1] - SL[k][2] * .95) + 'px;width:' + (SL[k][2] * 1.2) + 'px;height:' + (SL[k][2] * 1.2) + 'px;z-index:' + (SL[k][1] + 2);
-        R.world.appendChild(fx); setTimeout(function (e) { return function () { e.remove(); }; }(fx), 2200); }
+        R.world.appendChild(fx); setTimeout(function (e) { return function () { e.remove(); }; }(fx), 2200); upChime(); }
       it.lv = L;
       var q = null, can = false; try { q = W.buildQueue(k); can = !q && L > 0 && W.can(k); } catch (e) {}
       var nm = def.n.length > 14 ? def.n.split(' ')[0] : def.n;
@@ -410,5 +415,8 @@
   (window.ekRaf || requestAnimationFrame)(loop);
   var lw = 0; W.addEventListener('resize', function () { if (R.built && R.el.clientWidth !== lw) { lw = R.el.clientWidth; fit(true); } });
   W.ekBinaArt = function (k) { if (!SL[k]) return null; var L = (S() && S().l && S().l[k]) || 1; return art(k, Math.max(1, L)); };
-  W.ekAO = { fit: fit, state: R, update: update };
+  // 02.12: kamerayı bir yapıya yumuşakça kaydır (öğretici ve "Git" düğmeleri için)
+  function look(k) { var b = SL[k]; if (!b || !R.el) return; var w = R.el.clientWidth, h = R.el.clientHeight, tx = w / 2 - b[0] * R.s, ty = h * .42 - (b[1] - b[2] * .4) * R.s, x0 = R.x, y0 = R.y, t0 = performance.now();
+    (function an(now) { var e = Math.min(1, (now - t0) / 450), q = 1 - Math.pow(1 - e, 3); R.x = x0 + (tx - x0) * q; R.y = y0 + (ty - y0) * q; clamp(); apply(); if (e < 1) requestAnimationFrame(an); })(t0); }
+  W.ekAO = { fit: fit, state: R, update: update, look: look };
 })();

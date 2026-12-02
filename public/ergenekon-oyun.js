@@ -1053,11 +1053,11 @@ function rRes(){var host=$('tr'),saved=[];if(window.researchView&&typeof window.
 
 var TUT=[
 ['Hoş geldin, Alp','Boyların yüreği Kutsal Ocak’tır. Burada kısa bir yolculukla temel işleri öğreneceksin. Hazırsan başla.',function(){return s.tt.go},null,'Başla'],
-['Odunluk kur','Şehirde Odunluk’a dokun ve inşa et. Odun her yapının temel malzemesidir.',function(){return s.l.odunluk>=1},'g[data-bk="odunluk"]'],
-['Avcı Çadırı kur','Av et getirir. Halkın ve askerin et yer. Avcı Çadırı’na dokun.',function(){return s.l.avci>=1},'g[data-bk="avci"]'],
-['Ocağı yükselt','Kutsal Ocak Sv 2 olunca Demirhane açılır. Ocağa dokun ve yükselt.',function(){return s.l.ocak>=2},'g[data-bk="ocak"]'],
-['İlk canavarı yen','Soldaki Harita sekmesine geç ve Bozkır Kurdu’nu yen. İlk eşyan oradan düşer.',function(){return !!s.ch.k[0]},'#tabs button[data-t="m"]'],
-['Eşyanı giy','Sol üstteki Alp düğmesine dokun, çantandaki eşyayı kuşan. Gücün artar.',function(){return ALLEQ.some(function(k){return s.ch.eq[k]})},'#pfb']];
+['Odunluk kur','Obanın altındaki Odunluk’a dokun ve inşa et. Odun her yapının temel malzemesidir.',function(){return s.l.odunluk>=1},'#ek-ao .ao-pl[data-b="odunluk"]'],
+['Avcı Çadırı kur','Av et getirir. Halkın ve askerin et yer. Avcı Çadırı’na dokun.',function(){return s.l.avci>=1},'#ek-ao .ao-pl[data-b="avci"]'],
+['Ocağı yükselt','Kutsal Ocak Sv 2 olunca Demirhane açılır. Ocağa dokun ve yükselt.',function(){return s.l.ocak>=2},'#ek-ao .ao-pl[data-b="ocak"]'],
+['İlk canavarı yen','Sağ alttaki Dünya düğmesine dokun, haritada Bozkır Kurdu’nu yen. İlk eşyan oradan düşer.',function(){return !!s.ch.k[0]},'#ah-world'],
+['Eşyanı giy','Sol üstteki Alp resmine dokun, Eşya bölümünden eşyanı kuşan. Gücün artar.',function(){return ALLEQ.some(function(k){return s.ch.eq[k]})},'#pfb']];
 function tutInit(){if(!s.tt)s.tt={i:0,off:s.l.ocak>=3?1:0,go:s.l.ocak>=2?1:0}}
 function tutR(){var e=$('tut');try{tutInit();var t=s.tt;if(!e){e=document.createElement('div');e.id='tut';e.className='tf';document.body.appendChild(e)}
 document.querySelectorAll('.tuthl').forEach(function(x){x.classList.remove('tuthl')});
@@ -1066,7 +1066,12 @@ if(t.off||t.i>=TUT.length){if(!t.off&&t.i>=TUT.length){t.off=1;add('🎓 Öğret
 var st=TUT[t.i];e.style.display=(tab!=='c'&&tab!=='m'||$('pop').style.display==='flex')?'none':'block';var dots='';for(var k=0;k<TUT.length;k++)dots+='<i class="'+(k<t.i?'on':k===t.i?'cur':'')+'"></i>';
 var hh='<h4>'+st[0]+'</h4><div class="tx">'+st[1]+'</div><div class="dots">'+dots+'</div><div class="bs">'+(st[4]?'<button data-tt="go">'+st[4]+'</button>':'')+'<button data-tt="skip">Atla</button><button data-tt="off">Kapat</button></div>';
 if(e._h!==hh){e.innerHTML=hh;e._h=hh}
-if(st[3]){var x=document.querySelector(st[3]);if(x)x.classList.add('tuthl')}}catch(x){}}
+var pt=$('tut-pt');if(pt)pt.style.display='none';e.classList.remove('tut-top');
+if(st[3]){var x=document.querySelector(st[3]);if(x){var bk=x.dataset&&x.dataset.b;if(!bk)x.classList.add('tuthl');
+ if(bk&&tab==='c'&&e.style.display!=='none'){if(t.lk!==t.i&&window.ekAO&&ekAO.look){t.lk=t.i;ekAO.look(bk)}
+  /* obadaki yapı: binanın üstünde altın ok + halka; yapı ekranın altındaysa öğretici kutusu üste */
+  var bp=window.ekObaPos&&ekObaPos(bk);if(bp){if(!pt){pt=document.createElement('div');pt.id='tut-pt';document.body.appendChild(pt)}pt.style.display='block';pt.style.left=Math.round(bp.x)+'px';pt.style.top=Math.round(bp.y)+'px';if(bp.y>innerHeight*.5)e.classList.add('tut-top')}}}}}catch(x){}}
+setInterval(function(){try{var pt=$('tut-pt');if(pt&&pt.style.display==='block'&&tab==='c'&&s.tt&&!s.tt.off){var st=TUT[s.tt.i],x=st&&st[3]&&document.querySelector(st[3]),bk=x&&x.dataset&&x.dataset.b,bp=bk&&window.ekObaPos&&ekObaPos(bk);if(bp){pt.style.left=Math.round(bp.x)+'px';pt.style.top=Math.round(bp.y)+'px'}}}catch(e){}},200); // kamera kayarken ok yapıyı izler
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('button[data-tt]');if(!b)return;tutInit();var a=b.dataset.tt;if(a==='go')s.tt.go=1;else if(a==='skip'){s.tt.i++;s.tt.go=1}else if(a==='off')s.tt.off=1;else if(a==='r'){s.tt={i:0,off:0,go:0}}save();render()});
 
 function lay(){var P=[],i,j,it;for(i=0;i<18;i++){var rr=[14,25,36][Math.floor(i/6)],a=((i%6)*60+Math.floor(i/6)*25)*Math.PI/180;P.push({k:0,i:i,x:50+rr*Math.cos(a),y:50+rr*Math.sin(a),r:5.2})}

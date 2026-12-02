@@ -122,6 +122,7 @@
     var cb = yk.querySelector('.yk-cost'), btn = yk.querySelector('[data-ek-bag]');
     if (!cb || !short.length || yk.querySelector('.yk-prog')) { if (btn) btn.remove(); return; }
     var has = bagHas(cost), key = short.join() + has;
+    if (!has && yk.querySelector('.ya-miss')) { if (btn) btn.remove(); return; } /* 02.12: eksik satırındaki "Bul" aynı işi yapıyor */
     if (btn && btn.dataset.k === key) return; if (btn) btn.remove();
     cb.insertAdjacentHTML('beforeend', '<button type="button" class="yk-bag" data-ek-bag="' + (has ? 1 : 0) + '" data-k="' + key + '">' + (has ? '🎒 Tamamla' : '🐾 Nereden') + '</button>');
   }

@@ -83,6 +83,10 @@
       }
       var cs = ''; try { cs = W.crs(c); } catch (e) {}
       body += sec('Maliyet') + '<div class="yk-cost">' + cs + '</div>';
+      /* 02.12: eksik kaynak — ne kadar eksik ve nereden bulunur (haritada en iyi maden / kömür ve çelik için üretim yapısı) */
+      try { var miss = Object.keys(c).filter(function (r) { return (s.r[r] || 0) < c[r]; });
+        if (miss.length) { body += '<div class="ya-miss">' + miss.map(function (r) { var gap = c[r] - (s.r[r] || 0), nm = (W.RN && W.RN[r]) || r, map = ['odun', 'et', 'demir', 'komur'].indexOf(r) >= 0;
+          return '<div class="ya-ln ya-ms"><i>' + nm.split(' ')[0] + '</i><span>' + nm.replace(/^\S+\s/, '') + ' eksik <b>' + (W.nf ? W.nf(gap) : Math.ceil(gap)) + '</b></span>' + (map ? '<button type="button" class="ya-git" data-ya-find="' + r + '">Bul</button>' : '') + '</div>'; }).join('') + '</div>'; } } catch (e) {}
       body += sec('Ödüller') + '<div class="ya-list"><div class="ya-ln"><i>⚔</i><span>Güç</span><b class="ya-plus">+100</b></div></div>';
       var t = ft(W.dur ? W.dur(k) : 0);
       bar = (!ok && W.ekQueue && W.ekQueue.list().indexOf(k) >= 0 ? '<button type="button" class="yk-main" disabled>📋 Sırada</button>' :
@@ -97,6 +101,9 @@
       '<div class="ya-body">' + body + '<div class="yk-foot">' + acts + '<button type="button" class="yk-ico" data-yk="detail" title="Diğer detaylar">⋯</button></div></div>' +
       (bar ? '<div class="ya-bar">' + bar + '</div>' : '') + '</div>';
   }
+  document.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('[data-ya-find]'); if (!b) return; ev.stopPropagation();
+    var t = b.dataset.yaFind, i = -1; try { i = W.ekGather ? W.ekGather.best(t) : -1; } catch (e) {}
+    try { close(); } catch (e) {} if (i >= 0 && W.ekMap) W.ekMap.pick(i); else if (W.ekOpenFind) { W.tab = 'm'; W.render(); setTimeout(function () { W.ekOpenFind(); }, 300); } }, true);
   var INJ = '.ek-prod,.dg-burn,.rm-row,[data-ek-fin],.era-chip,[data-ek-ks],[data-ek-bag]';
   function sig(e) { var c = (e.className && typeof e.className === 'string') ? e.className.trim().split(/\s+/)[0] : ''; return e.tagName.toLowerCase() + (c ? '.' + c : ''); }
   var cur = null, detail = false;
