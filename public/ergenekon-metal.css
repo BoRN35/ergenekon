@@ -242,3 +242,39 @@ html.altay body #ek-ao::after{content:'';position:absolute;inset:0;pointer-event
 #ek-ao .ao-upfx::after{content:'';position:absolute;inset:18%;border-radius:50%;border:3px solid rgba(255,224,150,.9);box-shadow:0 0 18px rgba(255,210,120,.8);animation:aoUpRing 1.8s ease-out 1 forwards}
 @keyframes aoUpFx{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
 @keyframes aoUpRing{0%{opacity:0;transform:scale(.4)}20%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+/* 02.12 (2): profil tecrübe çubuğu altın (mavi değil); tunç emoji kuralı yerel i{filter} kurallarını ezer */
+html.altay:not(#_) body #pop .ah-hk .hk-bar:not(.en) u{background:linear-gradient(180deg,#ffd77a,#d9a441 55%,#a8741c)!important}
+html.altay:not(#_) body i.ah-em{filter:sepia(1) saturate(1.55) hue-rotate(-10deg) brightness(1.02) contrast(1.15) drop-shadow(0 1px 0 rgba(0,0,0,.5))!important}
+/* 02.12 Alpler Meclisi: alt boşlukta tüm alpler (5 sütun, dokununca seçilir); parça simgesi = alpin kendi portresi */
+html.ah-on:not(#_) body #ek-kh .kh-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;margin:16px 12px 8px!important;padding:10px!important;border-radius:10px;background:rgba(0,0,0,.28);border:1px solid rgba(201,154,82,.4);box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+html.ah-on:not(#_) body #ek-kh .kh-grid .kh-t{padding:3px 2px 4px!important;gap:2px!important;border-radius:9px!important}
+html.ah-on:not(#_) body #ek-kh .kh-grid .kh-p img{width:100%!important;height:auto!important;aspect-ratio:1;object-fit:cover;border-radius:7px}
+html.ah-on:not(#_) body #ek-kh .kh-grid .kh-st{font-size:7.5px!important;letter-spacing:-.5px;line-height:1}
+html.altay:not(#_) body .kh-card .kh-shard{display:inline-flex;width:28px;height:28px;flex:none;border-radius:6px;overflow:hidden;border:1.5px solid #d9aa5e;box-shadow:0 1px 3px rgba(0,0,0,.5);transform:rotate(-6deg)}
+html.altay:not(#_) body .kh-card .kh-shard img{width:100%!important;height:100%!important;object-fit:cover}
+/* sekme şeritleri: kaydırma yerine birkaç satır, kısa ad (hud.js shortTabs → data-s), tam ad dokununca içerikte */
+html.ah-on:not(#_) body .ovp .mgmt-navigation{flex-wrap:wrap!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;padding-right:0!important;gap:6px!important;row-gap:6px!important}
+html.ah-on:not(#_) body .ovp .mgmt-navigation .mgmt-category{flex:1 1 auto!important;width:auto!important;min-width:0!important;height:34px!important;padding:0 10px!important;justify-content:center!important;white-space:nowrap}
+html.ah-on:not(#_) body .ovp .mgmt-navigation .mgmt-category[data-s]>span:not(.mgmt-category-chevron){display:none!important}
+html.ah-on:not(#_) body .ovp .mgmt-navigation .mgmt-category[data-s]::after{content:attr(data-s);font:800 12.5px/1 Nunito,system-ui,sans-serif}
+/* kısa bildirim ekranın ortasında içeriği örtmesin: üst çubuğun hemen altında */
+html.altay:not(#_) body #ah-toast{top:calc(104px + env(safe-area-inset-top))!important;transform:translate(-50%,0)!important}
+/* haritadaki "Gönder" kutusu: daha küçük ve yarı saydam (arkadaki harita görünür) */
+html.altay:not(#_) body #ek-strip.ms-on .ms.ms-idle{min-height:0!important;height:38px!important;padding:3px 9px 3px 5px!important;background:rgba(24,16,8,.72)!important}
+/* 02.12 okunurluk: telefonda 10 px altı kalan yazılar büyütüldü */
+html.altay:not(#_) body #ah-nav#ah-nav>button:not(#ah-world) b{font-size:10.8px!important;letter-spacing:-.01em!important}
+html.altay:not(#_) body .gt .gn,html.altay:not(#_) body .gt .gb,html.altay:not(#_) body .gt .gs{font-size:12px!important}
+html.altay:not(#_) body .gt .gh{font-size:11px!important}
+html.altay:not(#_) body .research-node-name{font-size:10.8px!important}
+html.altay:not(#_) body .research-node small,html.altay:not(#_) body .research-cost small{font-size:11px!important}
+html.altay:not(#_) body .mx em{font-size:11px!important}
+html.altay:not(#_) body .cg{font-size:11.5px!important}
+/* 02.12 ödül/rapor penceresi: zaferde kupanın arkasında sabit altın ışın, ödül kutucuklarında sıcak ışık ve tek seferlik beliriş */
+html.altay:not(#_) body #ek-rep .rp-res{position:relative;isolation:isolate}
+html.altay:not(#_) body #ek-rep .rp-res.w::before{content:'';position:absolute;left:50%;top:-6px;width:150px;height:150px;margin-left:-75px;z-index:-1;pointer-events:none;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,120,.34) 0deg 9deg,rgba(255,214,120,0) 9deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 18%,transparent 68%);mask-image:radial-gradient(circle,#000 18%,transparent 68%);animation:rpIn .5s ease-out 1 both}
+html.altay:not(#_) body #ek-rep .rp-res.w::after{content:'';position:absolute;left:50%;top:6px;width:96px;height:96px;margin-left:-48px;z-index:-1;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(255,224,150,.5),rgba(255,200,100,0) 70%)}
+html.altay:not(#_) body #ek-rep .rp-grid span{border:1px solid rgba(217,170,94,.55)!important;background:radial-gradient(ellipse 70% 55% at 50% 40%,rgba(255,200,110,.2),rgba(255,200,110,0) 75%),linear-gradient(180deg,#3b2614,#24160a)!important;box-shadow:inset 0 1px 0 rgba(255,220,160,.18),0 2px 4px rgba(0,0,0,.45)!important;animation:rpIn .35s ease-out 1 both}
+html.altay:not(#_) body #ek-rep .rp-grid span:nth-child(2){animation-delay:.06s}html.altay:not(#_) body #ek-rep .rp-grid span:nth-child(3){animation-delay:.12s}html.altay:not(#_) body #ek-rep .rp-grid span:nth-child(4){animation-delay:.18s}html.altay:not(#_) body #ek-rep .rp-grid span:nth-child(n+5){animation-delay:.24s}
+html.altay:not(#_) body #ek-rep .rp-grid span b{color:#ffe3a0!important;text-shadow:0 1px 0 #000}
+@keyframes rpIn{0%{opacity:0;transform:scale(.82)}100%{opacity:1;transform:scale(1)}}

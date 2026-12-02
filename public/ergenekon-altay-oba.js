@@ -184,7 +184,7 @@
   var R = { el: null, world: null, s: .5, x: 0, y: 0, items: {}, built: false };
   function fit(keep) {
     var host = R.el; if (!host) return; om(); var w = host.clientWidth, h = host.clientHeight, ox = R.x, oy = R.y;
-    R.s = w < 700 ? w / 1000 : Math.max(w / WW, Math.min(.68, Math.max(.5, (w - 160) / 1000)));
+    R.s = w < 700 ? w / 1150 : /* 02.12: biraz uzak açı — Şifahane/Yurt sırası alttaki Dünya düğmesinin altında kalmasın */ Math.max(w / WW, Math.min(.68, Math.max(.5, (w - 160) / 1000)));
     if (keep && R.built) { R.x = ox; R.y = oy; } else { R.x = w / 2 - CX * R.s; R.y = -(SL.ocak[1] - SL.ocak[2] * .9 - 170) * R.s + 60; }
     clamp(); apply();
   }

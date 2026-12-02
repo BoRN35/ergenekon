@@ -96,7 +96,7 @@
     { id: 'top', e: '🐎', t: 'Haritadan topla', n: 150000, v: function (s) { return s.stat.mined || 0; } },
     { id: 'yap', e: '🔨', t: 'Yapı seviyesi', n: 6, v: function (s) { var t = 0; for (var k in s.l) t += s.l[k] || 0; return t; } },
     { id: 'arz', e: '📜', t: 'Araştırma seviyesi', n: 4, v: function (s) { var t = 0; for (var k in s.rs) t += s.rs[k] || 0; return t; } },
-    { id: 'kg', e: '⛰', t: 'Kurgan keşfi', n: 2, v: function () { var kg = ek().kg || {}; return Object.keys(kg).filter(function (k) { return kg[k].done; }).length; } },
+    { id: 'kg', e: '⛰️', t: 'Kurgan keşfi', n: 2, v: function () { var kg = ek().kg || {}; return Object.keys(kg).filter(function (k) { return kg[k].done; }).length; } },
     { id: 'ars', e: '🏟️', t: 'Arena mücadelesi', n: 10, v: function (s) { return s.stat.arena || 0; } }
   ];
   var EDT = [[2, [['📜', 3], ['odun', 1], ['⏳', 3], ['🧪', 2]]], [4, [['🔷', 1], ['📜', 5], ['⌛', 1], ['🧪', 2]]], [6, [['🔮', 1], ['🃏', 5], ['⌛', 2], ['⚗️', 1]]]];

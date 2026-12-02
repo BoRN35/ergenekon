@@ -861,9 +861,17 @@
       h.__hf = k;
     });
   }
+  /* 02.12: sekme şeritleri (Toy Meydanı, Arena…) kısa adla birkaç satıra dizilir: "Sezon yolu (tamamen ücretsiz) · 30 puan" → "Sezon yolu" */
+  function shortTabs() {
+    D.querySelectorAll('.mgmt-navigation .mgmt-category>span:not(.mgmt-category-chevron)').forEach(function (sp) {
+      var t = sp.textContent.trim(); if (sp.__st === t) return; sp.__st = t;
+      var sh = t.split(/ · |\s\(|: /)[0].trim(); if (sh.length > 20) sh = sh.slice(0, 19).trim() + '…';
+      var b = sp.parentNode; if (b.dataset.s !== sh) b.dataset.s = sh; if (b.title !== t) b.title = t;
+    });
+  }
   function fitAll() {
     try {
-      fitHeads();
+      fitHeads(); shortTabs();
       awKoa();
       researchTiers();
       D.querySelectorAll(LIST).forEach(function (el) { var m = LIST.split(',').filter(function (q) { return el.matches(q); })[0]; pageList(el, m); });

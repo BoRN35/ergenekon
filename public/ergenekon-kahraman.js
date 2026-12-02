@@ -47,7 +47,7 @@
     return '<div class="kh-wrap"><div class="kh-grid" id="kh-grid">' + grid + '<svg class="kh-links" id="kh-links"></svg></div>' +
       '<div class="kh-det"><div class="kh-big">' + pic(sel, 220) + '</div><h3>' + h.n + '</h3><div class="kh-st big">' + stars(st) + '</div>' +
       '<div class="kh-pws">' + pw + '</div>' + (pr ? '<div class="kh-prs">' + pr + '</div>' : '') +
-      '<div class="kh-card"><span>🃏</span><i><u style="width:' + pc.toFixed(0) + '%"></u></i><b>' + (st >= 5 ? 'Kadim Zirve' : nf(have) + '/' + need) + '</b></div>' +
+      '<div class="kh-card"><span class="kh-shard">' + pic(sel, 40) + '</span><i><u style="width:' + pc.toFixed(0) + '%"></u></i><b>' + (st >= 5 ? 'Kadim Zirve' : nf(have) + '/' + need) + '</b></div>' +
       '<button type="button" class="yk-main kh-up" data-kh-up="' + sel + '"' + (canStar(sel) ? '' : ' disabled') + '>⭐ Yıldız Yükselt</button></div></div>';
   }
   function links() {
