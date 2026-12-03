@@ -168,6 +168,7 @@
   }
   var BUB = { el: null, t: 0, last: -1, lastFight: 0 };
   function bubble(i) {
+    return; /* 04.12: kahraman söz baloncuğu kapalı (az yazı) */
     var d = H(i); if (!d) return; var h = W.HH[i];
     if (!BUB.el) { BUB.el = document.createElement('div'); BUB.el.id = 'ek-bub'; document.body.appendChild(BUB.el); }
     var q = d.q[Math.floor(Math.random() * d.q.length)];

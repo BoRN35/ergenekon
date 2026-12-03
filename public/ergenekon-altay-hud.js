@@ -153,7 +153,7 @@
     return it;
   }
   function lgHtml() {
-    var st = lgState(), h = '<div class="lg-note">Her gün gel, bir hediye al. Her yedinci gün eşya, 28. gün bir kahraman için 30 kart.</div>';
+    var st = lgState(), h = ''; /* 04.12: açıklama paragrafı kalktı (az yazı) */
     var ww = R.lgw != null ? R.lgw : Math.min(3, Math.floor(((st.nx || st.cur || 1) - 1) / 7));
     h += '<div class="lg-tabs">' + [0, 1, 2, 3].map(function (i) { return '<button type="button" data-lgw="' + i + '" class="' + (i === ww ? 'on' : '') + '">' + (i + 1) + '. Hafta</button>'; }).join('') + '</div>';
     for (var w = ww; w <= ww; w++) {
@@ -441,6 +441,7 @@
   /* ---------- Kahraman sözü: yıldızların altında sabit kart (kahraman değişince ya da sayfa açılınca seçilir) ---------- */
   function heroQuote() {
     var det = D.querySelector('#ek-kh .kh-det'); if (!det) return;
+    { var bx = det.querySelector(':scope>.kh-quote'); if (bx) bx.remove(); return; } /* 04.12: söz kartı kalktı (pencerede en az yazı); tarih ✦ tamga düğmesinde */
     var on = D.querySelector('#ek-kh .kh-t.on'), i = on ? +on.dataset.kh : 0, hh = W.HH && W.HH[i];
     var HI = W.ergenekonProfil && W.ergenekonProfil.HIST, d = hh && HI && HI[hh.n];
     R.hq = R.hq || {}; if (R.hqTab !== R.uOpen) { R.hq = {}; R.hqTab = R.uOpen; }

@@ -1,6 +1,6 @@
 /* Ergenekon — A aşaması: hızlı konfor. Claude, 18 Kasım 2026.
    22 anında bitir (<5 dk) · 37 yapım ilerleme çubuğu · 44 hepsini aç · 45 otomatik iyileştirme
-   39 seri av (×5) · 36 görsel savaş raporu · 40 kale yol haritası · 54 tamga/hilal uyarı dili */
+   39 seri av (×10, 04.12) · 36 görsel savaş raporu · 40 kale yol haritası · 54 tamga/hilal uyarı dili */
 (function () {
   'use strict';
   var W = window;
@@ -162,10 +162,12 @@
     var mi = document.getElementById('mapi'); if (!mi || W.tab !== 'm') return;
     var m = typeof W.selM === 'number' ? W.selM : -1; if (m < 0 || m >= (W.RIFT_OFFSET || 1000)) return;
     var atk = Array.prototype.filter.call(mi.querySelectorAll('button'), function (b) { return /Saldır/.test(b.textContent); })[0];
-    if (!atk || atk.parentNode.querySelector('[data-ek-x5]')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-ek-x5', m); b.className = 'ek-x5'; b.innerHTML = '⚔ ×5';
+    var ex = atk && atk.parentNode.querySelector('[data-ek-x5]');
+    if (ex) { if (ex.getAttribute('data-ek-x5') !== String(m)) ex.setAttribute('data-ek-x5', m); if (ex.disabled !== atk.disabled) ex.disabled = atk.disabled; return; } /* 04.12: seçilen canavar değişince düğme eskisine saldırmasın */
+    if (!atk) return;
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-ek-x5', m); b.className = 'ek-x5'; b.innerHTML = '⚔ ×10';
     b.disabled = atk.disabled;
-    b.addEventListener('click', function (ev) { ev.stopPropagation(); series(+this.getAttribute('data-ek-x5'), 5); });
+    b.addEventListener('click', function (ev) { ev.stopPropagation(); series(+this.getAttribute('data-ek-x5'), 10); }); /* 04.12: seri av ×5 → ×10 (kullanıcı onayı); her av yine kendi enerjisini harcar */
     atk.insertAdjacentElement('afterend', b);
   }
   // tek savaşta da kısa simgeli rapor (oyunun savaş sahnesinden sonra)

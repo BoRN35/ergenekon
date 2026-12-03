@@ -143,7 +143,7 @@
     if (hit != null) {
       var m = W.M[hit], en = (S().en && S().en.v) || 0;
       res = '<div class="cs-hit"><span class="cs-e">' + m[1] + '</span><span><b>' + esc(m[0]) + ' · Sv ' + lvOf(hit) + (W.ekIsMarked && W.ekIsMarked(hit) ? ' · ✦' : '') + '</b><small>' + (CS.pos + 1) + '/' + CS.list.length + ' · ⚡' + Math.floor(en) + '</small></span></div>' +
-        '<div class="cs-go"><button type="button" class="ek-btn" data-cs-act="go">📍</button><button type="button" class="ek-btn gold" data-cs-act="1">⚔ ×1</button><button type="button" class="ek-btn gold" data-cs-act="5">⚔ ×5</button></div>';
+        '<div class="cs-go"><button type="button" class="ek-btn" data-cs-act="go">📍</button><button type="button" class="ek-btn gold" data-cs-act="1">⚔ ×1</button><button type="button" class="ek-btn gold" data-cs-act="10">⚔ ×10</button></div>';
     } else if (CS.pos === -2) res = '<div class="cs-hit cs-none">🐾 —</div>';
     return '<div class="ek-modal ek-small" role="dialog" aria-modal="true" aria-label="Canavar ara">' +
       '<div class="ek-mh"><span class="ek-cap">BOZKIRI TARA</span><h2>Canavar Ara</h2><button type="button" class="ek-x" data-ek-close="1" aria-label="Kapat">✕</button></div>' + tabs('k') +

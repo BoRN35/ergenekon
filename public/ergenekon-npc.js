@@ -26,7 +26,7 @@
   var GUIDE = [
     ['🔥', 'Kutsal Ocak', 'Her şeyin sınırı Ocak seviyesidir. Diğer binalar ve canavarlar onu geçemez.', 'c:ocak'],
     ['🐎', 'Toplama', 'Haritada kaynağa dokun, Gönder. Kafile döner, Tekrar gönder açıksa yeniden gider.', 'm'],
-    ['🐺', 'Av', 'Enerjiyle canavar avla. ✦ işaretliler çift ganimet, ⚔×5 seri av.', 'm'],
+    ['🐺', 'Av', 'Enerjiyle canavar avla. ✦ işaretliler çift ganimet, ⚔×10 seri av.', 'm'],
     ['⚒️', 'Demirci', 'Eşyaya + bas: 📜 Kağıt, 🔷 Safir, 🔮 Opal ister. Eksik taşa dokununca kaynağına götürür.', 'c:demirci'],
     ['⭐', 'Kahramanlar', 'Kartla yıldız yükselt; tarihte bağı olan ikililer ek güç verir.', 'npc:kurultay:0'],
     ['🔥', 'Boy', 'Hediye, Akıncı dalgaları, Ocak ilimleri ve yardım burada.', 'npc:ocak:0'],

@@ -50,6 +50,9 @@
     if (k === 'odunluk' || k === 'avci' || k === 'demirci') a.push(['tab:m', '🐎 Kafile gönder']);
     return a;
   }
+  /* 04.12: Bilgi kartında tek kısa satır (uzun açıklama yok; sayılar zaten satırlarda) */
+  var SD = { oba: 'Boy merkezi · Sv 5’te 2. usta', ocak: 'Hiçbir yapı Ocak’ı geçemez', yurt: '+5 halk', odunluk: 'Odun üretir', avci: 'Et üretir', demirci: 'Demir üretir',
+    sifa: 'Yaralılar iyileşir', kisla: 'Asker eğitilir', sur: 'Oba savunması', ambar: 'Akında kaynak korur', gozcu: 'Haritayı açar · keşif ödülü' };
   function sec(t) { return '<div class="ya-sec"><span>' + t + '</span></div>'; }
   function cardHtml(k) {
     var s = S(), B = G('B') || {}, def = B[k]; if (!def) return '';
@@ -58,7 +61,8 @@
     var img = '', ba = W.ekBinaArt && W.ekBinaArt(k); if (ba) img = '<img src="' + ba + '" alt="" class="ya-art">'; else try { img = W.im(W.bkey(k), 190, '<div class="yk-ph">' + def.i + '</div>'); } catch (e) {}
     var bon = bonus(k, L);
     var rows = bon.map(function (r) { return '<div class="yk-row"><span>' + r[0] + '</span><b>' + r[1] + (r[2] && L < max ? '<em>' + r[2] + '</em>' : '') + '</b></div>'; }).join('');
-    W.__ykInfo = '<p class="yk-desc">' + def.d + '</p><div class="yk-tab">' + rows + '</div>';
+    var sd = SD[k] != null ? SD[k] : (String(def.d || '').split('.')[0].length <= 44 ? String(def.d || '').split('.')[0] : ''); /* 04.12: pencerede en az yazı (kullanıcı) */
+    W.__ykInfo = (sd ? '<p class="yk-desc">' + sd + '</p>' : '') + '<div class="yk-tab">' + rows + '</div>';
     var lvl = '<div class="ya-lv"><b>' + L + '</b><span class="ya-lvb"><i style="width:' + Math.round(L / max * 100) + '%"></i></span><span class="ya-arr">»»»</span><b>' + (L < max ? L + 1 : max) + '</b></div>';
     var body = '', bar = '';
     if (q) {

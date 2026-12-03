@@ -140,7 +140,7 @@
       try { Notification.requestPermission().then(function (p) { if (p !== 'granted') { ek().ntf = 0; save(); } }); } catch (x) { e.ntf = 0; save(); } }, 0);
   });
   /* 03.12 av akışı (kullanıcı: "çok tuşlamalı"): zaferden sonra aynı türden (yoksa en yakın) yenilebilir canavar kendiliğinden seçilir,
-     harita ona kayar; sıradaki av tek dokunuş ("Saldır"). Seri av (×5) sırasında çalışmaz. */
+     harita ona kayar; sıradaki av tek dokunuş ("Saldır"). Seri av (×10) sırasında çalışmaz. */
   function nextMon(m) {
     var s = S(), M = W.M || [], oc = (s.l && s.l.ocak) || 1, d0 = M[m]; if (!d0) return -1;
     var b0 = d0[5] !== undefined ? d0[5] : m, best = -1, bs = 1e9;
@@ -183,6 +183,18 @@
     try { W.ekMap.focus('monster', m); } catch (e) {}
     setTimeout(function () { try { W.selM = m; W.fight(m); W.save(); } catch (e) {} }, 480); // harita hedefe kaysın, sonra savaş
   }
+  /* 04.12 seri av ×10 (kullanıcı onayı): en yakın avdan başlayıp çevredeki 10 ava art arda (konfor.js ekSeries). Enerji biterse ya da Alp yorulursa durur; tek özet rapor. */
+  function huntSeries() {
+    var s = S(), m = nearMon(), en = (s.en && s.en.v) || 0, need = W.EN_C || 10;
+    if (m < 0) { tst('Yakında yenilebilir av yok'); return; }
+    if (en < need) { tst('⚡ Enerji yetmiyor (' + Math.floor(en) + '/' + need + ')'); return; }
+    if (typeof W.ekSeries !== 'function') { huntGo(); return; }
+    try { navigator.vibrate && navigator.vibrate(10); } catch (e) {}
+    try { W.ekMap.focus('monster', m); } catch (e) {}
+    setTimeout(function () { try { W.ekSeries(m, 10); } catch (e) {} }, 420);
+  }
+  W.ekHuntSeries = huntSeries;
+  var HB10 = null;
   function tst(t) { try { if (W.ekToast) W.ekToast(t); else W.add(t); } catch (e) {} }
   var HB = null;
   function huntBtn() {
@@ -190,8 +202,10 @@
     if (!HB && on) { HB = document.createElement('button'); HB.id = 'ek-hunt'; HB.type = 'button'; HB.setAttribute('aria-label', 'En yakın ava saldır');
       HB.innerHTML = '<svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><path d="M8 40L34 12M30 8l10 10M40 40L14 12M18 8L8 18" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" fill="none"/></svg><span>AVLA</span>';
       HB.addEventListener('click', function (e) { e.stopPropagation(); huntGo(); }); }
-    if (!HB) return; if (on && HB.parentNode !== mapv) mapv.appendChild(HB);
-    var hide = !on || D2().body.classList.contains('hm-info'); if (HB.hidden !== hide) HB.hidden = hide;
+    if (!HB10 && on) { HB10 = document.createElement('button'); HB10.id = 'ek-hunt10'; HB10.type = 'button'; HB10.setAttribute('aria-label', 'Yakındaki 10 ava art arda saldır'); HB10.innerHTML = '<b>×10</b>';
+      HB10.addEventListener('click', function (e) { e.stopPropagation(); huntSeries(); }); }
+    if (!HB) return; if (on && HB.parentNode !== mapv) mapv.appendChild(HB); if (on && HB10 && HB10.parentNode !== mapv) mapv.appendChild(HB10);
+    var hide = !on || D2().body.classList.contains('hm-info'); if (HB.hidden !== hide) HB.hidden = hide; if (HB10 && HB10.hidden !== hide) HB10.hidden = hide;
   }
   function D2() { return document; }
   W.ekHuntNear = huntGo;

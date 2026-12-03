@@ -372,6 +372,11 @@ html body #mapv #ek-hunt svg{width:24px;height:24px}
 html body #mapv #ek-hunt:active{transform:translateY(2px)}
 html body #mapv #ek-hunt svg{width:24px!important;height:24px!important;background:none!important;position:static!important;border:0!important;z-index:auto!important;display:block!important}
 html body #mapv #ek-hunt svg path{stroke:#3a2206!important;fill:none!important}
+/* 04.12 seri av ×10: AVLA'nın sağ üstünde küçük düğme */
+html body #mapv #ek-hunt10{position:absolute!important;left:132px!important;bottom:30px!important;z-index:30;width:50px!important;height:36px!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:18px!important;display:flex!important;align-items:center;justify-content:center;cursor:pointer;
+  background:linear-gradient(180deg,#8a2a1e,#5a1810)!important;border:2px solid #e3b54f!important;box-shadow:0 0 0 2px #1b130a,0 3px 8px rgba(0,0,0,.55)!important;color:#ffe8c0!important;font:900 15px/1 Nunito,system-ui,sans-serif!important}
+html body #mapv #ek-hunt10[hidden]{display:none!important}
+html body #mapv #ek-hunt10:active{transform:translateY(2px)}
 /* 03.12 araştırma: "Kaynaklar ve kristal işlemleri" Oba düğmesinin altında kalıyordu; açılınca alt menünün üstünde sayfa olarak açılır */
 html.ah-on:not(#_) body #tr .research-utilities summary{padding-right:108px!important;justify-content:flex-start!important;gap:10px!important}
 html.ah-on:not(#_) body #tr .research-utilities summary>span{margin-left:auto}
@@ -382,3 +387,22 @@ html.ah-on:not(#_) body #tr .research-utilities[open] summary{position:sticky;to
 html.ah-on:not(#_) body #tr .research-queue{min-height:40px!important;padding:6px 12px!important;gap:8px!important;background:linear-gradient(180deg,#2e2012,#1d140a)!important;border-top:1px solid rgba(201,154,82,.5)!important}
 html.ah-on:not(#_) body #tr .research-queue:not(.is-running){display:none!important}
 html.ah-on:not(#_) body #tr .research-queue button{min-height:30px!important;padding:0 10px!important;font-size:12px!important;white-space:nowrap}
+/* 04.12 yazı boyutları (kullanıcı: "yazı boyutları ayarla", "pencerede en az yazı"): 11 pikselden küçük yazı kalmasın; pencere üst-yazıları (ALPİN HEYBESİ, OBANIN ÇEVRESİ…) kalktı */
+html:not(#_) body .ek-mh>.ek-cap{display:none!important}
+html.ah-on:not(#_) body #ah-nav>button>b{font-size:11.5px!important}
+html.ah-on:not(#_) body #ah-right>button>b,html.ah-on:not(#_) body #ah-act>button>b{font-size:11.5px!important}
+html:not(#_) body #mapv #ek-find>span,html:not(#_) body #mapv #ek-us>small{font-size:10.5px!important}
+html:not(#_) body .research-screen .research-tree-canvas.ah-rtg .research-node>.research-node-name{font-size:11.5px!important;line-height:1.15!important}
+html:not(#_) body .research-screen .research-tree-canvas.ah-rtg .research-node>small{font-size:11px!important}
+html.ah-on:not(#_) body #tr .research-branches button>b{font-size:11.5px!important}
+html.ah-on:not(#_) body #tr .research-requirement{font-size:12px!important}
+html.ah-on:not(#_) body #tr .research-costs .research-cost>small{display:none!important}
+html.ah-on:not(#_) body #tr .research-utilities summary{font-size:12px!important}
+html:not(#_) body .ek-ov.ah-lg .lg-d i b{font-size:10.5px!important}
+html:not(#_) body .ci-modal .ci-tabs>button{font-size:12px!important}
+html:not(#_) body .ci-modal .ci-sec{font-size:11.5px!important}
+html:not(#_) body .ah-gv .oz-ban em small{font-size:11px!important}
+html:not(#_) body #pop .ah-hk .hk-sl>em{font-size:11px!important}
+html:not(#_) body #ek-kz .kz-t>em.kz-rn{font-size:11px!important}
+html:not(#_) body .oz-foot{font-size:12px!important}
+html.ah-on:not(#_) body #tr .ek-prev>span>small{font-size:12px!important}

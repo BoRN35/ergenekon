@@ -43,7 +43,7 @@
   function mapStrip(act, mapv) {
     var s = S(), lt = ek().sqt || {}, idl = (s.sq || []).map(function (q, j) { return q.st === 0 ? j : -1; }).filter(function (j) { return j >= 0; });
     // 01.12: boştaki kafileler (↻ son gidilen tür ya da en iyi maden) ve 2+ boşsa "Hepsini gönder"
-    var hi = idl.map(function (j) { var t = lt[j] && lt[j].t, n = t ? { t: t } : null; return '<button type="button" class="ms ms-idle" data-sqi="' + j + '">' + msPic(n) + '<span class="ms-r"><b><i>' + MS_RE + '</i>' + (t ? 'Tekrar' : 'Gönder') + '</b><small>' + (t ? ({ odun: 'Orman', et: 'Av sahası', demir: 'Demir', komur: 'Kömür' })[t] : 'en iyi maden') + '</small></span></button>'; }).join('');
+    var hi = idl.map(function (j) { var t = lt[j] && lt[j].t, n = t ? { t: t } : null; return '<button type="button" class="ms ms-idle" data-sqi="' + j + '">' + msPic(n) + '<span class="ms-r"><b><i>' + MS_RE + '</i>' + (t ? 'Tekrar' : 'Gönder') + '</b>' + (t ? '<small>' + ({ odun: 'Orman', et: 'Av sahası', demir: 'Demir', komur: 'Kömür' })[t] + '</small>' : '') + '</span></button>'; }).join('');
     if (idl.length >= 2) hi += '<button type="button" class="ms ms-all" data-sqall="1"><span class="ms-r"><b>Hepsini gönder</b><small>' + idl.length + ' boş kafile</small></span></button>';
     var h = act.map(function (x) {
       var q = x.q, n = q.n >= 0 && s.nodes[q.n], t = 1, left = q.left || 0, f = 0;

@@ -191,7 +191,7 @@ Maliyet/süre tabloları: `public/upgrade-balance.js` (`ERGENEKON_UPGRADE_BALANC
 - Kaynak paketi (çantaya): yeşil %6 (1 000), mavi %2 Sv 6+ (5 000), mor %0,5 Sv 15+ (10 000); çelik paketleri 100/500/1 000.
 - Av Ustalığı `s.ek.ms[base]`: 25/100/250/500/1 000 öldürme → +%2/5/8/12/18 ganimet.
 - Günlük 3 işaretli canavar `s.ek.mk`: çift ganimet.
-- Seri av ⚔×5: enerji yettiğince 5 vuruş, tek rapor.
+- Seri av ⚔×10 (4 Aralık 2026, kullanıcı onayı; önce ×5): çevredeki 10 ava art arda, her av kendi enerjisini harcar; enerji biter ya da Alp yorulursa durur, tek rapor. Haritada AVLA'nın yanındaki ×10 düğmesi ve canavar penceresindeki ⚔×10.
 - Birlik üçgeni: 🗡️ piyade > 🐎 süvari > 🏹 okçu > 🗡️. Canavar biçimi adından; uygun öncü ×1,2, ters ×0,9. Turan Taktiği +%15.
 
 ---
@@ -215,7 +215,7 @@ Maliyet/süre tabloları: `public/upgrade-balance.js` (`ERGENEKON_UPGRADE_BALANC
 - Birlikler: Alp Er 🗡️ (×1), Atlı 🐎 (×1,3), Okçu 🏹 (×1,15). Kademe T1–T11; açık kademe `L = min(Ocak, Kışla)`: L<5 → T1, sonra 2 + floor((L−5)/5), en çok T9 (Kor XI ile T11).
 - Eğitim partisi `tb = 10 + 5·Kışla + 5·rs.batch` (akıllı eğitimle ×10'a kadar). Maliyet/10 asker: `et 60u, odun 40u, demir 20u`, `u = 1,18^Ocak × tür × (1 + 0,35·(T−1))`. Süre `ceil((1 + 0,1(T−1)) × 60 × (1 + 0,2·Kışla) × (1 − min(0,7; 0,03·Kışla + 0,04·rs.spd)))`.
 - Kapasite `tcap = floor(halk × 6 × (1 + 0,1·Kışla + 0,06·rs.camp) × (1 + 0,02·rs.command))`.
-- **Paralel eğitim (3 Aralık 2026, kullanıcı isteği):** üç tür (Alp Er, Atlı, Okçu) aynı anda eğitilebilir/talim edilebilir; her türün kendi yuvası var (`s.tq` + `s.ek.tqp[k]`, bitiş zaman damgasıyla). Kapasiteye eğitimdeki tüm askerler sayılır. Eğitim miktarı kaydırıcıyla seçilir (süre miktarla orantılı); varsayılan, kalan kapasite boştaki türlere eşit bölünür. Askeri olmayan tür açık kademeye bedelsiz geçer.
+- **Paralel eğitim (3 Aralık 2026, kullanıcı isteği):** üç tür (Alp Er, Atlı, Okçu) aynı anda eğitilebilir/talim edilebilir; her türün kendi yuvası var (`s.tq` + `s.ek.tqp[k]`, bitiş zaman damgasıyla). Kapasiteye eğitimdeki tüm askerler sayılır. Eğitim miktarı kaydırıcıyla seçilir (süre miktarla orantılı); varsayılan, kalan kapasite boştaki türlere eşit bölünür. Askeri olmayan tür açık kademeye bedelsiz geçer. **Hepsini eğit** (4 Aralık 2026): tek dokunuşla boştaki tüm türler; boş kapasite ve kaynak türlere eşit bölünür (bedel/süre aynı). Sürekli eğitim açıksa her türün yuvası bitince aynı miktarla yeniden başlar; kapasite doluysa başlamaz.
 - Ordu gücü `tpow = Σ n × tür × kademe × diziliş × araştırma × 10 × 1,18^Ocak × savaş bonusları`. Diziliş: Dengeli / Alp Öncü / Atlı Kanat / Okçu Hattı (seçilen +%18, diğerleri −%6).
 - **Yaralanma** `woundArmy(oran)`: her tür için `oran × (1 − min(0,2; 0,02·rs.triage)) / (savunma × can araştırması)` kadarı `wd`'ye geçer. Ölüm yok.
 - Yaralı kapasitesi `wcap = 20 × (1 + Şifahane) × …`; iyileştirme maliyeti eğitim maliyetinin 1/20'si; süre `max(5, n × 1,5 × (1 + n/1250) × (1 + taşma) × (1 − min(0,6; 0,05·Şifahane)) × (1 − min(0,4; 0,04·rs.bandage)))` — 1 000 asker ≈ 45 dk. Otomatik iyileştirme açık.

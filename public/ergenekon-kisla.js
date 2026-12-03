@@ -54,7 +54,8 @@
     for (var k in P) { var q = P[k]; if (!q || q.end > now) continue;
       if (q.kind === 'promote') { s.ttiers = s.ttiers || [1, 1, 1]; if ((s.ttiers[q.k] || 1) < q.targetTier) s.ttiers[q.k] = q.targetTier; try { W.add('🪖 ' + W.TRN[q.k][0] + ' T' + q.targetTier + ' oldu.'); } catch (e) {} }
       else { s.tr[q.k] = (s.tr[q.k] || 0) + (q.n || 0); try { W.add('🪖 ' + q.n + ' ' + W.TRN[q.k][0] + ' eğitildi.'); } catch (e) {} }
-      delete P[k]; ch = true; }
+      delete P[k]; ch = true;
+      if (q.kind !== 'promote' && s.ek && s.ek.ct) { W.__ekTN = q.n; try { W.train(q.k); } catch (e) {} W.__ekTN = null; } } /* 04.12: sürekli eğitim açıksa bu türün yuvası da yeniden başlar */
     if (ch) { save(); rer(); }
   }
   // oyunun eğitim/talim işlevi: özgün yuva başka türle doluysa o an kenara alınır, yeni iş bu türün yuvasına taşınır
@@ -62,6 +63,7 @@
     var o = W[name]; if (typeof o !== 'function' || o[flag]) return;
     var f = function (k) {
       var s = S(); if (typeof k !== 'number' || busy(k)) return;
+      if (name === 'train') { var tot = (s.tr || []).reduce(function (a, b) { return a + b; }, 0), room = 1; try { room = W.tcap() - tot - W.ekTPend(); } catch (e) {} if (room < 1) return; } /* eğitimdeki askerlerle kapasite aşılmaz */
       if (!s.tq) return o.apply(this, arguments);
       var keep = s.tq; s.tq = null;
       try { o.apply(this, arguments); } finally { var nq = s.tq; s.tq = keep; if (nq && nq !== keep) { nq.end = Date.now() + nq.left * 1000; ekS()[k] = nq; try { save(); } catch (e) {} } }
@@ -89,6 +91,24 @@
     var aff = 1e9; for (var r in c) if (c[r] > 0) aff = Math.min(aff, Math.floor((s.r[r] || 0) / (c[r] / 10)));
     return { c: c, room: Math.max(0, room), aff: Math.max(0, aff), max: Math.max(0, Math.min(room, aff, base() * 10)), cap: base() * 10 };
   }
+  /* 04.12 (kullanıcı: "bir anda tüm türler eğitilebilmeli"): Hepsini eğit — boştaki tüm türler tek dokunuşla.
+     Yer ve kaynak boştaki türlere eşit bölünür; her tür kendi yuvasında (par) eğitilir. Kural değişmez: bedel/süre/kapasite aynı. */
+  function canTrain(k) { var s = S(); return !!s.l.kisla && !busy(k); }
+  function plan() {
+    var s = S(), ids = [0, 1, 2].filter(canTrain), m = ids.length, out = []; if (!m) return out;
+    var tot = (s.tr || []).reduce(function (a, b) { return a + b; }, 0), room = 0; try { room = W.tcap() - tot - W.ekTPend(); } catch (e) {}
+    if (room <= 0) return out;
+    ids.forEach(function (k) { var c = {}; try { c = W.tcost(k); } catch (e) {} var aff = 1e9;
+      for (var r in c) if (c[r] > 0) aff = Math.min(aff, Math.floor((s.r[r] || 0) / m / (c[r] / 10)));
+      var n = Math.min(Math.floor(room / m), aff, base() * 10); if (n > 0) out.push([k, n]); });
+    return out;
+  }
+  function trainAll() {
+    var P = plan(), got = 0, kinds = 0;
+    P.forEach(function (x) { W.__ekTN = x[1]; try { W.train(x[0]); } catch (e) {} W.__ekTN = null; var q = qOf(x[0]); if (q && q.kind !== 'promote') { got += q.n || 0; kinds++; } });
+    return { n: got, k: kinds };
+  }
+  W.ekTrainAll = trainAll;
   function timeFor(k, n) { var t = 60; try { t = W.ttime(k); } catch (e) {} return Math.ceil(t * n / base()); }
 
   function listHtml(k) {
@@ -112,7 +132,7 @@
       var pc = Math.max(0, Math.min(100, 100 - q.left / (q.tot || 1) * 100)), what = q.kind === 'promote' ? TY[q.k][1] + ' talimi → ' + ROM[(q.targetTier || 1) - 1] : '+' + nf(q.n) + ' ' + TY[q.k][1];
       var nx = [0, 1, 2].filter(function (i) { return i !== k && !busy(i); })[0];
       return '<div class="kz-q"><span>' + what + '</span><u><i style="width:' + pc.toFixed(1) + '%"></i></u><b>' + ft(q.left) + '</b></div>' +
-        (nx != null ? '<button type="button" class="kz-go kz-sec" data-kz-k="' + nx + '"><span>' + TY[nx][1] + ' eğit ›</span></button>' : '<button type="button" class="kz-go" disabled><span>Üç tür de eğitimde</span></button>');
+        (plan().length ? '<button type="button" class="kz-go" data-kz-all="1"><span>' + (plan().length > 1 ? 'Kalanları eğit' : TY[plan()[0][0]][1] + ' eğit') + '</span><small>' + plan().map(function (x) { return '+' + nf(x[1]) + ' ' + TY[x[0]][1]; }).join(' · ') + '</small></button>' : nx != null ? '<button type="button" class="kz-go kz-sec" data-kz-k="' + nx + '"><span>' + TY[nx][1] + ' ›</span></button>' : '<div class="kz-msg ok">' + SV.ok + ' Üç tür de eğitimde</div>');
     }
     if (!s.l.kisla) return '<div class="kz-msg">Önce Kışla’yı kur</div>';
     if (t > un) return '<div class="kz-msg">' + SV.kilit + ' Kışla ve Ocak Sv ' + needLv(t) + ' ile açılır</div><button type="button" class="kz-go kz-sec" data-kz-up="1"><span>Kışlayı yükselt</span></button>';
@@ -132,13 +152,15 @@
     var n = UI.n;
     return '<div class="kz-cs">' + costHtml(L.c, n) + '</div>' +
       '<div class="kz-sl"><button type="button" data-kz-n="-">−</button><input type="range" min="1" max="' + L.max + '" step="1" value="' + n + '" data-kz-r="1" aria-label="Asker sayısı"><button type="button" data-kz-n="+">+</button><b>' + nf(n) + '</b></div>' +
-      '<button type="button" class="kz-go" data-kz-train="1"><span>Eğit</span><small>' + ft(timeFor(k, n)) + '</small></button>';
+      (plan().length > 1 ? '<div class="kz-gos"><button type="button" class="kz-go kz-sec" data-kz-train="1"><span>Eğit</span><small>' + ft(timeFor(k, n)) + '</small></button>' +
+        '<button type="button" class="kz-go" data-kz-all="1"><span>Hepsini eğit</span><small>' + plan().length + ' tür birden</small></button></div>'
+      : '<button type="button" class="kz-go" data-kz-train="1"><span>Eğit</span><small>' + ft(timeFor(k, n)) + '</small></button>');
   }
   function bodyHtml() {
     var s = S(), k = UI.k, t = UI.t, st = stats(k, t), tot = (s.tr || []).reduce(function (a, b) { return a + b; }, 0), cap = 0, pw = 0; try { cap = W.tcap(); pw = W.tpow(); } catch (e) {}
     return '<div class="kz-top"><span><i class="kz-ti">' + SV.kalkan + '</i><b>' + nf(tot) + '</b>' + (W.ekTPend() ? '<small class="kz-pd">+' + nf(W.ekTPend()) + '</small>' : '') + '/' + nf(cap) + '</span><span><small>Ordu gücü</small><b>' + nf(pw) + '</b></span></div>' +
       '<div class="kz-main"><div class="kz-list">' + listHtml(k) + '</div><div class="kz-art r' + (t >= 7 ? 3 : t >= 4 ? 2 : 1) + (t > unlocked() ? ' lk' : '') + '"><i class="kz-gl"></i><img src="' + art(k, t) + '" alt="" draggable="false"><em class="kz-big">' + ROM[t - 1] + '</em></div></div>' +
-      '<div class="kz-info"><span class="kz-emb">' + SV[TY[k][4]] + '</span><span class="kz-tx"><b>' + TY[k][5][t - 1] + '</b><small>' + TY[k][3] + '</small>' +
+      '<div class="kz-info"><span class="kz-emb">' + SV[TY[k][4]] + '</span><span class="kz-tx"><b>' + TY[k][5][t - 1] + '</b>' + /* 04.12: açıklama satırı kalktı (az yazı); karşıtlık ! bilgisinde */
       '<span class="kz-st"><i>Saldırı <b>' + st.sal + '</b></i><i>Savunma <b>' + st.sav + '</b></i><i>Can <b>' + st.can + '</b></i><i class="g">Güç/asker <b>' + nf(st.guc) + '</b></i></span></span></div>' +
       '<div class="kz-act">' + actHtml(k) + '</div>' +
       '<div class="kz-ty">' + TY.map(function (y, i) { var qq = qOf(i); return '<button type="button" class="' + (i === k ? 'on' : '') + (qq ? ' bz' : '') + '" data-kz-k="' + i + '"><span>' + SV[y[4]] + '</span><small>' + (qq ? ft(qq.left) : y[1] + ' ' + ROM[tier(i) - 1]) + '</small></button>'; }).join('') + '</div>' +
@@ -179,6 +201,11 @@
       var q = qOf(k);
       if (q) { try { W.snd && W.snd(660, .08); } catch (e) {} toast('🪖 +' + nf(q.n) + ' ' + TY[k][1] + ' eğitiliyor'); save(); rer();
         var nx = [0, 1, 2].filter(function (i) { return !busy(i); })[0]; if (nx != null) { UI.k = nx; UI.t = tier(nx); UI.n = 0; fill(); } else setTimeout(close, 350); } else fill();
+      return;
+    }
+    if (t.closest('[data-kz-all]')) {
+      var r = trainAll();
+      if (r.k) { try { W.snd && W.snd(660, .08); } catch (e) {} toast('🪖 +' + nf(r.n) + ' asker eğitiliyor · ' + r.k + ' tür'); save(); rer(); setTimeout(close, 350); } else fill();
       return;
     }
     if (t.closest('[data-kz-pro]')) { try { W.promoteTroops(k); } catch (e) {} if (qOf(k)) { toast('🪖 ' + TY[k][1] + ' talimi başladı'); var nx2 = [0, 1, 2].filter(function (i) { return !busy(i); })[0]; if (nx2 != null) { UI.k = nx2; UI.t = tier(nx2); UI.n = 0; } else setTimeout(close, 350); } fill(); return; }
@@ -231,6 +258,7 @@
       '.kz-c{display:flex;align-items:center;gap:4px;height:32px;padding:0 10px 0 4px;border-radius:16px;background:linear-gradient(180deg,#efe2c4,#d9c49a);color:#3a2410;font:900 13px/1 Nunito,system-ui,sans-serif;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 3px rgba(0,0,0,.4)}',
       '.kz-c img{width:26px;height:26px;object-fit:contain}.kz-c b{color:#3a2410!important}.kz-c i{font-style:normal;color:#8a6a3a;margin:0 1px}.kz-c small{font:900 13px/1 Nunito,system-ui,sans-serif;color:#5a3a1a}.kz-c.no small{color:#c8341c}',
       '.kz-sl{display:flex;align-items:center;gap:8px}',
+      '.kz-gos{display:flex;gap:8px}html body #ek-kz .kz-gos .kz-go{flex:1 1 0;width:auto!important;height:56px!important}html body #ek-kz .kz-gos .kz-go.kz-sec span{font-size:18px}html body #ek-kz .kz-gos .kz-go.kz-sec small{color:#e9cf98}',
       'html body :is(#ek-kz,#ek-sf) .kz-sl button{flex:none;width:38px!important;height:34px!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:9px!important;border:1px solid #c99a52!important;background:linear-gradient(180deg,#7d5129,#4a2c10)!important;color:#f8e6bb!important;font:900 20px/1 system-ui!important}',
       '.kz-sl input{flex:1 1 auto;min-width:0;height:28px;accent-color:#e0a93a}',
       '.kz-sl b{flex:none;min-width:62px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:linear-gradient(180deg,#efe2c4,#d9c49a);color:#3a2410;font:900 15px/1 Nunito,system-ui,sans-serif}',

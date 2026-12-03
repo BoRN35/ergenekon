@@ -644,20 +644,20 @@
     var head = '<div class="ek-mh"><span class="ek-cap">OBANIN ÇEVRESİ · PARSEL ' + (p.n + 1) + '</span><h2>' + (!st ? 'Orman' : st.st === 'field' ? 'Tarla' : st.st === 'stump' ? 'Kütüklü açıklık' : st.st === 'cut' ? 'Kesim sürüyor' : 'Toprak sürülüyor') + '</h2><button type="button" class="ek-x" data-ek-close="1" aria-label="Kapat">✕</button></div>';
     var body = '';
     if (!st) {
-      body = '<p class="ek-lead">' + p.trees.length + ' ağaç. Oduncular keser, kütükler kalır; sonra burayı tarlaya çevirebilirsin.</p>' +
+      body = /* 04.12: az yazı */
         '<div class="ek-facts"><span>' + gsvg(ICON.axe, 22) + '<b>' + fmtT(cutSecs(p)) + '</b><small>kesim süresi</small></span><span>' + rsvg('odun', 24) + '<b>+' + nf(woodGain(p)) + '</b><small>odun</small></span><span>' + gsvg(ICON.wheat, 22) + '<b>+' + nf(tarlaRate()) + '/sa</b><small>tarla olunca Et</small></span></div>' +
         (full ? '<p class="ek-warn">Oduncular şu an başka bir parselde. Aynı anda ' + slotsLimit() + ' iş yapılabilir' + (slotsLimit() < 2 ? ' (Odunluk Sv 10’da 2 olur)' : '') + '.</p>' : '') +
         '<button type="button" class="ek-btn gold wide" data-ek-act="cut"' + (full ? ' disabled' : '') + '>AĞAÇLARI KES</button>';
     } else if (st.st === 'cut' || st.st === 'plow') {
       var fr = Math.min(1, (now - st.t0) / (st.t1 - st.t0));
-      body = '<p class="ek-lead">' + (st.st === 'cut' ? 'Oduncular ağaçları deviriyor.' : 'Halk kütükleri söküp toprağı sürüyor.') + '</p><div class="ek-bar"><i style="width:' + (fr * 100).toFixed(1) + '%"></i><span>' + fmtT((st.t1 - now) / 1000) + '</span></div>';
+      body = '<div class="ek-bar"><i style="width:' + (fr * 100).toFixed(1) + '%"></i><span>' + fmtT((st.t1 - now) / 1000) + '</span></div>';
     } else if (st.st === 'stump') {
-      body = '<p class="ek-lead">Ağaçlar kesildi, kütükler duruyor. Söküp sürersen burası tarla olur ve sürekli Et üretir.</p>' +
+      body = '<p class="ek-lead">Tarla olursa sürekli Et üretir</p>' +
         '<div class="ek-facts"><span>' + gsvg(ICON.plow, 22) + '<b>' + fmtT(plowSecs(p)) + '</b><small>sürme süresi</small></span><span>' + gsvg(ICON.wheat, 22) + '<b>+' + nf(tarlaRate()) + '/sa</b><small>Et</small></span></div>' +
         (full ? '<p class="ek-warn">Halk şu an başka bir parselde çalışıyor.</p>' : '') +
         '<button type="button" class="ek-btn gold wide" data-ek-act="plow"' + (full ? ' disabled' : '') + '>TARLA AÇ</button>';
     } else {
-      body = '<p class="ek-lead">Bu tarla saatte <b>+' + nf(tarlaRate()) + ' Et</b> üretiyor. Toplam ' + fieldCount() + ' tarla: saatte +' + nf(fieldCount() * tarlaRate()) + ' Et. Kutsal Ocak büyüdükçe verim artar.</p>';
+      body = '<p class="ek-lead"><b>+' + nf(tarlaRate()) + ' Et/sa</b> · ' + fieldCount() + ' tarla: +' + nf(fieldCount() * tarlaRate()) + '/sa</p>';
     }
     return '<div class="ek-modal ek-small" role="dialog" aria-modal="true">' + head + body + '</div>';
   }

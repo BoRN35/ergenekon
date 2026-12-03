@@ -63,7 +63,7 @@
       var sub = '🪵' + nf(rw.odun) + ' · 🍖' + nf(rw.et) + ' · ⛓️' + nf(rw.demir) + ' · ✨' + rw.toz + (rw.it ? ' · ⚡' + rw.it : '');
       return row(IMG + 'sandik.webp', v + ' puan', sub, p / v * 100, got ? '<span class="gv-ok">✔</span>' : '<button type="button" class="gv-go' + (ok ? ' up' : '') + '" data-gy="' + i + '"' + (ok ? '' : ' disabled') + '>Al</button>', got);
     }).join('') + '</div>';
-    h += '<div class="oz-foot">Yarın konu değişir · ' + ft(sec) + ' · alınmayan ödül biriktirilmez</div>';
+    h += '<div class="oz-foot">Yeni konu · ' + ft(sec) + '</div>';
     return h;
   }
   function gyOpen() {
@@ -92,7 +92,7 @@
   function gzReady() { if (!gzN()) return false; var now = Date.now(), k = (S().stat && S().stat.kills) || 0; return gz().L.some(function (x) { var m = GZ[x.i]; return x.st === 1 && (m.t ? now >= x.e : k - x.b >= m.kills); }); }
   function gzHtml() {
     var g = gz(), now = Date.now(), act = gzActive(), k = (S().stat && S().stat.kills) || 0;
-    if (!gzN()) return '<div class="oz-foot">Gözcü Kulesi kurulunca görevler açılır.</div>';
+    if (!gzN()) return '<div class="oz-foot">Gözcü Kulesi gerekli</div>';
     var h = '<div class="gv-list">' + g.L.map(function (x, j) {
       var m = GZ[x.i], rw = gzRw(x.i), sub = '🪵' + nf(rw.odun) + ' · 🍖' + nf(rw.et) + ' · ⛓️' + nf(rw.demir) + ' · ✨' + rw.toz, pct = null, right;
       if (x.st === 2) right = '<span class="gv-ok">✔</span>';
@@ -103,7 +103,7 @@
       return row(m.img, m.n, (m.kills && x.st !== 2 ? m.kills + ' canavar avla · ' : '') + sub, pct, right, x.st === 2);
     }).join('') + '</div>';
     var sec = Math.floor((864e5 - Date.now() % 864e5) / 1000);
-    return h + '<div class="oz-foot">Zamanlı görevlerden aynı anda biri · yeni görevler ' + ft(sec) + ' sonra</div>';
+    return h + '<div class="oz-foot">Yeni görevler · ' + ft(sec) + '</div>';
   }
   function gzOpen() {
     var o = win('Gözcü Görevleri', 'oz-gz'), b = o.querySelector('.gv-body'), fill = function () { var h = gzHtml(); if (b.__ah !== h) { b.__ah = h; b.innerHTML = h; } };
@@ -143,13 +143,13 @@
     try { W.render(); } catch (e) {}
   }
   function fmHtml() {
-    if (!fmOpenOk()) return '<div class="oz-foot">Boy Obası kurulunca fermanlar açılır.</div>';
+    if (!fmOpenOk()) return '<div class="oz-foot">Boy Obası gerekli</div>';
     var now = Date.now(), f = fm(), mu = Math.round(S().mu || 0);
     return '<div class="oz-ban"><img src="' + IMG + 'ikon_halk.webp" alt=""><span><b>Halkın mutluluğu</b><small>Mutlu halk daha çok üretir</small></span><em>' + mu + '<small>/100</small></em></div><div class="gv-list">' + FM.map(function (x) {
       var st = f[x.k] || {}, cd = st.c > now ? (st.c - now) / 1000 : 0, on = st.u > now ? (st.u - now) / 1000 : 0;
       var right = on ? '<span class="gv-tm oz-on">' + ft(on) + '</span>' : cd ? '<span class="gv-tm">' + ft(cd) + '</span>' : '<button type="button" class="gv-go up" data-fm="' + x.k + '">Ver</button>';
       return row(x.img, x.n, x.d, null, right, false);
-    }).join('') + '</div><div class="oz-foot">Her fermanın kendi bekleme süresi var · bekleme biriktirilmez</div>';
+    }).join('') + '</div>';
   }
   function fmOpen() {
     var o = win('Kağan Fermanları', 'oz-fm'), b = o.querySelector('.gv-body'), fill = function () { var h = fmHtml(); if (b.__ah !== h) { b.__ah = h; b.innerHTML = h; } };
