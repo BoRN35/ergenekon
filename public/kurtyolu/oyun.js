@@ -1,4 +1,4 @@
-/* Kurt Yolu: arayüz, savaş sahnesi (2.5D tuval), kayıt. Claude, 3 Aralık 2026. */
+/* Kutluk: arayüz, savaş sahnesi (2.5D tuval), kayıt. Claude, 3 Aralık 2026. */
 (function () {
   'use strict';
   var KY = window.KY, D = document, W = window;

@@ -1,4 +1,4 @@
-/* Kurt Yolu: çekirdek oyun mantığı (arayüzsüz, test edilebilir). Claude, 3 Aralık 2026.
+/* Kutluk: çekirdek oyun mantığı (arayüzsüz, test edilebilir). Claude, 3 Aralık 2026.
    Kahramanlar durmadan canavar keser. Leşten akçe ve eşya düşer, aynı eşya biriktikçe seviye atlar (sınırsız).
    Kayıt: localStorage 'kurtyolu_v1'. Bilinmeyen alanlar korunur. */
 (function (G) {

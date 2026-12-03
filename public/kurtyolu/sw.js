@@ -1,4 +1,4 @@
-/* Kurt Yolu: service worker (kapsamı yalnız /kurtyolu/). Sayfa önce ağdan, yoksa önbellekten; diğer dosyalar önbellekten + arka planda tazelenir. Kayda dokunmaz. */
+/* Kutluk: service worker (kapsamı yalnız /kurtyolu/). Sayfa önce ağdan, yoksa önbellekten; diğer dosyalar önbellekten + arka planda tazelenir. Kayda dokunmaz. */
 var CACHE = 'kurtyolu-v5';
 var CORE = ['./', './stil.css?v=5', './cekirdek.js?v=4', './oyun.js?v=5', './manifest.webmanifest', './ikon-192.png'];
 self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE).catch(function () {}); })); });

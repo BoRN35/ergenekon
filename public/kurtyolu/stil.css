@@ -1,4 +1,4 @@
-/* Kurt Yolu: telefon (dikey) öncelikli. Vurgu renkleri: altın, turkuaz, kehribar. */
+/* Kutluk: telefon (dikey) öncelikli. Vurgu renkleri: altın, turkuaz, kehribar. */
 :root { --gold: #e8c66a; --tq: #3fb8af; --amb: #e0913a; --bg: #14161f; --pn: #1d2030; --pn2: #262a3d; --ln: #3a3f58; --tx: #efe9dc; --mut: #9a9cb3;
   --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
