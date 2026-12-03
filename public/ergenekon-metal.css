@@ -310,3 +310,49 @@ html.altay:not(#_) body #tm #map-target-panel,html.altay:not(#_) body #tm #mapi{
 #ek-loot{left:0!important;right:0!important;margin:0 auto!important;width:max-content!important;transform:none!important}
 html.altay:not(#_) body #tm #map-target-panel>*,html.altay:not(#_) body #tm #mapi>div,html.altay:not(#_) body #tm #mapi .card{background:linear-gradient(180deg,#3a2716,#24170b)!important;border-color:rgba(201,154,82,.45)!important}
 html.altay:not(#_) body #tm .map-journal #ek-jclose,html.altay:not(#_) body #tm .map-journal .map-journal-close{border-color:#c99a52!important;background:radial-gradient(circle at 50% 36%,#62281a,#3a130b 62%,#230904)!important;color:#f3d58f!important}
+/* 03.12 usta sırası: boş yuvada + (yükseltilebilir yapılar) */
+html body #ah-uq .uqf.slot{opacity:1!important;cursor:pointer!important;border:1.5px dashed #d9aa5e!important;background:rgba(40,26,12,.55)!important;justify-content:center!important;padding-top:0!important}
+html body #ah-uq .uqf.slot span,html body #ah-uq .uqf.free span{font:900 26px/1 Nunito,system-ui,sans-serif!important;color:#ffd77a!important;text-shadow:0 1px 2px #000}
+.ah-upk .np-body{display:flex;flex-direction:column;gap:6px;padding:8px 10px 12px!important}
+.upk-r{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:linear-gradient(180deg,#efe2c4,#dcc79e);color:#3a2410;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 4px rgba(0,0,0,.4);cursor:pointer}
+.upk-r.no{filter:saturate(.6);opacity:.85}
+.upk-a{flex:none;width:52px;height:46px;display:flex;align-items:center;justify-content:center;font-size:26px}.upk-a img{width:52px;height:46px;object-fit:contain}
+.upk-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}.upk-t b{font:900 14px/1.15 Nunito,system-ui,sans-serif}.upk-t small{font:800 11.5px/1.2 Nunito,system-ui,sans-serif;color:#6a4a26}
+.upk-t em{font-style:normal;font:800 11.5px/1.2 Nunito,system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:6px}.upk-t em .cr{color:#c8341c!important}.upk-t em .cg{color:#2f6a2a!important}
+html body .ah-upk .upk-go{flex:none;min-width:92px!important;height:36px!important;min-height:0!important;margin:0!important;padding:0 10px!important;border-radius:9px!important;border:1px solid #8a5a12!important;background:linear-gradient(180deg,#ffe39a,#e0a93a 55%,#a86a18)!important;color:#3a2206!important;font:900 13px/1 Nunito,system-ui,sans-serif!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 #4a2c0a!important}
+html body .ah-upk .upk-go.q{background:linear-gradient(180deg,#7d5129,#5a3716 58%,#3e250d)!important;border-color:#c99a52!important;color:#f8e6bb!important}
+html body .ah-upk .upk-go:disabled{filter:grayscale(.8);opacity:.7}
+.upk-none{padding:18px;text-align:center;color:#e9dcc0;font:800 14px Nunito,system-ui,sans-serif}
+html body .ah-upk .yk-card .upk-go{width:auto!important;max-width:120px!important;flex:0 0 auto!important;display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap}
+html body .ah-upk .upk-r{display:flex!important;flex-direction:row!important}
+html body .ah-upk .upk-t{flex:1 1 auto!important;min-width:0!important;width:auto!important}
+html body .ah-upk .upk-t b{color:#3a2410!important}
+/* 03.12 üst plaka: 1. satır 4 kaynak (taşmaz), 2. satır güç + erime yüzdesi; saat ve enerji yalnız haritada (#ah-r2) */
+html.altay:not(#_):not(#__) body #top#top#top{flex-wrap:wrap!important;align-content:flex-start!important;height:auto!important;min-height:70px!important;padding:5px 5px 5px 64px!important;row-gap:4px!important}
+html.altay:not(#_):not(#__) body #top #res{flex:1 1 100%!important;min-width:0!important;gap:4px!important}
+html.altay:not(#_):not(#__) body #top #res .ek-res{flex:1 1 0!important;min-width:0!important;justify-content:flex-start!important;gap:3px!important;padding:0 4px!important}
+html.altay:not(#_):not(#__) body #top #res .ek-res b{font-size:12.5px!important;letter-spacing:-.02em!important;overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;min-width:0}
+html.altay:not(#_):not(#__) body #top #res .ek-res .reference-resource-art{flex:none!important}
+html.altay:not(#_):not(#__) body #top #res .ek-more{flex:0 0 16px!important;width:16px!important;min-width:0!important;justify-content:center!important}
+#ek-topx{flex:1 1 100%;display:flex;align-items:center;gap:6px;height:22px;order:9}
+html body #ek-topx .tx-pw{display:flex!important;align-items:center;gap:4px;height:22px!important;min-height:0!important;width:auto!important;margin:0!important;padding:0 10px 0 4px!important;border-radius:11px!important;
+  background:linear-gradient(180deg,#b8281c,#6b140a)!important;border:1.5px solid #e2a93a!important;box-shadow:0 1px 2px rgba(0,0,0,.5)!important}
+#ek-topx .tx-pw i{width:15px;height:15px;display:block}#ek-topx .tx-pw i svg{width:100%;height:100%;display:block}
+#ek-topx .tx-pw b{font:900 13px/1 Nunito,system-ui,sans-serif;color:#ffe39a;text-shadow:0 1px 1px #000}
+#ek-topx .tx-er{display:flex;align-items:center;gap:4px;height:22px;padding:0 8px 0 3px;border-radius:11px;background:rgba(14,10,6,.75);border:1px solid #8a6a36}
+#ek-topx .tx-er img{width:16px;height:16px;object-fit:contain}#ek-topx .tx-er b{font:900 12.5px/1 Nunito,system-ui,sans-serif;color:#f0c27a}
+#ek-topx .tx-er u{display:block;width:46px;height:6px;border-radius:3px;background:#1a1208;border:1px solid #5a4020;overflow:hidden}#ek-topx .tx-er u i{display:block;height:100%;background:linear-gradient(90deg,#d9772b,#f0c27a)}
+/* avatar plakanın iki satırına ortalanır */
+html.altay:not(#_):not(#__) body #tabs#tabs>#pfb{top:calc(env(safe-area-inset-top) + 13px)!important;width:56px!important;height:56px!important}
+/* haritada: yalnız enerji ve saat, plakanın altında */
+html body .wrap>#ah-r2#ah-r2{top:calc(env(safe-area-inset-top) + 82px)!important}
+html body #ah-r2 .r2-pw,html body #ah-r2 .r2-er{display:none!important}
+html.altay:not(#_) body #tst{top:calc(84px + env(safe-area-inset-top,0px))!important}
+#ek-loot{top:calc(82px + env(safe-area-inset-top))!important}
+html.altay:not(#_):not(#__) body #top #res .ek-res b{font-size:12px!important;letter-spacing:-.035em!important}
+html.altay:not(#_):not(#__) body #top #res .ek-res .reference-resource-art,html.altay:not(#_):not(#__) body #top #res .ek-res .reference-resource-art>span{width:19px!important;height:19px!important;min-width:0!important}
+/* "···" (diğer kaynaklar) 2. satırın sağ ucuna; 4 kaynak kutusu genişler */
+html.altay:not(#_):not(#__) body #top #res .ek-more{position:absolute!important;right:7px!important;bottom:5px!important;top:auto!important;height:22px!important;flex:none!important;width:34px!important;border-radius:11px!important;background:rgba(14,10,6,.75)!important;border:1px solid #8a6a36!important}
+html.altay:not(#_):not(#__) body #top #res .ek-res b{font-size:11.8px!important}
+html.altay:not(#_):not(#__) body #top #res .ek-res{padding:0 3px!important;gap:2px!important}
+html.altay:not(#_) body .wrap>#ah-left#ah-left{top:calc(env(safe-area-inset-top) + 100px)!important}

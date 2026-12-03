@@ -41,6 +41,35 @@
   var RES = [['et', 'ikon_et.webp'], ['odun', 'ikon_odun.webp'], ['demir', 'ikon_demir.webp'], ['komur', '../interface/painted/t/coal.webp']];
 
   var UI = { k: 0, t: 0, n: 0, help: false };
+  /* ---- 03.12 paralel eğitim (kullanıcı: "tüm türleri aynı anda üretebilmeliyim"): her türün kendi yuvası.
+     s.tq oyunun özgün yuvası (bir tür); diğer türler s.ek.tqp[k] = {k,n,left,tot,kind,targetTier,end}. Bitiş zaman damgasıyla (oyun kapalıyken de ilerler).
+     Kapasite: eğitimdeki tüm askerler sayılır (ayar.js tb → W.ekTPend). Eski kod s.ek.tqp'yi tanımaz ama kayıt bozulmaz. ---- */
+  function ekS() { var s = S(); s.ek = s.ek || {}; s.ek.tqp = s.ek.tqp || {}; return s.ek.tqp; }
+  function qOf(k) { var s = S(); if (s.tq && s.tq.k === k && s.tq.left > 0) return s.tq; var q = ekS()[k]; if (q) { q.left = Math.max(0, (q.end - Date.now()) / 1000); return q; } return null; }
+  function busy(k) { return !!qOf(k); }
+  function allBusy() { return [0, 1, 2].every(busy); }
+  W.ekTPend = function () { var s = S(), n = 0; if (s.tq && s.tq.kind !== 'promote') n += s.tq.n || 0; var P = ekS(); for (var k in P) if (P[k] && P[k].kind !== 'promote') n += P[k].n || 0; return n; };
+  function finish() {
+    var s = S(); if (!s) return; var P = ekS(), now = Date.now(), ch = false;
+    for (var k in P) { var q = P[k]; if (!q || q.end > now) continue;
+      if (q.kind === 'promote') { s.ttiers = s.ttiers || [1, 1, 1]; if ((s.ttiers[q.k] || 1) < q.targetTier) s.ttiers[q.k] = q.targetTier; try { W.add('🪖 ' + W.TRN[q.k][0] + ' T' + q.targetTier + ' oldu.'); } catch (e) {} }
+      else { s.tr[q.k] = (s.tr[q.k] || 0) + (q.n || 0); try { W.add('🪖 ' + q.n + ' ' + W.TRN[q.k][0] + ' eğitildi.'); } catch (e) {} }
+      delete P[k]; ch = true; }
+    if (ch) { save(); rer(); }
+  }
+  // oyunun eğitim/talim işlevi: özgün yuva başka türle doluysa o an kenara alınır, yeni iş bu türün yuvasına taşınır
+  function par(name, flag) {
+    var o = W[name]; if (typeof o !== 'function' || o[flag]) return;
+    var f = function (k) {
+      var s = S(); if (typeof k !== 'number' || busy(k)) return;
+      if (!s.tq) return o.apply(this, arguments);
+      var keep = s.tq; s.tq = null;
+      try { o.apply(this, arguments); } finally { var nq = s.tq; s.tq = keep; if (nq && nq !== keep) { nq.end = Date.now() + nq.left * 1000; ekS()[k] = nq; try { save(); } catch (e) {} } }
+    };
+    for (var p in o) f[p] = o[p]; f[flag] = true; W[name] = f;
+  }
+  function hookPar() { par('train', '__ekPar'); par('promoteTroops', '__ekPar'); }
+  hookPar(); setInterval(function () { try { hookPar(); finish(); } catch (e) {} }, 1000);
   function tier(k) { try { return W.troopTier(k); } catch (e) { return 1; } }
   function unlocked() { try { return W.unlockedTroopTier(); } catch (e) { return 1; } }
   function needLv(t) { return t <= 1 ? 0 : 5 * t - 5; }
@@ -56,7 +85,7 @@
   function base() { var s = S(); return 10 + 5 * (s.l.kisla || 0) + 5 * ((s.rs && s.rs.batch) || 0); }
   function limits(k) {
     var s = S(), c = {}; try { c = W.tcost(k); } catch (e) {}
-    var tot = (s.tr || []).reduce(function (a, b) { return a + b; }, 0), room = 0; try { room = W.tcap() - tot; } catch (e) {}
+    var tot = (s.tr || []).reduce(function (a, b) { return a + b; }, 0), room = 0; try { room = W.tcap() - tot - W.ekTPend(); } catch (e) {}
     var aff = 1e9; for (var r in c) if (c[r] > 0) aff = Math.min(aff, Math.floor((s.r[r] || 0) / (c[r] / 10)));
     return { c: c, room: Math.max(0, room), aff: Math.max(0, aff), max: Math.max(0, Math.min(room, aff, base() * 10)), cap: base() * 10 };
   }
@@ -78,10 +107,12 @@
     return h;
   }
   function actHtml(k) {
-    var s = S(), t = UI.t, cur = tier(k), un = unlocked(), cnt = (s.tr && s.tr[k]) || 0, q = s.tq;
+    var s = S(), t = UI.t, cur = tier(k), un = unlocked(), cnt = (s.tr && s.tr[k]) || 0, q = qOf(k);
     if (q && q.left > 0) {
       var pc = Math.max(0, Math.min(100, 100 - q.left / (q.tot || 1) * 100)), what = q.kind === 'promote' ? TY[q.k][1] + ' talimi → ' + ROM[(q.targetTier || 1) - 1] : '+' + nf(q.n) + ' ' + TY[q.k][1];
-      return '<div class="kz-q"><span>' + what + '</span><u><i style="width:' + pc.toFixed(1) + '%"></i></u><b>' + ft(q.left) + '</b></div><button type="button" class="kz-go" disabled><span>' + (q.kind === 'promote' ? 'Talim sürüyor' : 'Eğitim sürüyor') + '</span></button>';
+      var nx = [0, 1, 2].filter(function (i) { return i !== k && !busy(i); })[0];
+      return '<div class="kz-q"><span>' + what + '</span><u><i style="width:' + pc.toFixed(1) + '%"></i></u><b>' + ft(q.left) + '</b></div>' +
+        (nx != null ? '<button type="button" class="kz-go kz-sec" data-kz-k="' + nx + '"><span>' + TY[nx][1] + ' eğit ›</span></button>' : '<button type="button" class="kz-go" disabled><span>Üç tür de eğitimde</span></button>');
     }
     if (!s.l.kisla) return '<div class="kz-msg">Önce Kışla’yı kur</div>';
     if (t > un) return '<div class="kz-msg">' + SV.kilit + ' Kışla ve Ocak Sv ' + needLv(t) + ' ile açılır</div><button type="button" class="kz-go kz-sec" data-kz-up="1"><span>Kışlayı yükselt</span></button>';
@@ -95,7 +126,7 @@
       return '<div class="kz-pr">Tüm <b>' + nf(p.count) + '</b> ' + TY[k][1] + ' → <b>' + ROM[p.to - 1] + '</b></div><div class="kz-cs">' + costHtml(p.cost, 10) + '</div>' +
         '<button type="button" class="kz-go" data-kz-pro="1"' + (cp ? '' : ' disabled') + '><span>Talim</span><small>' + ft(p.time) + '</small></button>';
     }
-    var L = limits(k); if (UI.n <= 0 || UI.n > L.max) UI.n = L.max;
+    var L = limits(k); if (UI.n <= 0 || UI.n > L.max) { var idle = [0, 1, 2].filter(function (i) { return !busy(i); }).length || 1; UI.n = Math.max(1, Math.min(L.max, Math.ceil(L.room / idle))); } /* varsayılan: kapasite boştaki türlere eşit bölünür */
     if (L.room <= 0) return '<div class="kz-msg">Ordu dolu · Kışla ve Yurt kapasiteyi artırır</div>';
     if (L.aff <= 0) return '<div class="kz-cs">' + costHtml(L.c, base()) + '</div><div class="kz-msg">Kaynak yetmiyor</div><button type="button" class="kz-go kz-sec" data-kz-find="1"><span>Kaynak bul</span></button>';
     var n = UI.n;
@@ -105,12 +136,12 @@
   }
   function bodyHtml() {
     var s = S(), k = UI.k, t = UI.t, st = stats(k, t), tot = (s.tr || []).reduce(function (a, b) { return a + b; }, 0), cap = 0, pw = 0; try { cap = W.tcap(); pw = W.tpow(); } catch (e) {}
-    return '<div class="kz-top"><span><i class="kz-ti">' + SV.kalkan + '</i><b>' + nf(tot) + '</b>/' + nf(cap) + '</span><span><small>Ordu gücü</small><b>' + nf(pw) + '</b></span></div>' +
+    return '<div class="kz-top"><span><i class="kz-ti">' + SV.kalkan + '</i><b>' + nf(tot) + '</b>' + (W.ekTPend() ? '<small class="kz-pd">+' + nf(W.ekTPend()) + '</small>' : '') + '/' + nf(cap) + '</span><span><small>Ordu gücü</small><b>' + nf(pw) + '</b></span></div>' +
       '<div class="kz-main"><div class="kz-list">' + listHtml(k) + '</div><div class="kz-art r' + (t >= 7 ? 3 : t >= 4 ? 2 : 1) + (t > unlocked() ? ' lk' : '') + '"><i class="kz-gl"></i><img src="' + art(k, t) + '" alt="" draggable="false"><em class="kz-big">' + ROM[t - 1] + '</em></div></div>' +
       '<div class="kz-info"><span class="kz-emb">' + SV[TY[k][4]] + '</span><span class="kz-tx"><b>' + TY[k][5][t - 1] + '</b><small>' + TY[k][3] + '</small>' +
       '<span class="kz-st"><i>Saldırı <b>' + st.sal + '</b></i><i>Savunma <b>' + st.sav + '</b></i><i>Can <b>' + st.can + '</b></i><i class="g">Güç/asker <b>' + nf(st.guc) + '</b></i></span></span></div>' +
       '<div class="kz-act">' + actHtml(k) + '</div>' +
-      '<div class="kz-ty">' + TY.map(function (y, i) { return '<button type="button" class="' + (i === k ? 'on' : '') + '" data-kz-k="' + i + '"><span>' + SV[y[4]] + '</span><small>' + y[1] + ' ' + ROM[tier(i) - 1] + '</small></button>'; }).join('') + '</div>' +
+      '<div class="kz-ty">' + TY.map(function (y, i) { var qq = qOf(i); return '<button type="button" class="' + (i === k ? 'on' : '') + (qq ? ' bz' : '') + '" data-kz-k="' + i + '"><span>' + SV[y[4]] + '</span><small>' + (qq ? ft(qq.left) : y[1] + ' ' + ROM[tier(i) - 1]) + '</small></button>'; }).join('') + '</div>' +
       (UI.help ? '<div class="kz-help">Alp Er atlıyı, atlı okçuyu, okçu alp eri yener. Kademeler Kışla ve Ocak seviyesiyle açılır (Sv 5, 10, 15 … 40). Talim, o türün tüm askerlerini bir üst kademeye taşır.</div>' : '');
   }
 
@@ -123,7 +154,7 @@
   }
   function open(k) {
     var s = S(); if (!s) return;
-    if (typeof k !== 'number') { k = UI.k; if (s.tq && s.tq.left > 0) k = s.tq.k; }
+    if (typeof k !== 'number') { k = UI.k; if (busy(k)) { var fr = [0, 1, 2].filter(function (i) { return !busy(i); })[0]; if (fr != null) k = fr; } }
     UI.k = Math.max(0, Math.min(2, k)); UI.t = tier(UI.k); UI.n = 0;
     D.querySelectorAll('.ah-yp,#ek-kz').forEach(function (x) { x.remove(); });
     O = D.createElement('div'); O.id = 'ek-kz'; O.className = 'ek-ov yk-ov';
@@ -144,16 +175,18 @@
     if ((b = t.closest('[data-kz-t]'))) { UI.t = +b.dataset.kzT; UI.n = 0; fill(); return; }
     if ((b = t.closest('[data-kz-n]'))) { var L = limits(k), step = Math.max(1, Math.round(L.max / 20)); UI.n = Math.max(1, Math.min(L.max, (UI.n || L.max) + (b.dataset.kzN === '+' ? step : -step))); fill(); return; }
     if (t.closest('[data-kz-train]')) {
-      var n = UI.n || limits(k).max; W.__ekTN = n; try { W.train(k); } catch (e) {} W.__ekTN = null;
-      if (s.tq && s.tq.left > 0) { try { W.snd && W.snd(660, .08); } catch (e) {} toast('🪖 +' + nf(s.tq.n) + ' ' + TY[k][1] + ' eğitiliyor'); save(); rer(); setTimeout(close, 350); } else fill();
+      var n = UI.n || 1; W.__ekTN = n; try { W.train(k); } catch (e) {} W.__ekTN = null;
+      var q = qOf(k);
+      if (q) { try { W.snd && W.snd(660, .08); } catch (e) {} toast('🪖 +' + nf(q.n) + ' ' + TY[k][1] + ' eğitiliyor'); save(); rer();
+        var nx = [0, 1, 2].filter(function (i) { return !busy(i); })[0]; if (nx != null) { UI.k = nx; UI.t = tier(nx); UI.n = 0; fill(); } else setTimeout(close, 350); } else fill();
       return;
     }
-    if (t.closest('[data-kz-pro]')) { try { W.promoteTroops(k); } catch (e) {} if (s.tq) { toast('🪖 ' + TY[k][1] + ' talimi başladı'); setTimeout(close, 350); } fill(); return; }
-    if ((b = t.closest('[data-kz-set]'))) { var nt = +b.dataset.kzSet; if (!(s.tr[k] > 0) && !s.tq && nt <= unlocked()) { s.ttiers = s.ttiers || [1, 1, 1]; s.ttiers[k] = nt; save(); rer(); } fill(); return; }
+    if (t.closest('[data-kz-pro]')) { try { W.promoteTroops(k); } catch (e) {} if (qOf(k)) { toast('🪖 ' + TY[k][1] + ' talimi başladı'); var nx2 = [0, 1, 2].filter(function (i) { return !busy(i); })[0]; if (nx2 != null) { UI.k = nx2; UI.t = tier(nx2); UI.n = 0; } else setTimeout(close, 350); } fill(); return; }
+    if ((b = t.closest('[data-kz-set]'))) { var nt = +b.dataset.kzSet; if (!(s.tr[k] > 0) && !busy(k) && nt <= unlocked()) { s.ttiers = s.ttiers || [1, 1, 1]; s.ttiers[k] = nt; save(); rer(); } fill(); return; }
     if (t.closest('[data-kz-up]')) { close(); try { W.BMK = 'kisla'; W.selB = 'kisla'; W.tab = 'c'; rer(); } catch (e) {} return; }
     if (t.closest('[data-kz-find]')) { close(); var c = limits(k).c, miss = Object.keys(c).filter(function (r) { return (s.r[r] || 0) < c[r] * base() / 10; })[0], i = -1; try { i = W.ekGather ? W.ekGather.best(miss) : -1; } catch (e) {} if (i >= 0 && W.ekMap) W.ekMap.pick(i); return; }
   }
-  W.ekKisla = { open: open, close: close, names: TY };
+  W.ekKisla = { open: open, close: close, names: TY, busy: busy, allBusy: allBusy, queueOf: qOf };
 
   (function css() {
     var st = D.createElement('style'); st.id = 'ek-kz-css';
@@ -164,7 +197,7 @@
       '#ek-kz .yk-head{flex:none}',
       '.kz-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px;padding:6px 10px 10px;overflow-y:auto;overflow-x:hidden;color:#f1e4c6;font-family:Nunito,system-ui,sans-serif}',
       '.kz-top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 10px;border-radius:9px;background:rgba(0,0,0,.32);border:1px solid rgba(201,154,82,.35);font:800 13px/1 Nunito,system-ui,sans-serif}',
-      '.kz-top span{display:flex;align-items:center;gap:5px}.kz-top small{color:#b9a27a;font-weight:700}.kz-top b{color:#ffe3a0}.kz-ti svg{width:20px;height:20px;display:block}',
+      '.kz-top .kz-pd{color:#9fe08a!important;font-weight:800}.kz-top span{display:flex;align-items:center;gap:5px}.kz-top small{color:#b9a27a;font-weight:700}.kz-top b{color:#ffe3a0}.kz-ti svg{width:20px;height:20px;display:block}',
       '.kz-main{position:relative;flex:1 1 auto;min-height:300px;display:flex;gap:0}',
       '.kz-list{position:relative;z-index:2;flex:0 0 176px;display:flex;flex-direction:column;gap:3px;overflow-y:auto;padding:2px 2px 2px 0;scrollbar-width:none}',
       '.kz-list::-webkit-scrollbar{display:none}',
@@ -215,6 +248,7 @@
       '.kz-ty span{width:46px;height:46px;transform:rotate(45deg);border-radius:9px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#efe2c4,#c9b48a);box-shadow:0 2px 4px rgba(0,0,0,.5);border:2px solid #8a6a3a}',
       '.kz-ty span svg{width:30px;height:30px;transform:rotate(-45deg)}.kz-ty span svg path,.kz-ty span svg circle{stroke:#3a2410}.kz-ty span svg path[fill="#3a2a14"]{fill:#f6e2b0}',
       '.kz-ty button.on span{background:linear-gradient(135deg,#ffe39a,#e0a93a);border-color:#ffd77a;box-shadow:0 0 0 2px rgba(255,215,122,.4),0 0 12px rgba(255,215,122,.5)}',
+      '.kz-ty button.bz span{filter:grayscale(.3) brightness(.85)}.kz-ty button.bz small{color:#9fe08a!important}',
       '.kz-ty small{margin-top:6px;font:800 11.5px/1 Nunito,system-ui,sans-serif;color:#e9dcc0;white-space:nowrap}.kz-ty button.on small{color:#ffe3a0}',
       '.kz-help{flex:none;padding:8px 10px;border-radius:9px;background:rgba(0,0,0,.35);border:1px solid rgba(201,154,82,.35);font:700 12.5px/1.4 Nunito,system-ui,sans-serif;color:#e9dcc0}',
       '@media (max-height:760px){.kz-main{min-height:250px}html body #ek-kz .kz-t{height:44px!important}.kz-pt{width:40px;height:40px}.kz-lb{height:34px}}'

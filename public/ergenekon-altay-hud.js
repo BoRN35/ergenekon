@@ -364,10 +364,10 @@
     try { act = W.buildQueues() || []; } catch (e) {} try { n = W.builders(); } catch (e) {}
     var art = function (k) { var a = W.ekBinaArt ? W.ekBinaArt(k) : null; return a ? '<img src="' + a + '" alt="">' : '<span>' + ((B[k] && B[k].i) || '🔨') + '</span>'; };
     var h = act.map(function (x) { var pc = Math.max(3, Math.min(100, 100 - x.left / (x.tot || 1) * 100)); return '<button type="button" class="uqf a" data-uqa="' + x.k + '">' + art(x.k) + '<small>' + ft(x.left) + '</small><u><i style="width:' + pc.toFixed(0) + '%"></i></u></button>'; }).join('');
-    for (var i = act.length; i < n; i++) h += '<button type="button" class="uqf free" data-uqb="1"><span>＋</span><small>Boş</small></button>';
+    for (var i = act.length; i < n; i++) h += '<button type="button" class="uqf free" data-uqp="1"><span>＋</span><small>Boş</small></button>';
     h += '<b class="uqf-sep"></b>';
     q.forEach(function (k) { h += '<button type="button" class="uqf q" data-uqq="' + k + '">' + art(k) + '<small>Sırada</small><i>✕</i></button>'; });
-    for (var j = q.length; j < 3; j++) h += '<span class="uqf slot"></span>';
+    for (var j = q.length; j < 3; j++) h += '<button type="button" class="uqf slot" data-uqp="1" aria-label="Sıraya yapı ekle"><span>＋</span></button>'; /* 03.12: boş yuvaya dokun → yükseltilebilir yapılar */
     return h;
   }
   function uqToggle(force) {
@@ -379,12 +379,51 @@
         if (a) { R.uq.hidden = true; openBld(a.dataset.uqa); }
         else if (q) { var e = S().ek; if (ev.target.closest('i')) { var ix = e.uq.indexOf(q.dataset.uqq); if (ix >= 0) e.uq.splice(ix, 1); try { W.save(); } catch (x) {} } else { R.uq.hidden = true; openBld(q.dataset.uqq); } }
         else if (b) { R.uq.hidden = true; if (W.ekGo) W.ekGo('build'); }
+        else if (ev.target.closest('[data-uqp]')) { R.uq.hidden = true; upkOpen(); }
       }, true);
     }
     R.uq.hidden = force === false ? true : !R.uq.hidden;
     if (!R.uq.hidden) uqFill();
   }
-  function uqFill() { if (!R.uq || R.uq.hidden) return; var b = D.querySelector('#ah-left [data-ah="job:usta"]'); if (b) { var r = b.getBoundingClientRect(); R.uq.style.setProperty('top', r.top + 'px', 'important'); R.uq.style.setProperty('left', (r.right + 6) + 'px', 'important'); R.uq.style.setProperty('right', 'auto', 'important'); } var h = uqHtml(); if (R.uq.__ah !== h) { R.uq.__ah = h; R.uq.innerHTML = h; } }
+  function uqFill() { if (!R.uq || R.uq.hidden) return; var b = D.querySelector('#ah-left [data-ah="job:usta"]'); if (b) { var r = b.getBoundingClientRect(); R.uq.style.setProperty('top', r.top + 'px', 'important'); R.uq.style.setProperty('left', (r.right + 6) + 'px', 'important'); R.uq.style.setProperty('right', 'auto', 'important'); } var h = uqHtml(); if (R.uq.__ah !== h) { R.uq.__ah = h; if (W.ekMorph && R.uq.firstChild) W.ekMorph(R.uq, h); else R.uq.innerHTML = h; } }
+  /* 03.12: yükseltilebilir yapılar (kuyruktaki + ya da boş usta) — usta boşsa Yükselt, doluysa Sıraya ekle (en çok 3) */
+  function upkList() {
+    var s = S(), B = W.B || {}, q = (s.ek && s.ek.uq) || [], out = [];
+    Object.keys(B).forEach(function (k) {
+      var L = (s.l && s.l[k]) || 0, mx = 40; try { mx = W.buildingMaxLevel ? W.buildingMaxLevel(k) : 40; } catch (e) {}
+      if (L >= mx) return; try { if (W.buildQueue(k)) return; if ((W.buildingRequirements(k) || []).length) return; } catch (e) { return; }
+      if (q.indexOf(k) >= 0) return; if (!L && !(W.SL_OBA ? W.SL_OBA[k] : true)) return;
+      var c = {}; try { c = W.cost(k) || {}; } catch (e) {}
+      var ok = Object.keys(c).every(function (r) { return (s.r[r] || 0) >= c[r]; }), now = false, qu = false; try { now = W.can(k); qu = W.ekQueue && W.ekQueue.canQueue(k); } catch (e) {}
+      out.push({ k: k, L: L, c: c, ok: ok, now: now, qu: qu, t: (function () { try { return W.dur(k); } catch (e) { return 0; } })() });
+    });
+    var tgt = ''; try { tgt = nextTarget(); } catch (e) {}
+    out.sort(function (a, b) { return (b.k === tgt) - (a.k === tgt) || b.ok - a.ok || a.t - b.t; });
+    return out;
+  }
+  function upkHtml() {
+    var L = upkList(); if (!L.length) return '<div class="upk-none">Şu an yükseltilebilir yapı yok</div>';
+    var B = W.B || {};
+    return L.map(function (x) { var a = W.ekBinaArt ? W.ekBinaArt(x.k) : null, d = B[x.k] || {};
+      var btn = x.now ? '<button type="button" class="upk-go" data-upk-go="' + x.k + '">Yükselt</button>' : x.qu ? '<button type="button" class="upk-go q" data-upk-q="' + x.k + '">Sıraya ekle</button>' : '<button type="button" class="upk-go" disabled>' + (x.ok ? 'Sıra dolu' : 'Kaynak yok') + '</button>';
+      return '<div class="upk-r' + (x.ok ? '' : ' no') + '" data-upk-open="' + x.k + '"><span class="upk-a">' + (a ? '<img src="' + a + '" alt="">' : (d.i || '🔨')) + '</span><span class="upk-t"><b>' + (d.n || x.k) + '</b><small>Sv ' + x.L + ' → ' + (x.L + 1) + ' · ' + ft(x.t) + '</small><em>' + W.crs(x.c) + '</em></span>' + btn + '</div>'; }).join('');
+  }
+  function upkOpen() {
+    D.querySelectorAll('.ah-upk').forEach(function (x) { x.remove(); });
+    var o = D.createElement('div'); o.className = 'ek-ov yk-ov ah-upk';
+    o.innerHTML = '<div class="yk-card"><div class="yk-head"><h2>Yükseltilebilir</h2><button type="button" class="yk-x" aria-label="Kapat">✕</button></div><div class="np-body"></div></div>';
+    var body = o.querySelector('.np-body'), fill = function () { var h = upkHtml(); if (body.__ah !== h) { body.__ah = h; if (W.ekMorph && body.firstChild) W.ekMorph(body, h); else body.innerHTML = h; } };
+    fill(); var iv = setInterval(function () { if (!o.isConnected) { clearInterval(iv); return; } fill(); }, 1000);
+    o.addEventListener('click', function (ev) {
+      if (ev.target === o || ev.target.closest('.yk-x')) { o.remove(); return; }
+      var g = ev.target.closest('[data-upk-go]'), qb = ev.target.closest('[data-upk-q]'), r = ev.target.closest('[data-upk-open]');
+      if (g && !g.disabled) { try { W.start(g.dataset.upkGo); } catch (e) {} try { W.save(); } catch (e) {} rer(); toast('🔨 ' + ((W.B[g.dataset.upkGo] || {}).n || '') + ' yükseltiliyor'); o.remove(); return; }
+      if (qb && !qb.disabled) { try { W.ekQueue.enqueue(qb.dataset.upkQ); } catch (e) {} rer(); body.__ah = ''; fill(); return; }
+      if (r && !ev.target.closest('button')) { o.remove(); openBld(r.dataset.upkOpen); }
+    });
+    D.body.appendChild(o);
+  }
+  W.ekUpgradable = upkOpen;
   D.addEventListener('pointerdown', function (ev) { if (R.uq && !R.uq.hidden && !ev.target.closest('#ah-uq,#ah-left')) R.uq.hidden = true; }, true);
 
   /* ---------- Başarımlar: Alp profili Genel'den ---------- */
@@ -622,7 +661,11 @@
   function hm(d, utc) { var h = utc ? d.getUTCHours() : d.getHours(), m = utc ? d.getUTCMinutes() : d.getMinutes(); return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m; }
   function r2Fill(tab, pt, et, modal) {
     var s = S(), r = R.r2; if (!r) return;
-    r.hidden = tab !== 'c' || !!modal; // haritada kendi şeritleri var
+    /* 03.12: güç ve erime yüzdesi üst plakanın ikinci satırında (her ekranda); saat ve enerji yalnız haritada (kullanıcı isteği) */
+    var top = D.getElementById('top'), tx = D.getElementById('ek-topx');
+    if (top && !tx) { tx = D.createElement('div'); tx.id = 'ek-topx'; tx.innerHTML = '<button type="button" class="tx-pw" data-prf="1" aria-label="Güç"><i>' + I.guc + '</i><b></b></button><span class="tx-er"><img src="./assets/img/ikon_erime.webp" alt=""><b></b><u><i></i></u></span>'; top.appendChild(tx); }
+    if (tx) { var pb = tx.querySelector('.tx-pw b'), eb = tx.querySelector('.tx-er b'), eu = tx.querySelector('.tx-er u i'); if (pb.textContent !== pt) pb.textContent = pt; var ev = et || ''; if (eb.textContent !== ev) eb.textContent = ev; var w = (parseFloat(ev) || 0) + '%'; if (eu.style.width !== w) eu.style.width = w; }
+    r.hidden = tab !== 'm' || !!modal;
     var set = function (q, v) { var e = r.querySelector(q); if (e && e.textContent !== v) e.textContent = v; };
     set('.r2-pw b', pt); set('.r2-er b', et || '');
     var d = new Date(); set('.r2-tm', 'UTC ' + hm(d, true) + ' · Yerel ' + hm(d));
@@ -675,7 +718,7 @@
     var nb = 1; try { nb = W.builders(); } catch (e) {}
     var bl = bq.length ? Math.min.apply(null, bq.map(function (q) { return q.left; })) : 0;
     var L = W.ekParcelList ? W.ekParcelList() : [], pj = L.filter(function (x) { return x.t; })[0], idle = L.some(function (x) { return !x.t && x.kind !== 'field' && !x.dim; });
-    var h = job('usta', 'cekic', bq.length >= nb, bl) + job('ilim', 'kitap', !!(s.rq && s.rq.left > 0), s.rq ? s.rq.left : 0) + ((s.l && s.l.kisla) ? job('egitim', 'migfer', !!(s.tq && s.tq.left > 0), s.tq ? s.tq.left : 0) : '') + (pj || idle ? job('is', 'balta', !!pj && !idle, pj ? pj.left : 0) : '');
+    var h = job('usta', 'cekic', bq.length >= nb, bl) + job('ilim', 'kitap', !!(s.rq && s.rq.left > 0), s.rq ? s.rq.left : 0) + ((s.l && s.l.kisla) ? (function () { var K = W.ekKisla, qs = [0, 1, 2].map(function (i) { return K ? K.queueOf(i) : (s.tq && s.tq.k === i ? s.tq : null); }), all = qs.every(Boolean), ml = Math.min.apply(null, qs.filter(Boolean).map(function (q) { return q.left; }).concat([1e9])); return job('egitim', 'migfer', all, all ? ml : 0); })() : '') + (pj || idle ? job('is', 'balta', !!pj && !idle, pj ? pj.left : 0) : '');
     if (R.left.__ah !== h) { R.left.__ah = h; if (W.ekMorph) W.ekMorph(R.left, h); else R.left.innerHTML = h; } /* 03.12: simgeler yeniden yüklenmez (yanıp sönme) */
     bd(R.act.querySelector('[data-ah="yardim"]'), (s.al && s.al.hq) || '');
     var tg = D.querySelector('#ek-npcs [data-npc="tug"] .np-hil'), gh = R.right.querySelector('[data-ah="gorev"] .ah-hil'); if (gh) gh.hidden = !tg;

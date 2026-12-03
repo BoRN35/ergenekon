@@ -317,7 +317,7 @@
     if (q && q.left > 0 && q.left <= 300 && F) return ['fin', '<i>' + svg('check', 26) + '</i>', 'Bitir'];
     if (q) return null;
     if (D2 && D2.ready && RESI[k] != null) { try { if (D2.ready(k)) return ['bin', RESI[k] ? '<img src="' + IMGP + RESI[k] + '.webp" alt="">' : '<img src="./assets/interface/painted/t/coal.webp" alt="">', 'Topla']; } catch (e) {} }
-    if (k === 'kisla' && !s.tq) return ['idle', '<i>' + svg('swords', 24) + '</i>', 'Eğit'];
+    if (k === 'kisla' && !(W.ekKisla ? W.ekKisla.allBusy() : s.tq)) return ['idle', '<i>' + svg('swords', 24) + '</i>', 'Eğit'];
     if (k === 'sifa' && !s.hq && s.wd && (s.wd[0] + s.wd[1] + s.wd[2]) > 0) return ['idle', '<i>' + svg('heart', 24) + '</i>', 'İyileştir'];
     var OZ = W.ekOzellik; if (OZ) { try { if (k === 'gozcu' && OZ.gozcuHazir()) return ['fin', '<i>' + svg('check', 26) + '</i>', 'Görev']; } catch (e) {} }
     if (k === 'bilgelik') { if (s.rq && s.rq.left > 0 && s.rq.left <= 300 && F) return ['fin', '<i>' + svg('check', 26) + '</i>', 'Bitir']; if (!s.rq) return ['idle', '<i>' + svg('book', 24) + '</i>', 'Araştır']; }

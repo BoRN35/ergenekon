@@ -131,7 +131,10 @@
       });
     }
     var h = cardHtml(k);
-    if (o.__ekh !== h) {
+    if (o.__ekh !== h && o.dataset.k === k && o.firstElementChild && W.ekMorph) {
+      /* 03.12: aynı yapıda (sayaç, Umay Duası, kaynak) yalnız değişen güncellenir — pencere yeniden kurulmaz, titremez; diğer modüllerin eklediği satırlar yerinde kalır */
+      o.__ekh = h; W.ekMorph(o, h, INJ);
+    } else if (o.__ekh !== h) {
       var old = o.dataset.k === k ? o.firstElementChild : null, st = old ? old.scrollTop : 0, keep = [];
       // başka modüllerin karta eklediği satırları (üretim, kömür, yol haritası, hızlandırma…) koru: yeniden çizimde kaybolup yanıp sönmesin
       if (old) old.querySelectorAll(INJ).forEach(function (n) { var p = n.parentElement, nx = n.nextElementSibling; keep.push([n, p === old ? null : sig(p), nx && !nx.matches(INJ) ? sig(nx) : null]); });
