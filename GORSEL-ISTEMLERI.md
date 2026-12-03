@@ -157,3 +157,17 @@ Tarz hepsinde: mevcut `kahraman_mete.webp` / `canavar_01.webp` gibi yarı gerçe
 4. `kale_zemin.webp` — 1024x1024 seamless: sıkıştırılmış toprak ve taş döşeme avlu dokusu (şu an düz yeşil eşkenar dörtgen).
 5. `tuketim_guvec.webp`, `tuketim_kitap.webp`, `tuketim_toz.webp` — 256x256, #00FF00: toprak güveç (et yemeği, buhar), deri ciltli eski kitap (tunç köşelikli), keten kese içinde parlayan toz; doygunluk düşük, gerçekçi.
 
+
+## Kışla asker kademeleri (3 Aralık 2026) — yeni Kışla ekranı (`ergenekon-kisla.js`)
+Tarz: mevcut `npc_alper.webp` / `kahraman_mete.webp` gibi yarı gerçekçi, elle boyanmış, düşük doygunluk; karikatür değil. **Tam boy, ayakta, hafif yandan (3/4), sola bakan**, başı ve ayakları kesilmemiş, gölge yok, 640x960, #00FF00 zemin. Yazı/logo yok. Göktürk / Oğuz bozkır savaşçısı; renkler kahverengi deri, kürk, tunç, koyu lacivert kumaş.
+Her tür için 3 aşama (kademe I–III hafif, IV–VI orta, VII–IX ağır):
+1. `asker_alp_1` — yaya er: keçe başlık, keten gömlek, deri kuşak, uzun mızrak, ayağında çarık.
+2. `asker_alp_2` — zırhlı er: tunç sivri miğfer, kapitone kaftan üstüne pul zırh, yuvarlak hasır kalkan, kılıç.
+3. `asker_alp_3` — Gök Alp muhafız: yüz örtülü zincir miğfer, levha zırh, kurt başlı uzun kalkan, teber; heybetli.
+4. `asker_atli_1` — çoban atlı: kürk başlık, kalın kaftan, küçük bozkır atı, mızrak (atıyla tam boy).
+5. `asker_atli_2` — akıncı: tunç miğfer, kapitone zırh, yay ve mızrak, süslü eyer örtüsü.
+6. `asker_atli_3` — ağır atlı: at zırhı (pullu), süvari tam zırhlı, uzun kargı, sancak.
+7. `asker_okcu_1` — avcı: kürk başlık, deri yelek, kısa yay, sırtta ok kılıfı.
+8. `asker_okcu_2` — bozkır okçusu: kapüşonlu kapitone kaftan, Türk yayı (çifte kıvrımlı), tunç kuşak.
+9. `asker_okcu_3` — mergen: hafif pul zırh, süslü büyük yay, kurt kürkü omuzluk, kartal tüyü.
+Gelince: yeşil zemini temizle, 420 px yükseklikte WebP yap (<90 KB), `ergenekon-kisla.js` içindeki `STAGE_ART` listesine (örn. `'alp_1': 1`) ekle.

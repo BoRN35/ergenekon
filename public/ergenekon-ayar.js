@@ -86,7 +86,7 @@
         try { c = W.tcost(k); } catch (e) { return base; }
         var tot = s.tr[0] + s.tr[1] + s.tr[2], room = 1e9; try { room = W.tcap() - tot; } catch (e) {}
         var aff = 1e9; for (var r in c) if (c[r] > 0) aff = Math.min(aff, Math.floor((s.r[r] || 0) / (c[r] / 10)));
-        var B = Math.max(1, Math.min(room, aff, base * 10)); if (W.__ekTk != null) W.__ekTB = B / base; return B;
+        var B = Math.max(1, Math.min(room, aff, base * 10)); if (W.__ekTN > 0) B = Math.max(1, Math.min(B, Math.floor(W.__ekTN))); /* 03.12: kışla kaydırıcısı: istenen miktar (en çok yukarıdaki sınır) */ if (W.__ekTk != null) W.__ekTB = B / base; return B;
       };
     });
     wrap('ttime', '__ekAy', function (o) { return function () { var t = o.apply(this, arguments); return W.__ekTB ? Math.ceil(t * W.__ekTB) : t; }; });

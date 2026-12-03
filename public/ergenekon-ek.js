@@ -256,7 +256,7 @@
       try {
         s = S();
         if (s && s.stat && s.stat.kills > k0 && W.M && W.M[m]) {
-          setTimeout(function () { closeTargetAfterKill(); rerender(); }, 900);
+          setTimeout(function () { if (W.selM === m || W.selM < 0) closeTargetAfterKill(); rerender(); }, 900); /* 03.12: sıradaki hedef kendiliğinden seçildiyse kapatma */
           var az = W.X6 && W.X6.isAz ? W.X6.isAz(m) : false;
           var got = rollPack(W.M[m][2] + (az ? 2 : 0));
           if (got) {

@@ -139,5 +139,28 @@
       if (Notification.permission === 'granted') return;
       try { Notification.requestPermission().then(function (p) { if (p !== 'granted') { ek().ntf = 0; save(); } }); } catch (x) { e.ntf = 0; save(); } }, 0);
   });
-  (function start() { if (!S() || typeof W.send !== 'function') { setTimeout(start, 400); return; } setInterval(function () { try { watch(); } catch (e) {} }, 1000); })();
+  /* 03.12 av akışı (kullanıcı: "çok tuşlamalı"): zaferden sonra aynı türden (yoksa en yakın) yenilebilir canavar kendiliğinden seçilir,
+     harita ona kayar; sıradaki av tek dokunuş ("Saldır"). Seri av (×5) sırasında çalışmaz. */
+  function nextMon(m) {
+    var s = S(), M = W.M || [], oc = (s.l && s.l.ocak) || 1, d0 = M[m]; if (!d0) return -1;
+    var b0 = d0[5] !== undefined ? d0[5] : m, best = -1, bs = 1e9;
+    M.forEach(function (d, i) {
+      if (i === m || (s.mk && s.mk[i] > 0)) return; var lv = d[2]; try { if (W.X6 && W.X6.isAz(i)) lv += 2; } catch (e) {} if (lv > oc) return;
+      try { if (W.fog && W.fog(d[3], d[4])) return; } catch (e) {}
+      var b = d[5] !== undefined ? d[5] : i, dd = Math.hypot(d[3] - d0[3], d[4] - d0[4]) + (b === b0 ? 0 : 6); if (dd < bs) { bs = dd; best = i; }
+    });
+    return best;
+  }
+  function hookHunt() {
+    if (typeof W.fight !== 'function' || W.fight.__ekNx) return;
+    var o = W.fight, f = function (m) {
+      var s = S(), c0 = (s.mk && s.mk[m]) || 0, r = o.apply(this, arguments);
+      try { if (!W.__ekSeries && W.tab === 'm' && typeof m === 'number' && m < (W.RIFT_OFFSET || 1000) && !(c0 > 0) && s.mk && s.mk[m] > 0 && W.ekMap) { /* zafer: canavar yeniden doğma süresine girdi */
+        var nx = nextMon(m); if (nx >= 0) setTimeout(function () { if (W.tab === 'm' && !(W.selM >= 0 && W.selM !== m)) W.ekMap.focus('monster', nx); }, 60); } } catch (e) {}
+      return r;
+    };
+    for (var p in o) f[p] = o[p]; f.__ekNx = true; W.fight = f;
+  }
+  W.ekNextMon = nextMon;
+  (function start() { if (!S() || typeof W.send !== 'function') { setTimeout(start, 400); return; } setInterval(function () { try { watch(); hookHunt(); } catch (e) {} }, 1000); })();
 })();

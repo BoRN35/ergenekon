@@ -190,7 +190,15 @@
     for (var p in o) f[p] = o[p];
     f.__ekRep = true; W.fight = f;
   }
-  function flushReport() { if (W.__ekPendingRep && !document.getElementById('bt')) { var r = W.__ekPendingRep; W.__ekPendingRep = null; report(r); } }
+  /* 03.12: tek savaşın sonucu artık kapatılması gereken pencere değil; üstte 2,6 sn kalan şerit (dokununca kapanır). Seri av ve diğer raporlar pencere olarak kalır. */
+  function ribbon(r) {
+    var el = document.getElementById('ek-loot'); if (!el) { el = document.createElement('div'); el.id = 'ek-loot'; el.addEventListener('click', function () { el.hidden = true; }); document.body.appendChild(el); }
+    var em = function (t) { return /[\u2190-\u2BFF\uD83C-\uDBFF]/.test(t) ? '<i class="ah-em">' + t + '</i>' : t; };
+    el.className = r.win ? 'w' : 'l';
+    el.innerHTML = '<b>' + (r.win ? 'Zafer' : 'Geri çekildin') + '</b><span>' + r.rows.map(function (x) { return '<em>' + em(x[0]) + x[1] + '</em>'; }).join('') + '</span>';
+    el.hidden = false; clearTimeout(el.__t); el.__t = setTimeout(function () { el.hidden = true; }, 2600);
+  }
+  function flushReport() { if (W.__ekPendingRep && !document.getElementById('bt')) { var r = W.__ekPendingRep; W.__ekPendingRep = null; ribbon(r); } }
 
   /* ---------- 40) kale yol haritası ---------- */
   function roadmap() {

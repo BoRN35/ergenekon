@@ -294,3 +294,19 @@ html.altay:not(#_) body .ao-pl.tuthl{outline-offset:2px;border-radius:6px}
 #tut-pt{position:fixed;z-index:9100;width:84px;height:84px;margin:-42px 0 0 -42px;pointer-events:none;border-radius:50%;border:3px solid #ffd77a;box-shadow:0 0 0 5px rgba(255,215,122,.22),0 0 18px rgba(255,215,122,.6),inset 0 0 12px rgba(255,215,122,.35)}
 #tut-pt::after{content:'';position:absolute;left:50%;top:-34px;margin-left:-12px;border:12px solid transparent;border-top:18px solid #ffd77a;border-bottom:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));animation:tutPt .6s ease-out 3}
 html.altay:not(#_) body #tut.tut-top{top:calc(112px + env(safe-area-inset-top))!important;bottom:auto!important;z-index:9600!important}
+/* 03.12 tek savaş sonucu şeridi (konfor.js ribbon): üstte, ekranı kapatmaz */
+#ek-loot{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9450;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 20px);box-sizing:border-box;padding:6px 12px;border-radius:11px;
+  background:linear-gradient(180deg,rgba(42,30,16,.96),rgba(24,16,8,.96));border:1px solid #c99a52;box-shadow:0 4px 12px rgba(0,0,0,.55);color:#f1e4c6;font:800 13px/1.2 Nunito,system-ui,sans-serif;white-space:nowrap;animation:rpIn .25s ease-out 1 both}
+#ek-loot[hidden]{display:none}#ek-loot b{color:#ffd77a;font-size:14px}#ek-loot.l b{color:#f08a6a}#ek-loot small{color:#c9b48a;font-weight:700;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+#ek-loot span{display:flex;gap:8px}#ek-loot em{font-style:normal;display:inline-flex;align-items:center;gap:2px;color:#ffe3a0}
+#ek-loot{overflow:hidden}#ek-loot span{overflow:hidden}
+/* eski kısa bildirimler üst kaynak çubuğunu örtmesin */
+html.altay:not(#_) body #tst{top:calc(70px + env(safe-area-inset-top,0px))!important}
+/* 03.12 harita hedef paneli (map-journal): eski turkuaz yerine koyu deri + tunç/altın */
+html.altay:not(#_) body #tm .map-journal{background:linear-gradient(180deg,#2e2012,#1d140a)!important;border-color:#c99a52!important}
+html.altay:not(#_) body #tm .map-journal [data-map-pane],html.altay:not(#_) body #tm .map-journal .map-pane-tabs button{background:linear-gradient(180deg,#7d5129,#5a3716 58%,#3e250d)!important;border:1px solid #c99a52!important;color:#f8e6bb!important;box-shadow:inset 0 1px 0 rgba(255,222,160,.25),0 2px 3px rgba(0,0,0,.4)!important}
+html.altay:not(#_) body #tm .map-journal [data-map-pane].is-active,html.altay:not(#_) body #tm .map-journal [data-map-pane][aria-pressed="true"],html.altay:not(#_) body #tm .map-journal [data-map-pane][aria-selected="true"]{background:linear-gradient(180deg,#ffe39a,#e0a93a 55%,#a86a18)!important;border-color:#8a5a12!important;color:#3a2206!important}
+html.altay:not(#_) body #tm #map-target-panel,html.altay:not(#_) body #tm #mapi{background:rgba(0,0,0,.22)!important;border-color:rgba(201,154,82,.4)!important}
+#ek-loot{left:0!important;right:0!important;margin:0 auto!important;width:max-content!important;transform:none!important}
+html.altay:not(#_) body #tm #map-target-panel>*,html.altay:not(#_) body #tm #mapi>div,html.altay:not(#_) body #tm #mapi .card{background:linear-gradient(180deg,#3a2716,#24170b)!important;border-color:rgba(201,154,82,.45)!important}
+html.altay:not(#_) body #tm .map-journal #ek-jclose,html.altay:not(#_) body #tm .map-journal .map-journal-close{border-color:#c99a52!important;background:radial-gradient(circle at 50% 36%,#62281a,#3a130b 62%,#230904)!important;color:#f3d58f!important}

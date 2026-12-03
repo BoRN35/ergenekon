@@ -314,6 +314,7 @@
     return h;
   }
   function yapiPanel(k) {
+    if (k === 'kisla' && W.ekKisla) { W.ekKisla.open(); return; } /* 03.12: yeni kışla ekranı (ergenekon-kisla.js) */
     var f = k === 'kisla' ? ordHtml : k === 'sifa' ? yarHtml : null; if (typeof f !== 'function') return;
     D.querySelectorAll('.ah-yp').forEach(function (x) { x.remove(); });
     var o = D.createElement('div'); o.className = 'ek-ov yk-ov ah-yp';
@@ -576,6 +577,7 @@
     D.body.addEventListener('click', onClick, true);
     return true;
   }
+  W.ekToast = function (h) { toast(h); };
   function toast(h) { R.toast.innerHTML = h; R.toast.hidden = false; clearTimeout(R.tt); R.tt = setTimeout(function () { R.toast.hidden = true; }, 2200); }
   var RS = [['odun', 'Odun'], ['et', 'Et'], ['demir', 'Demir'], ['komur', 'Kömür']];
   function act(k) {
