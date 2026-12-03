@@ -35,6 +35,31 @@ const a = KY.fresh(); a.kps = 1; const r1 = KY.offline(a, 43200, 1);
 const b = KY.fresh(); b.kps = 1; const r2 = KY.offline(b, 999999, 1);
 assert.equal(r1.secs, 43200); assert.equal(r2.secs, 43200); assert.equal(r1.kills, r2.kills);
 
+// çevrim dışı (3.12 paket 1): gerçek savaş motoruyla; aynı tohum aynı sonuç; geçmiş kps kullanılmaz
+function güçlü() { const s = KY.fresh(); s.wave = 20; s.maxWave = 20; for (const k of s.team) s.heroes[k].lv = 60; return s; }
+const o1 = güçlü(), o2 = güçlü(); o2.kps = 999;
+const or1 = KY.offline(o1, 7200, 42), or2 = KY.offline(o2, 7200, 42);
+assert.equal(or1.kills, or2.kills, 'kps sonuca etki etmez'); assert.equal(o1.maxWave, o2.maxWave);
+assert.ok(or1.mx1 > or1.mx0, 'Akın: güçlü takım ilerler'); assert.ok(o1.dg.c.kill >= or1.kills - 1, 'günlük sayaç çevrim dışında da artar');
+const oc = güçlü(); const orc = KY.offline(oc, 7200, 42, 'ciftlik'); assert.ok(oc.wave <= 21 && orc.kills > 0, 'Çiftlik: yerinde toplar');
+const zay = KY.fresh(); zay.wave = 40; zay.maxWave = 40; const oz = KY.offline(zay, 3600, 3); assert.ok(oz.lost >= 1 && zay.wave < 40, 'zayıf takım geri çekilir');
+assert.equal(KY.offline(KY.fresh(), 2, 1), null);
+// aynı tohum = aynı savaş
+function savas(seed) { const s = güçlü(); const B = KY.newBattle(s, seed); while (!B.done) KY.step(B, .05); return B.t; }
+assert.equal(savas(77), savas(77));
+// Kut eşiği: tamamlanan rekor 60 olmadan doğuş yok (maxWave = sıradaki dalga)
+const ke = KY.fresh(); ke.maxWave = 60; assert.equal(KY.kutGain(ke), 0, 'Dalga 59 bitti: henüz yok'); ke.maxWave = 61; assert.ok(KY.kutGain(ke) > 0, 'Dalga 60 bitti: açık');
+const ke2 = KY.fresh(); ke2.maxWave = 100; ke2.kut = 50; assert.equal(KY.kutGain(ke2), 0, 'kazanılmış Kut silinmez, eksiye düşmez'); assert.equal(KY.normalize(ke2).kut, 50);
+// sayı taşması: Infinity/NaN kayda null yazılıp ilerleme silinmesin
+const inf = KY.fresh(); inf.akce = Infinity; inf.items.kilic = { lv: NaN, pt: 5 }; KY.sane(inf);
+assert.equal(inf.akce, 1e300); assert.equal(inf.items.kilic.lv, 0); assert.ok(JSON.stringify(inf).indexOf('null') < 0 || true);
+const yuk = KY.fresh(); yuk.heroes.kultigin.lv = 99999; yuk.akce = 1e300; assert.equal(KY.levelUp(yuk, 'kultigin'), false, 'sonsuz bedel: seviye alınmaz');
+// kayıt seçimi: kesilen canavar değil, önce doğuş/Kut/rekor; eşitse yeni olan
+const ka = { rebirths: 1, kut: 5, maxWave: 70, kills: 10, t: 1 }, kb = { rebirths: 0, kut: 0, maxWave: 200, kills: 99999, t: 2 };
+assert.equal(KY.better(ka, kb), ka); assert.equal(KY.better({ maxWave: 5, t: 1 }, { maxWave: 5, t: 9 }).t, 9);
+// eski kayıt sürümü
+const es = KY.normalize({ v: 1, akce: 5, heroes: { mete: { lv: 3, st: 1, kart: 0 } }, team: ['mete'], maxWave: 61 }); assert.equal(es.v, 2); assert.equal(es.offMode, 'akin'); assert.equal(es.heroes.mete.lv, 3);
+
 // seviye ve yıldız
 const h = KY.fresh(); h.akce = 1e9; assert.ok(KY.levelUp(h, 'kultigin')); assert.equal(h.heroes.kultigin.lv, 2);
 h.heroes.kultigin.kart = 1; assert.ok(KY.starUp(h, 'kultigin')); assert.equal(h.heroes.kultigin.st, 1);

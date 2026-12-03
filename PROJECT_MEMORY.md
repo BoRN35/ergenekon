@@ -476,3 +476,11 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 
 ### 3.12 (4) Kutluk/Ötüken silindi
 - Kullanıcı: "Sıfırdan Türk motifli idle RPG" 3 paketi (Kutluk, `public/kutluk/`) komple silinsin; **ilk idle oyun Kurt Yolu (`public/kurtyolu/`) ile devam**. Commit 8430840 geri alındı (klasör, testler, sw.js satırı, CLAUDE.md satırı kaldırıldı). Kod geri lazım olursa 8430840'ta duruyor.
+
+### 3.12 (5) Kurt Yolu GELİŞTİRME PAKETİ (10 madde) — Çalışma paketi 1: çevrim dışı, kayıt, savaş, Kut hataları
+- Kullanıcı 10 maddelik paket verdi (Destan Bağları, kahraman eşik yetenekleri, Kut ağacı, Kurultay dilek/dönüşüm, boss mekanikleri, eşya eşikleri, 30 dalgalık bölümler, otomatik geliştirme, çevrim dışı Akın/Çiftlik, Meydan/denge). Sıra: önce hatalar, sonra mekanikler.
+- **Çevrim dışı** artık gerçek savaş motoru: `KY.offline(st, secs, seed, mode)` dalgaları `step()` ile savaşır, ganimet `lootFor()` (günlük/başarım sayaçları aynı yol), en çok `OFF_WAVES`=3000 dalga, kalan süre son 20 çiftlik dalgasının ölçülen hızıyla. `st.kps` artık kullanılmıyor (doğuş sonrası yanlış kazanç biter). Mod `st.offMode` 'akin'/'ciftlik' (Kurultay > Sen yokken). Sınır `KY.offCap` (12 sa; Kut ağacıyla 24'e hazır).
+- **Tek sefer:** `st.t` = oyunun en son gerçekten oynandığı an (yalnız sayfa görünürken ilerler). `catchUp()` açılışta/görünür olunca/bulut-kod benimsemede ödülü verir ve hemen `st.t=şimdi` kaydeder. KY1 koduyla yüklenen kayda çevrim dışı süre verilmez. Çoklu sekme kilidi `kurtyolu_v1_kilit` (son açılan oynar, öteki "Burada devam et"). Yedek `kurtyolu_v1_yedek` (5 dk). Bulut seçimi `KY.better` (doğuş > Kut > rekor > kills, eşitse yeni `t`).
+- **Kut eşiği:** `kutGain` artık tamamlanan rekoru (`maxWave−1`) kullanır; ilk doğuş Dalga 60 BİTİNCE. Kazanılmış Kut silinmez.
+- **Sayı güvenliği:** `KY.sane` Infinity/NaN'ı 1e300/0'a çeker (JSON null → ilerleme kaybı önlenir); sonsuz bedelde seviye alınmaz. `unit()` savaşın tohumlu rastgelesini kullanır (aynı tohum = aynı savaş). Kayıt `v:2`.
+- Denge (tests/kurtyolu-denge.mjs, aktif): 1 sa 60, 4 sa 90, 1 gün 210, 3 gün 270, 1 hafta 310, 2 hafta 350 (hedef 60/180/300; 1 gün biraz hızlı → paket 10'da). Artifact da güncellendi (resim yolu `./img/`).
