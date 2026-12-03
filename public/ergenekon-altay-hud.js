@@ -79,7 +79,7 @@
   }, true);
   /* açılışta (ilk 20 sn) gelen eski savaş raporu pencere değil kısa bildirim olsun: girişte fazladan kapatma yok */
   (function () { var mo = new MutationObserver(function () { var r = D.getElementById('ek-rep'); if (!r || W.__ahUserRep || r.__ahu) return; if (performance.now() > 20000) { mo.disconnect(); return; }
-    var t = r.querySelector('.yk-head h2'), w = r.querySelector('.rp-res b'); r.remove(); var tt = (t ? t.textContent : 'Savaş').trim(), wt = w ? w.textContent.trim() : ''; setTimeout(function () { toast((/hediye|ödül|sandık|giriş/i.test(tt) ? '🎁 ' : '⚔ ') + tt + (wt ? ' · ' + wt : '')); }, 300); /* 03.12: boş sonuçta sondaki '·' yok */ });
+    var t = r.querySelector('.yk-head h2'), w = r.querySelector('.rp-res b'); r.remove(); var tt = (t ? t.textContent : 'Savaş').trim(), wt = w ? w.textContent.trim() : ''; if (!/[A-Za-zÇĞİÖŞÜçğıöşü0-9]/.test(wt)) wt = ''; setTimeout(function () { toast((/hediye|ödül|sandık|giriş/i.test(tt) ? '🎁 ' : '⚔ ') + tt + (wt ? ' · ' + wt : '')); }, 300); /* 03.12: boş sonuçta sondaki '·' yok */ });
     mo.observe(D.body || D.documentElement, { childList: true }); setTimeout(function () { mo.disconnect(); }, 21000); })();
   /* girişte tek düğme: "Topla" çevrim dışı gelir + giriş hediyesi + günlük sandık birlikte (ayrı sandık penceresi çıkmaz) */
   D.addEventListener('click', function (ev) {
@@ -314,7 +314,8 @@
     return h;
   }
   function yapiPanel(k) {
-    if (k === 'kisla' && W.ekKisla) { W.ekKisla.open(); return; } /* 03.12: yeni kışla ekranı (ergenekon-kisla.js) */
+    if (k === 'kisla' && W.ekKisla) { W.ekKisla.open(); return; }
+    if (k === 'sifa' && W.ekSifa) { W.ekSifa.open(); return; } /* 03.12: yeni Şifahane ekranı (ergenekon-sifa.js) */ /* 03.12: yeni kışla ekranı (ergenekon-kisla.js) */
     var f = k === 'kisla' ? ordHtml : k === 'sifa' ? yarHtml : null; if (typeof f !== 'function') return;
     D.querySelectorAll('.ah-yp').forEach(function (x) { x.remove(); });
     var o = D.createElement('div'); o.className = 'ek-ov yk-ov ah-yp';

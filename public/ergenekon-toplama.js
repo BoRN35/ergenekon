@@ -162,5 +162,39 @@
     for (var p in o) f[p] = o[p]; f.__ekNx = true; W.fight = f;
   }
   W.ekNextMon = nextMon;
+  /* 03.12 "AVLA" (haritada ARA'nın yanında): canavar aramadan, ekranın ortasına en yakın yenilebilir ava tek dokunuşla saldırır.
+     Enerji ve seviye kuralları aynı (oyunun fight işlevi). Zaferden sonra sıradaki av hookHunt ile seçilir. */
+  function nearMon() {
+    var s = S(), M = W.M || [], oc = (s.l && s.l.ocak) || 1, c = { x: 50, z: 50 }; try { c = W.ekMap.view().controls.target; } catch (e) {}
+    var best = -1, bs = 1e9;
+    M.forEach(function (d, i) {
+      if (s.mk && s.mk[i] > 0) return; var lv = d[2]; try { if (W.X6 && W.X6.isAz(i)) lv += 2; } catch (e) {} if (lv > oc) return;
+      try { if (W.fog && W.fog(d[3], d[4])) return; } catch (e) {}
+      var p = [d[3], d[4]]; try { p = W.ekMap.at('m' + i, d[3], d[4]); } catch (e) {}
+      var dd = Math.hypot(p[0] - c.x, p[1] - c.z); if (dd < bs) { bs = dd; best = i; }
+    });
+    return best;
+  }
+  function huntGo() {
+    var s = S(), m = nearMon(), en = (s.en && s.en.v) || 0, need = W.EN_C || 10;
+    if (m < 0) { tst('Yakında yenilebilir av yok'); return; }
+    if (en < need) { tst('⚡ Enerji yetmiyor (' + Math.floor(en) + '/' + need + ')'); try { W.ekMap.focus('monster', m); } catch (e) {} return; }
+    try { navigator.vibrate && navigator.vibrate(10); } catch (e) {}
+    try { W.ekMap.focus('monster', m); } catch (e) {}
+    setTimeout(function () { try { W.selM = m; W.fight(m); W.save(); } catch (e) {} }, 480); // harita hedefe kaysın, sonra savaş
+  }
+  function tst(t) { try { if (W.ekToast) W.ekToast(t); else W.add(t); } catch (e) {} }
+  var HB = null;
+  function huntBtn() {
+    var mapv = document.getElementById('mapv'), on = W.tab === 'm' && !!mapv && !(W.ekMap && W.ekMap.state && W.ekMap.state.pick >= 0);
+    if (!HB && on) { HB = document.createElement('button'); HB.id = 'ek-hunt'; HB.type = 'button'; HB.setAttribute('aria-label', 'En yakın ava saldır');
+      HB.innerHTML = '<svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><path d="M8 40L34 12M30 8l10 10M40 40L14 12M18 8L8 18" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" fill="none"/></svg><span>AVLA</span>';
+      HB.addEventListener('click', function (e) { e.stopPropagation(); huntGo(); }); }
+    if (!HB) return; if (on && HB.parentNode !== mapv) mapv.appendChild(HB);
+    var hide = !on || D2().body.classList.contains('hm-info'); if (HB.hidden !== hide) HB.hidden = hide;
+  }
+  function D2() { return document; }
+  W.ekHuntNear = huntGo;
+  setInterval(function () { try { huntBtn(); } catch (e) {} }, 300);
   (function start() { if (!S() || typeof W.send !== 'function') { setTimeout(start, 400); return; } setInterval(function () { try { watch(); hookHunt(); } catch (e) {} }, 1000); })();
 })();

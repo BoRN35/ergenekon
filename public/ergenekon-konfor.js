@@ -90,7 +90,7 @@
 
   /* ---------- 45) otomatik iyileştirme ---------- */
   function autoHeal() {
-    var s = S(); if (!s || s.hq || !s.l.sifa || !s.wd) return;
+    var s = S(); if (!s || s.hq || !s.l.sifa || !s.wd || document.getElementById('ek-sf')) return; /* 03.12: Şifahane ekranı açıkken oyuncu seçiyor; kendiliğinden başlatma */
     var w = (s.wd[0] || 0) + (s.wd[1] || 0) + (s.wd[2] || 0); if (!w) return;
     try { W.hQuick(); if (W.hOk()) { W.healGo(); try { W.add('🩹 Yaralılar kendiliğinden şifahaneye alındı.'); } catch (e) {} } } catch (e) {}
   }

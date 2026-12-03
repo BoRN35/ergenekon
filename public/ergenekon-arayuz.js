@@ -36,6 +36,7 @@
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('#aw [data-ek-topla]'); if (!b) return;
     var rows = []; try { if (W.ekChest && W.ekChest.due()) rows = W.ekChest.claim(); } catch (e) {}
+    setTimeout(function () { try { if (typeof W.mall === 'function' && W.s && W.s.mb && W.s.mb.length) W.mall(); } catch (e) {} }, 150); /* 03.12: posta ödülleri (giriş ödülü de postayla gelir) aynı dokunuşta alınır */
     if (rows.length && W.ekReport) setTimeout(function () { W.ekReport({ title: 'Günlük hediye', win: true, sub: '🎁', rows: rows }); }, 250);
   }, true);
 
