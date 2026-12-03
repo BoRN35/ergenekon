@@ -23,7 +23,7 @@
   }
   W.addEventListener('storage', function (ev) {
     if (ev.key !== K || !ev.newValue) return;
-    try { var x = JSON.parse(ev.newValue); if (x && x.id !== ID && (x.st > T0 || (x.st === T0 && x.id > ID))) stop(); // daha yeni açılan sekme kazanır } catch (e) {}
+    try { var x = JSON.parse(ev.newValue); if (x && x.id !== ID && (x.st > T0 || (x.st === T0 && x.id > ID))) stop(); /* daha yeni açılan sekme kazanır */ } catch (e) {}
   });
   beat(); setInterval(beat, 3000);
   W.ekKayitKoruma = { id: ID, passive: function () { return passive; } };
