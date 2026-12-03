@@ -97,3 +97,24 @@ img { -webkit-user-drag: none; }
 .fly.q1 { filter: drop-shadow(0 0 5px var(--tq)); } .fly.q2 { filter: drop-shadow(0 0 6px var(--gold)); }
 #toast { position: fixed; left: 50%; top: calc(var(--st) + 52px); transform: translateX(-50%); z-index: 60; width: max-content; max-width: 90vw; padding: 10px 14px; border-radius: 12px; background: rgba(20,22,31,.95); border: 1px solid var(--gold); font-size: 14px; text-align: center; }
 #toast[hidden] { display: none; }
+
+/* 3.12: Er Meydanı, oranlar, Yeniden Doğuş */
+.sub { margin: 18px 0 8px; font: 700 17px Georgia, serif; color: var(--gold); }
+.sm { font-size: 12.5px; }
+.scroll { overflow-x: auto; }
+.rt { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rt th, .rt td { padding: 6px 4px; border-bottom: 1px solid var(--ln); text-align: right; white-space: nowrap; }
+.rt th:first-child, .rt td:first-child { text-align: left; }
+.rt th { color: var(--mut); font-weight: 600; font-size: 12px; }
+.rt .q1 { color: #9fe6df; } .rt .q2 { color: var(--gold); }
+.rank { display: flex; gap: 8px; margin-bottom: 10px; }
+.rank > div { flex: 1; padding: 10px; border-radius: 12px; background: var(--pn); border: 1px solid var(--ln); text-align: center; }
+.rank b { display: block; font: 700 22px Georgia, serif; color: var(--gold); } .rank small { display: block; color: var(--mut); font-size: 12px; }
+.ops { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.op { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 10px; border-radius: 12px; background: var(--pn); border: 1px solid var(--ln); }
+.op .opt b { display: block; } .op .opt small { color: var(--mut); font-size: 12px; }
+.op .opp { grid-column: 1; display: flex; gap: 4px; padding-left: 2px; }
+.op .big { grid-column: 2; grid-row: 1 / span 2; width: 96px; min-height: 48px; }
+.kut { padding: 12px; border-radius: 14px; background: radial-gradient(ellipse at 50% 0%, #1f3a3a, var(--pn) 70%); border: 1px solid rgba(63,184,175,.5); }
+.kut b { display: block; font: 700 22px Georgia, serif; color: #9fe6df; } .kut small { color: var(--mut); }
+.kut .big { margin-top: 8px; }

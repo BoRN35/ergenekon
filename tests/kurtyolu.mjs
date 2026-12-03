@@ -50,4 +50,33 @@ assert.ok(maxGap < 30, 'en geç 30. çağrıda destansı');
 // takım: en fazla 5, en az 1
 const tm = KY.fresh(); assert.ok(KY.toggleTeam(tm, 'kultigin')); assert.ok(KY.toggleTeam(tm, 'bamsi')); assert.equal(KY.toggleTeam(tm, 'korkut'), false);
 
+// boss süresi: 30 sn içinde yenilmezse yenilgi
+const bs = KY.fresh(); bs.wave = 10; let BB = KY.newBattle(bs, 9);
+assert.equal(BB.lim, 30); BB.u.filter(u => u.side === 1).forEach(u => { u.hp = u.max = 1e12; });
+while (!BB.done) KY.step(BB, .1); assert.equal(BB.done, 2); assert.ok(BB.t <= 30.2);
+
+// Altın Kervan: saldırmaz, 10 kat akçe, kesin eşya
+const kv = KY.fresh(); const KB = KY.newBattle(kv, 1); const foe = { boss: false, kervan: true };
+const gk = KY.lootFor(kv, KB, foe); assert.equal(Math.round(gk.g / KY.goldPerKill(1, KB.b)), 10); assert.equal(gk.drops.length, 1); assert.ok(gk.drops[0].q >= 1);
+let seenKv = false; for (let i = 1; i < 400 && !seenKv; i++) { const b2 = KY.newBattle(KY.fresh(), i); seenKv = b2.u.some(u => u.kervan && u.atk === 0); } assert.ok(seenKv, 'kervan bazen gelir');
+
+// Er Meydanı: günde 5 hak, birikmez; puan Elo; günlük ödül günde 1; sezon sonu ödül
+const ar = KY.fresh(); const D0 = new Date(2026, 11, 3, 12).getTime();
+KY.arenaTick(ar, D0); assert.equal(ar.ar.left, 5); assert.equal(ar.ar.opp.length, 3);
+assert.ok(ar.ar.opp.every(o => o.n.endsWith('Gölgesi') && o.heroes.length === 5), 'rakip gölge boy, gerçek oyuncu değil');
+for (let i = 0; i < 5; i++) { const AB = KY.arenaBattle(ar, 1, 50 + i); assert.ok(AB); while (!AB.done) KY.step(AB, .1); const r = KY.arenaEnd(ar, AB); assert.ok(r.won ? r.dl > 0 : r.dl <= 0); }
+assert.equal(KY.arenaBattle(ar, 0), null, '5 haktan sonra savaş yok');
+KY.arenaTick(ar, D0 + 864e5); assert.equal(ar.ar.left, 5); KY.arenaTick(ar, D0 + 3 * 864e5); assert.equal(ar.ar.left, 5, 'haklar birikmez');
+const c1 = KY.arenaClaim(ar, D0 + 3 * 864e5); assert.ok(c1 && c1.tug >= 1); assert.equal(KY.arenaClaim(ar, D0 + 3 * 864e5), null);
+ar.ar.pts = 1900; const tg = ar.tug; const sr = KY.arenaTick(ar, D0 + 20 * 864e5); assert.ok(sr && sr.prize.tug >= 5); assert.equal(ar.tug - tg, sr.prize.tug); assert.equal(ar.ar.pts, 1450);
+
+// Yeniden Doğuş: dalga 60'tan önce yok; sonra Kut verir, eşya/yıldız/rekor kalır, seviye sıfırlanır
+const rb = KY.fresh(); rb.maxWave = 50; assert.equal(KY.kutGain(rb), 0); assert.equal(KY.rebirth(rb), 0);
+rb.maxWave = 120; rb.wave = 118; rb.heroes.kultigin.lv = 90; rb.heroes.kultigin.st = 2; KY.addItem(rb, 'kilic', 50);
+const p0 = KY.power(KY.heroStats(rb, 'kultigin', null, { lv: 1, st: 2 })); const gain = KY.rebirth(rb);
+assert.ok(gain > 0); assert.equal(rb.kut, gain); assert.equal(rb.wave, 1); assert.equal(rb.maxWave, 120); assert.equal(rb.heroes.kultigin.lv, 1); assert.equal(rb.heroes.kultigin.st, 2); assert.ok(rb.items.kilic.lv > 0);
+assert.ok(KY.power(KY.heroStats(rb, 'kultigin')) > p0, 'Kut gücü artırır'); assert.equal(KY.kutGain(rb), 0, 'aynı rekorla tekrar Kut yok');
+// seviye eşiği
+assert.equal(KY.mileMul(24), 1); assert.equal(KY.mileMul(25), KY.P.mile);
+
 console.log('kurtyolu: tamam');

@@ -45,7 +45,7 @@
   if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 </script>
-<link rel="stylesheet" href="./stil.css?v=1">
+<link rel="stylesheet" href="./stil.css?v=2">
 </head>
 <body>
 <div id="app">
@@ -69,19 +69,21 @@
     </section>
     <section id="v-kah" class="view"></section>
     <section id="v-haz" class="view"></section>
+    <section id="v-mey" class="view"></section>
     <section id="v-kur" class="view"></section>
   </main>
   <nav id="nav">
     <button type="button" data-v="akin" class="on"><img src="../assets/img/ikon_guc.webp" alt=""><b>Akın</b></button>
     <button type="button" data-v="kah"><img src="../assets/img/ikon_migfer.webp" alt=""><b>Kahramanlar</b><em hidden></em></button>
     <button type="button" data-v="haz"><img src="../assets/img/sandik.webp" alt=""><b>Hazine</b><em hidden></em></button>
+    <button type="button" data-v="mey"><img src="../assets/img/ikon_kalkan.webp" alt=""><b>Meydan</b><em hidden></em></button>
     <button type="button" data-v="kur"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>Kurultay</b><em hidden></em></button>
   </nav>
   <div id="sheet" hidden></div>
   <div id="toast" hidden></div>
 </div>
-<script src="./cekirdek.js?v=1"></script>
-<script src="./oyun.js?v=1"></script>
+<script src="./cekirdek.js?v=2"></script>
+<script src="./oyun.js?v=2"></script>
 <script>
 if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(function(){})})}
 </script>
