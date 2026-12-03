@@ -79,7 +79,7 @@
   }, true);
   /* açılışta (ilk 20 sn) gelen eski savaş raporu pencere değil kısa bildirim olsun: girişte fazladan kapatma yok */
   (function () { var mo = new MutationObserver(function () { var r = D.getElementById('ek-rep'); if (!r || W.__ahUserRep || r.__ahu) return; if (performance.now() > 20000) { mo.disconnect(); return; }
-    var t = r.querySelector('.yk-head h2'), w = r.querySelector('.rp-res b'); r.remove(); setTimeout(function () { toast('⚔ ' + (t ? t.textContent : 'Savaş') + (w ? ' · ' + w.textContent : '')); }, 300); });
+    var t = r.querySelector('.yk-head h2'), w = r.querySelector('.rp-res b'); r.remove(); var tt = (t ? t.textContent : 'Savaş').trim(), wt = w ? w.textContent.trim() : ''; setTimeout(function () { toast((/hediye|ödül|sandık|giriş/i.test(tt) ? '🎁 ' : '⚔ ') + tt + (wt ? ' · ' + wt : '')); }, 300); /* 03.12: boş sonuçta sondaki '·' yok */ });
     mo.observe(D.body || D.documentElement, { childList: true }); setTimeout(function () { mo.disconnect(); }, 21000); })();
   /* girişte tek düğme: "Topla" çevrim dışı gelir + giriş hediyesi + günlük sandık birlikte (ayrı sandık penceresi çıkmaz) */
   D.addEventListener('click', function (ev) {

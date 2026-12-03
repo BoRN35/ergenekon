@@ -547,7 +547,11 @@
      Önbellekten gelirse boyama hiç yapılmaz (yavaş telefonda ~0,85 sn işlemci). Bulunamazsa eskisi gibi dilimli boyama. */
   var HZV = 'hz1';
   function hzKey() { var L = layout(), h = 7, t = LAY.key + '|' + Object.keys(L).length; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 2147483647; return HZV + '-' + h; }
-  function hzStore(key) { setTimeout(function () { try { if (!W.caches || !GC.toBlob) return; GC.toBlob(function (bl) { if (!bl) return; caches.open('ek-zemin').then(function (cc) {
+  /* 03.12: boyanmış zemin tuvali normal resme (<img>) çevrilir — tuval her karede yeniden işleniyordu (kaydırmada 46 → 57 fps, yavaş CPU). */
+  var GI = null;
+  function toImg(bl) { try { if (!bl || GI) return; var im = new Image(); im.className = 'hm-ground'; im.alt = ''; im.draggable = false; im.decoding = 'async';
+    im.onload = function () { GI = im; if (GC && GC.parentNode) { GC.parentNode.replaceChild(im, GC); try { GC.width = GC.height = 1; } catch (e) {} } }; im.src = URL.createObjectURL(bl); } catch (e) {} } // takılı değilse ground() resmi döndürür
+  function hzStore(key) { setTimeout(function () { try { if (!GC.toBlob) return; GC.toBlob(function (bl) { if (!bl) return; toImg(bl); if (!W.caches) return; caches.open('ek-zemin').then(function (cc) {
       return cc.keys().then(function (ks) { ks.forEach(function (r) { if (/__ek\/harita-/.test(r.url) && r.url.indexOf(key) < 0) cc.delete(r); }); return cc.put('./__ek/harita-' + key + '.img', new Response(bl)); });
     }).then(function () { try { localStorage.setItem('ergenekon_hz', key); } catch (e) {} }).catch(function () {}); }, 'image/webp', .9); } catch (e) {} }, 1500); }
   function ground(all) {
@@ -556,11 +560,12 @@
       try { key = hzKey(); hit = !!(W.caches && W.createImageBitmap && localStorage.getItem('ergenekon_hz') === key); } catch (e) {}
       if (hit) {
         var ok = false; PJ = { done: function () { return ok; }, step: function () { return ok; } }; GC.width = GC.height = Math.round(WS * .4);
-        caches.open('ek-zemin').then(function (cc) { return cc.match('./__ek/harita-' + key + '.img'); }).then(function (r) { if (!r) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); })
-          .then(function (bm) { var g = GC.getContext('2d'); g.drawImage(bm, 0, 0, GC.width, GC.height); try { bm.close(); } catch (e) {} ok = true; W.__ahMapPaint = 0; })
+        caches.open('ek-zemin').then(function (cc) { return cc.match('./__ek/harita-' + key + '.img'); }).then(function (r) { if (!r) throw 0; return r.blob(); })
+          .then(function (b) { ok = true; W.__ahMapPaint = 0; toImg(b); })
           .catch(function () { try { localStorage.removeItem('ergenekon_hz'); } catch (e) {} PJ = paint(GC, function () { hzStore(key); }); if (R.built) PJ.step(0); });
       } else PJ = paint(GC, key ? function () { hzStore(key); } : null);
     }
+    if (GI) return GI;
     if (all && !PJ.done()) PJ.step(0); return GC;
   }
   (function pre() {

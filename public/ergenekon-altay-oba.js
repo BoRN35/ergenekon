@@ -206,11 +206,13 @@
        (yavaş telefonda açılışta ~0,3 sn). Önbellek yoksa/bozuksa eskisi gibi çizilir. Zemin kodu değişirse GV artırılır. */
     var c = D.createElement('canvas'); c.className = 'ao-ground'; var t0 = performance.now(), GV = 'ao-zemin-1', GURL = './__ek/' + GV + '.img', SH = [], useC = false;
     try { useC = !!(W.caches && W.createImageBitmap && localStorage.getItem('ergenekon_aoz') === GV); } catch (e) {}
-    function store() { try { if (!W.caches || !c.toBlob) return; setTimeout(function () { c.toBlob(function (bl) { if (!bl) return; caches.open('ek-zemin').then(function (cc) { return cc.put(GURL, new Response(bl)); }).then(function () { try { localStorage.setItem('ergenekon_aoz', GV); } catch (e) {} }).catch(function () {}); }, 'image/webp', .9); }, 1500); } catch (e) {} }
+    // 03.12: boyanan tuval normal resme çevrilir (kaydırmada her kare yeniden işlenmesin)
+    function toImg(bl) { try { var im = new Image(); im.className = 'ao-ground'; im.alt = ''; im.draggable = false; im.decoding = 'async'; im.onload = function () { if (c.parentNode) c.parentNode.replaceChild(im, c); try { c.width = c.height = 1; } catch (e) {} }; im.src = URL.createObjectURL(bl); } catch (e) {} }
+    function store() { try { if (!c.toBlob) return; setTimeout(function () { c.toBlob(function (bl) { if (!bl) return; toImg(bl); if (!W.caches) return; caches.open('ek-zemin').then(function (cc) { return cc.put(GURL, new Response(bl)); }).then(function () { try { localStorage.setItem('ergenekon_aoz', GV); } catch (e) {} }).catch(function () {}); }, 'image/webp', .9); }, 1500); } catch (e) {} }
     function paintAll() { paintGround(c); W.__aoPaint = Math.round(performance.now() - t0); SH.forEach(function (a) { drawShadow(a[0], a[1], a[2]); }); paintWalls(c, store); }
     if (useC) { c.width = WW * .5; c.height = WH * .5; W.__aoPaint = 0;
-      caches.open('ek-zemin').then(function (cc) { return cc.match(GURL); }).then(function (r) { if (!r) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); })
-        .then(function (bm) { var g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bm, 0, 0, c.width, c.height); try { bm.close(); } catch (e) {} })
+      caches.open('ek-zemin').then(function (cc) { return cc.match(GURL); }).then(function (r) { if (!r) throw 0; return r.blob(); })
+        .then(function (b) { toImg(b); })
         .catch(function () { try { localStorage.removeItem('ergenekon_aoz'); } catch (e) {} useC = false; paintAll(); }); }
     else { paintGround(c); W.__aoPaint = Math.round(performance.now() - t0); paintWalls(c, store); }
     R.world.appendChild(c);
