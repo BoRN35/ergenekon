@@ -520,3 +520,7 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 - **Tam sıfırlama (tek sefer):** `KY.SIFIR`=1, kayıtta `rs`. `normalize` rs < SIFIR olan kaydı `fresh()` ile değiştirir; yerel kayıt, yedek, KY1 kodu ve bulut kaydı (bulutta rs eksikse benimsenmez) aynı yoldan. Sıfırlanmış kayıt bir daha sıfırlanmaz. İleride yine sıfırlama istenirse SIFIR'ı 2 yap. (İlerleme koruma kuralına kullanıcının açık isteğiyle istisna.) Testler eski-kayıt göçleri için `KY.SIFIR=0` kullanır.
 - Kurultay: destansı %10 → `P.dRate` %5, kesin destansı 30 → `P.pity` 50 çağrı (ilk 10'luk garanti kaldı). Yıldız kartı `STAR_NEED` [1,2,3,5,8] → [2,4,7,12,20]. Zindan Kurt Yaylası 3 → 2 kart.
 - Denge: 1 sa 60, 4 sa 90, 1 gün 180, 3 gün 260, 1 hafta 309, 2 hafta 350 (hedef 60/180/300 tuttu). Bey payı 1 gün %17, 1 hafta %24.
+
+### 3.12 (11) Kurultay kart (parça) yarıya indi
+- Kullanıcı: "Kurultaydan çok fazla kahraman parçası düşüyor, yüzdesini yarı yarıya düşür." Tekrar gelen kahraman artık `P.kartRate`=%50 kart verir; vermezse küçük akçe (rekor dalga akçesi × 8). Yeni kahraman çıkma ve destansı oranı değişmedi. Sonuç ekranında "+1 kart" ya da akçe.
+- Denge: 1 sa 60, 1 gün ~200, 1 hafta ~319 (rastgele dalgalanma; ilerleme kahraman seviyesine bağlı, kart azalması küçük etki).

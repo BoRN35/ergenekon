@@ -12,6 +12,10 @@ const KY = globalThis.KY;
   const g = KY.fresh(); g.tug = 1e6; g.first10 = true; let d = 0; const r = KY.summon(g, 20000, 3); for (const x of r) if (KY.HBY[x.k].r === 'd') d++;
   assert.ok(d / 20000 > .045 && d / 20000 < .075, 'destansı oranı ~%6: ' + d / 20000);
 }
+// kurultay: tekrar gelen kahraman yarı yarıya kart (öteki yarısı akçe)
+{ const g = KY.fresh(); g.tug = 1e5; g.first10 = true; const r = KY.summon(g, 20000, 9); const dup = r.filter(x => !x.isNew), kc = dup.filter(x => x.kart).length;
+  assert.ok(kc / dup.length > .47 && kc / dup.length < .53, 'kart oranı ~%50: ' + kc / dup.length); assert.ok(dup.filter(x => !x.kart).every(x => x.akce > 0));
+  assert.equal(Object.values(g.heroes).reduce((a, h) => a + h.kart, 0), kc); }
 KY.SIFIR = 0; // aşağıdaki eski-kayıt testleri sıfırlamadan bağımsız çalışsın
 
 // kayıt: bilinmeyen alan korunur, eksikler tamamlanır

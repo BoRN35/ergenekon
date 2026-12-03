@@ -518,7 +518,7 @@
   /* ---------- Kurultay ---------- */
   var lastSum = null;
   function renderKur() {
-    var res = lastSum ? '<div class="sumres">' + lastSum.map(function (r) { var h = KY.HBY[r.k]; return '<span class="sr' + (h.r === 'd' ? ' d' : '') + '">' + hpic(r.k, 58) + '<small>' + (r.isNew ? 'Yeni!' : '+1 kart') + '</small></span>'; }).join('') + '</div>' : '';
+    var res = lastSum ? '<div class="sumres">' + lastSum.map(function (r) { var h = KY.HBY[r.k]; return '<span class="sr' + (h.r === 'd' ? ' d' : '') + '">' + hpic(r.k, 58) + '<small>' + (r.isNew ? 'Yeni!' : r.kart ? '+1 kart' : '<i class="ic-akce"></i>' + nf(r.akce)) + '</small></span>'; }).join('') + '</div>' : '';
     setT($('v-kur'), '<div class="vh"><h2>Kurultay</h2><span>Boylar toplanır, kahramanlar sancağa gelir.</span></div>' +
       '<div class="kur"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>' + nf(st.tug) + ' tuğ</b><small>Tuğ: her 5. dalgada 1, her boss dalgasında 3 (ilk geçişte)</small></div>' +
       '<div class="row2"><button type="button" class="big alt" data-sum="1"' + (st.tug >= 1 ? '' : ' disabled') + '>1 çağrı · 1 tuğ</button><button type="button" class="big" data-sum="10"' + (st.tug >= 10 ? '' : ' disabled') + '>10 çağrı · 10 tuğ</button></div>' +

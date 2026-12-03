@@ -5,7 +5,7 @@
   'use strict';
   var KY = {};
   // denge katsayıları (testte ve simülasyonda değiştirilebilir)
-  var P = KY.P = { hLv: 1.08, cost0: 12, cost: 1.13, gold0: 2.5, gold: 1.07, foe: 1.095, fhp: 80, fatk: 14, drop: .4, maxSpeed: 3, dRate: .05, pity: 50, mile: 1.3, bossTime: 30, bigTime: 45, waveTime: 60, kervan: .03, kutV: .03, kutE: 1.4 };
+  var P = KY.P = { hLv: 1.08, cost0: 12, cost: 1.13, gold0: 2.5, gold: 1.07, foe: 1.095, fhp: 80, fatk: 14, drop: .4, maxSpeed: 3, dRate: .05, pity: 50, kartRate: .5, mile: 1.3, bossTime: 30, bigTime: 45, waveTime: 60, kervan: .03, kutV: .03, kutE: 1.4 };
 
   /* ---------- kahramanlar ---------- */
   // r: d = destansı, y = yiğit · ro: on = öncü, ak = akıncı, ok = okçu, kam = kam (şifacı)
@@ -689,8 +689,11 @@
       var d = forceD || R() < P.dRate, pool = d ? D : Y, h = pool[Math.floor(R() * pool.length)];
       if (d) { st.pity = 0; gotD = true; }
       var isNew = !st.heroes[h.k];
-      if (isNew) st.heroes[h.k] = { lv: 1, st: 0, kart: 0 }; else st.heroes[h.k].kart++;
-      out.push({ k: h.k, isNew: isNew });
+      var o = { k: h.k, isNew: isNew };
+      if (isNew) st.heroes[h.k] = { lv: 1, st: 0, kart: 0 };
+      else if (R() < P.kartRate) { st.heroes[h.k].kart++; o.kart = 1; }      // 3.12: tekrar gelen kahraman yarı yarıya kart verir
+      else { o.akce = Math.floor(goldPerKill(Math.max(1, st.maxWave - 1)) * 8); st.akce = fin(st.akce + o.akce, st.akce); }
+      out.push(o);
     }
     if (n >= 10) st.first10 = true;
     return out;
