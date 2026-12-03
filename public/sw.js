@@ -19,6 +19,7 @@ function timeout(ms) { return new Promise(function (res) { setTimeout(res, ms); 
 self.addEventListener('fetch', function (e) {
   var req = e.request; if (req.method !== 'GET') return;
   var url = new URL(req.url);
+  if (url.pathname.indexOf('/kurtyolu/') >= 0) return; // 3.12: Kurt Yolu ayrı oyun, kendi service worker'ı var
   if (url.pathname.indexOf('/api/') >= 0 || req.cache === 'no-store' || !/^https?:/.test(url.protocol)) return;
   if (url.origin !== location.origin && !/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
   var isPage = req.mode === 'navigate' || (url.origin === location.origin && /\/(index\.html)?$/.test(url.pathname));

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14161f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kurt Yolu">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./ikon-192.png">
+<link rel="icon" href="./ikon-192.png">
+<title>Kurt Yolu</title>
+<script>
+/* Giriş şifresi: Ergenekon ile aynı (aynı özet, aynı eg_gate anahtarı; Ergenekon'a girmiş cihaz doğrudan açılır) */
+(function(){
+  var H='056781971c20e84caa8a085010df91253db88c1b525680cfe59b5648982204ab';
+  try{if(localStorage.getItem('eg_gate')===H)return;}catch(e){}
+  document.documentElement.classList.add('eg-locked');
+  var css=document.createElement('style');
+  css.textContent='html.eg-locked body>*:not(#eg-gate){visibility:hidden!important}'+
+  '#eg-gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 20%,#2a2f4a,#11131c 65%);font-family:Georgia,serif;color:#efe6d2}'+
+  '#eg-gate form{width:min(340px,100%);padding:28px 22px;box-sizing:border-box;text-align:center;border:2px solid #9a7440;border-radius:14px;background:linear-gradient(180deg,#1d2030,#13151f)}'+
+  '#eg-gate small{display:block;font-size:11px;letter-spacing:.3em;color:#c9a96a}#eg-gate h1{margin:4px 0 18px;font-size:30px;color:#f2d58e}'+
+  '#eg-gate input{width:100%;height:52px;box-sizing:border-box;border-radius:9px;border:1px solid #8a6330;background:#0d0f16;color:#fff;font-size:22px;text-align:center;letter-spacing:.3em}'+
+  '#eg-gate button{width:100%;height:52px;margin-top:12px;border-radius:10px;border:1px solid #f7dc9f;background:linear-gradient(180deg,#f0cd85,#c4913f 48%,#93621f);color:#2b1704;font:800 18px Georgia,serif}'+
+  '#eg-gate p{min-height:20px;margin:10px 0 0;color:#ff9585;font:14px system-ui,sans-serif}';
+  document.head.appendChild(css);
+  function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return('0'+b.toString(16)).slice(-2)}).join('')}
+  function show(){
+    var d=document.createElement('div');d.id='eg-gate';
+    d.innerHTML='<form><small>KURT YOLU</small><h1>Demir Dağ Kapısı</h1><input type="password" inputmode="numeric" autocomplete="current-password" placeholder="Şifre" required aria-label="Oyun şifresi"><button type="submit">GİR</button><p role="alert"></p></form>';
+    document.body.appendChild(d);
+    var f=d.querySelector('form'),i=d.querySelector('input'),m=d.querySelector('p');
+    f.addEventListener('submit',function(ev){ev.preventDefault();
+      if(!window.crypto||!crypto.subtle){m.textContent='Bu tarayıcı desteklenmiyor.';return}
+      crypto.subtle.digest('SHA-256',new TextEncoder().encode(i.value.trim())).then(function(b){
+        if(hex(b)===H){try{localStorage.setItem('eg_gate',H)}catch(e){}document.documentElement.classList.remove('eg-locked');d.remove();}
+        else{m.textContent='Şifre yanlış.';i.value='';}
+      });
+    });
+  }
+  if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
+})();
+</script>
+<link rel="stylesheet" href="./stil.css?v=1">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <span class="res" id="r-akce"><i class="ic-akce"></i><b>0</b></span>
+    <span class="res" id="r-tug"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>0</b></span>
+    <span class="res" id="r-guc"><img src="../assets/img/ikon_guc.webp" alt=""><b>0</b></span>
+  </header>
+  <main id="main">
+    <section id="v-akin" class="view on">
+      <div id="stage">
+        <canvas id="cv"></canvas>
+        <div id="wave"><b>Dalga 1</b><small></small></div>
+        <div id="ctl">
+          <button type="button" id="b-auto" aria-label="Otomatik ilerle"></button>
+          <button type="button" id="b-hiz" aria-label="Hız">1×</button>
+        </div>
+        <div id="feed"></div>
+      </div>
+      <div id="squad"></div>
+    </section>
+    <section id="v-kah" class="view"></section>
+    <section id="v-haz" class="view"></section>
+    <section id="v-kur" class="view"></section>
+  </main>
+  <nav id="nav">
+    <button type="button" data-v="akin" class="on"><img src="../assets/img/ikon_guc.webp" alt=""><b>Akın</b></button>
+    <button type="button" data-v="kah"><img src="../assets/img/ikon_migfer.webp" alt=""><b>Kahramanlar</b><em hidden></em></button>
+    <button type="button" data-v="haz"><img src="../assets/img/sandik.webp" alt=""><b>Hazine</b><em hidden></em></button>
+    <button type="button" data-v="kur"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>Kurultay</b><em hidden></em></button>
+  </nav>
+  <div id="sheet" hidden></div>
+  <div id="toast" hidden></div>
+</div>
+<script src="./cekirdek.js?v=1"></script>
+<script src="./oyun.js?v=1"></script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(function(){})})}
+</script>
+</body>
+</html>

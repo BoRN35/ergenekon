@@ -3,6 +3,7 @@
 Türk mitolojisi (Ergenekon destanı) temalı, Whiteout Survival / King of Altay tarzı mobil strateji oyunu.
 Yayın: GitHub Pages → https://born35.github.io/ergenekon/ (`.github/workflows/pages.yml`, `main`'e push = yayın).
 Ayrıntılı teknik geçmiş: `PROJECT_MEMORY.md` (her işten sonra sonuna tarihli kısa not ekle). Oyun kuralları: `OYUN-KITABI.md`.
+**Kurt Yolu** (ayrı idle oyun, 3.12): `public/kurtyolu/` → /ergenekon/kurtyolu/, kayıt `kurtyolu_v1`, ayrıntı PROJECT_MEMORY.md sonunda.
 Geçerli ChatGPT görsel istemleri: `GORSEL-ISTEMLERI.md` (`GORSEL-LISTESI.md` eski, kullanılmıyor).
 
 ## Kullanıcıyla çalışma
