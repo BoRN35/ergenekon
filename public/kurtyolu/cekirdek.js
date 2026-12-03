@@ -5,7 +5,7 @@
   'use strict';
   var KY = {};
   // denge katsayıları (testte ve simülasyonda değiştirilebilir)
-  var P = KY.P = { hLv: 1.08, cost0: 12, cost: 1.13, gold0: 2.5, gold: 1.07, foe: 1.095, fhp: 80, fatk: 14, drop: .4, maxSpeed: 5, mile: 1.3, bossTime: 30, bigTime: 45, waveTime: 60, kervan: .03, kutV: .03, kutE: 1.4 };
+  var P = KY.P = { hLv: 1.08, cost0: 12, cost: 1.13, gold0: 2.5, gold: 1.07, foe: 1.095, fhp: 80, fatk: 14, drop: .4, maxSpeed: 3, mile: 1.3, bossTime: 30, bigTime: 45, waveTime: 60, kervan: .03, kutV: .03, kutE: 1.4 };
 
   /* ---------- kahramanlar ---------- */
   // r: d = destansı, y = yiğit · ro: on = öncü, ak = akıncı, ok = okçu, kam = kam (şifacı)
@@ -548,8 +548,8 @@
     st.tug += r.tug; st.akce += r.akce; return r;
   }
 
-  /* ---------- hız: elle 1-3×, rekor 10'dan sonra 5×; otomatik mod güç oranına göre ---------- */
-  function speedCap(st) { return st.maxWave >= 10 ? P.maxSpeed : 3; }
+  /* ---------- hız: en fazla 3× (kullanıcı 3.12: oyun çok hızlıydı); otomatik mod güç oranına göre ---------- */
+  function speedCap(st) { return P.maxSpeed; }
   function foePower(B) { return B.u.filter(function (u) { return u.side === 1 && u.atk > 0; }).reduce(function (a, u) { return a + power(u); }, 0); }
   function heroPower(B) { return B.u.filter(function (u) { return u.side === 0; }).reduce(function (a, u) { return a + power(u); }, 0); }
   // Savaş karşılaştırması: tam güç (başlangıç) ve şimdiki güç (canlı, can oranıyla). pct: bizim üstünlüğümüz yüzde

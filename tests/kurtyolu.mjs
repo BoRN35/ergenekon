@@ -118,12 +118,12 @@ const dk = KY.dailies(dg).find(x => x.k === 'kill'); assert.ok(dk.done); assert.
 assert.equal(KY.dailyClaim(dg, 'all'), null, 'hepsi bitmeden sandık yok');
 KY.dailies(dg, T0 + 864e5); assert.equal(KY.dailies(dg, T0 + 864e5).find(x => x.k === 'kill').v, 0, 'günlük ertesi gün sıfırlanır');
 
-// hız: güç farkı büyükse hızlı, denkse yavaş; 5× rekor 10'dan sonra
+// hız: güç farkı büyükse hızlı, denkse yavaş; en fazla 3×
 {
   const s1 = KY.fresh(); s1.maxWave = 50; s1.heroes.kultigin.lv = 200; s1.heroes.bamsi.lv = 200; s1.heroes.korkut.lv = 200;
-  const Bf = KY.newBattle(s1, 5); assert.equal(KY.autoSpeed(s1, Bf), 5, 'çok güçlü: 5×');
+  const Bf = KY.newBattle(s1, 5); assert.equal(KY.autoSpeed(s1, Bf), 3, 'çok güçlü: 3× (en fazla)'); assert.equal(KY.speedCap(s1), 3);
   const s2 = KY.fresh(); s2.wave = 40; s2.maxWave = 40; const Bs = KY.newBattle(s2, 5); assert.equal(KY.autoSpeed(s2, Bs), 1, 'zayıf: 1×');
-  const s3 = KY.fresh(); s3.heroes.kultigin.lv = 200; const B3 = KY.newBattle(s3, 5); assert.ok(KY.autoSpeed(s3, B3) <= 3, '5× rekor 10 öncesi kapalı');
+  const s3 = KY.fresh(); s3.heroes.kultigin.lv = 200; const B3 = KY.newBattle(s3, 5); assert.ok(KY.autoSpeed(s3, B3) <= 3, 'en fazla 3×');
   const v = KY.vs(Bf, false); assert.ok(v.pct > 100 && v.me > v.foe);
 }
 // Büyük Boss: her 30. dalga, 45 sn, 5 eşya, 6 tuğ

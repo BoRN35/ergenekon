@@ -503,3 +503,6 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 - Artı yalnız **erime puanı** (`st.bey.demir`, ekranda "erime puanı") ile: `P.upB`=5 × `P.upG`=1,22^artı × (1 + nitelik×0,25). Akçe harcanmaz. Eritme: nitelik puanı (1/3/8/20/50) + harcanan puanın %70'i.
 - Bey saldırısı = eşya çarpanı toplamı × `P.beyK`=0,04 × takımın ortalama saldırısı (`teamAvgAtk`), böylece seviyesiz eşyalarla da Bey oyun boyu işe yarar.
 - Denge: Bey hasar payı 1 sa %9, 4 sa %15, 1 gün %29, 1 hafta %36; ilerleme 1 sa 60–77, 1 gün 210, 1 hafta 320.
+
+### 3.12 (8) Hız en fazla 3×
+- Kullanıcı: "Maksimum 3× olsun, çok hızlı oyun." `P.maxSpeed`=3, `speedCap` hep 3 (rekor 10 eşiği kalktı), düğme Oto/1/2/3, Oto en çok 3×. Eski kayıtta `spd:5` kalırsa 3× oynar. Çevrim dışı ve denge simülasyonu hızdan bağımsız (değişmedi).

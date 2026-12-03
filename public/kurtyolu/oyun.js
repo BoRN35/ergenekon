@@ -293,7 +293,7 @@
     if (m === 'oto') return B ? KY.autoSpeed(st, B) : 1;
     return Math.min(+m || 1, cap);
   }
-  var SPD = ['oto', 1, 2, 3, 5];
+  var SPD = ['oto', 1, 2, 3];
   function nextSpd() { var i = SPD.indexOf(st.spd == null ? 'oto' : st.spd), cap = KY.speedCap(st); do { i = (i + 1) % SPD.length; } while (SPD[i] !== 'oto' && SPD[i] > cap); return SPD[i]; }
   /* meydan okumaları bitince sonuç */
   function modeEnd() {
@@ -566,7 +566,7 @@
       row('sandik', 'Hazine', 'Toplanan eşyalar. Aynı eşya üst üste biner, seviye atlar; sınırı yok. Takımlar ek bonus verir.') +
       row('ikon_kalkan', 'Meydan', 'Er Meydanı (günde 5), sonsuz Kule, ganimet Zindanları (günde 3 anahtar) ve haftalık Dünya Boss’u. Rakipler bilgisayarın gölge boylarıdır.') +
       row('dekor_bayrak_kirmizi', 'Kurultay', 'Tuğ ile kahraman çağır. Dalga 60’tan sonra Yeniden Doğuş ile kalıcı Kut kazan. Kayıt kodu da burada.') +
-      '<p class="mut sm">Hız düğmesi: Oto’da sen çok güçlüysen 5×’e kadar hızlanır, denk savaşta yavaşlar. Üstteki ⚔ yüzdesine dokun: karşı tarafın seviyesi, eşyası ve güç farkı. Her 30. dalga Büyük Boss: 45 sn, 5 eşya, 6 tuğ.</p><p class="mut sm">Boss her 10. dalgada gelir ve 30 saniyede yenilmeli. Yenilirsen bir dalga geri çekilirsin; güçlenince İlerle’ye bas.</p><button type="button" class="big" data-close>Anladım</button>');
+      '<p class="mut sm">Hız düğmesi: Oto’da sen çok güçlüysen 3×’e kadar hızlanır, denk savaşta yavaşlar. Üstteki ⚔ yüzdesine dokun: karşı tarafın seviyesi, eşyası ve güç farkı. Her 30. dalga Büyük Boss: 45 sn, 5 eşya, 6 tuğ.</p><p class="mut sm">Boss her 10. dalgada gelir ve 30 saniyede yenilmeli. Yenilirsen bir dalga geri çekilirsin; güçlenince İlerle’ye bas.</p><button type="button" class="big" data-close>Anladım</button>');
   }
 
 
@@ -655,7 +655,7 @@
     if ((b = t.closest('[data-go]'))) { closeSheet(); go(b.dataset.go); return; }
     if (t.id === 'sheet' || t.closest('[data-close]')) { closeSheet(); return; }
     if ((b = t.closest('#b-auto'))) { st.auto = !st.auto; buzz(); save(); renderTop(); return; }
-    if ((b = t.closest('#b-hiz'))) { st.spd = nextSpd(); spdT = 0; curSpd = effSpd(); buzz(); save(); renderTop(); if (st.spd === 'oto') toast('Oto hız: sen çok güçlüysen 5×’e kadar hızlanır, denk savaşta yavaşlar.'); else if (st.spd === 3 && KY.speedCap(st) < 5) toast('5× hız Dalga 10’dan sonra açılır.'); return; }
+    if ((b = t.closest('#b-hiz'))) { st.spd = nextSpd(); spdT = 0; curSpd = effSpd(); buzz(); save(); renderTop(); if (st.spd === 'oto') toast('Oto hız: sen çok güçlüysen 3×’e kadar hızlanır, denk savaşta yavaşlar.'); return; }
     if ((b = t.closest('#vs'))) { buzz(); vsSheet(); return; }
     if ((b = t.closest('[data-mtab]'))) { meyTab = b.dataset.mtab; buzz(); renderMey(); return; }
     if ((b = t.closest('[data-mt]'))) { closeSheet(); meyTab = b.dataset.mt; go('mey'); return; }
