@@ -318,7 +318,7 @@
     D.querySelectorAll('.ah-yp').forEach(function (x) { x.remove(); });
     var o = D.createElement('div'); o.className = 'ek-ov yk-ov ah-yp';
     o.innerHTML = '<div class="yk-card"><div class="yk-head"><h2>' + (k === 'kisla' ? 'Asker Eğit' : 'Yaralılar') + '</h2><button type="button" class="yk-x" aria-label="Kapat">✕</button></div><div class="np-body"></div></div>';
-    var body = o.querySelector('.np-body'), fill = function () { var h = ''; try { h = f(); } catch (e) {} if (body.__ah !== h) { var st = body.scrollTop; body.__ah = h; body.innerHTML = h; body.scrollTop = st; } };
+    var body = o.querySelector('.np-body'), fill = function () { var h = ''; try { h = f(); } catch (e) {} if (body.__ah !== h) { var st = body.scrollTop; body.__ah = h; if (W.ekMorph && body.firstChild) W.ekMorph(body, h); else body.innerHTML = h; body.scrollTop = st; } }; /* 03.12: yalnız değişen güncellenir (düğme basılırken kaybolmaz, resim yanıp sönmez) */
     fill(); var iv = setInterval(function () { if (!o.isConnected) { clearInterval(iv); return; } fill(); }, 700);
     o.addEventListener('click', function (ev) { if (ev.target === o || ev.target.closest('.yk-x')) { o.remove(); return; } setTimeout(fill, 50); });
     D.body.appendChild(o);
@@ -665,7 +665,7 @@
     // görev şeridi
     var ch = chapter(), nx = ch.list.filter(function (t) { return !t.done; })[0]; R.qk = nx ? nx.k : 'ocak';
     var qs = R.strip.querySelector('#ah-q span'), qh = '<b>' + ch.n + '. Bölüm</b> Ocağı Sv ' + (ch.n + 1) + ' yap (' + ch.done + '/' + ch.list.length + ')';
-    if (qs.__ah !== qh) { qs.__ah = qh; qs.innerHTML = qh; }
+    if (qs.__ah !== qh) { qs.__ah = qh; if (W.ekMorph) W.ekMorph(qs, qh); else qs.innerHTML = qh; }
     var cm = D.querySelector('#cpm'), last = cm && cm.lastElementChild, ct = last ? last.textContent.trim().replace(/\s+/g, ' ') : '';
     var cs = R.strip.querySelector('#ah-chat span'); if (cs.textContent !== ct) cs.textContent = ct || 'Boy sohbeti';
     // boştaki işler
@@ -674,7 +674,7 @@
     var bl = bq.length ? Math.min.apply(null, bq.map(function (q) { return q.left; })) : 0;
     var L = W.ekParcelList ? W.ekParcelList() : [], pj = L.filter(function (x) { return x.t; })[0], idle = L.some(function (x) { return !x.t && x.kind !== 'field' && !x.dim; });
     var h = job('usta', 'cekic', bq.length >= nb, bl) + job('ilim', 'kitap', !!(s.rq && s.rq.left > 0), s.rq ? s.rq.left : 0) + ((s.l && s.l.kisla) ? job('egitim', 'migfer', !!(s.tq && s.tq.left > 0), s.tq ? s.tq.left : 0) : '') + (pj || idle ? job('is', 'balta', !!pj && !idle, pj ? pj.left : 0) : '');
-    if (R.left.__ah !== h) { R.left.__ah = h; R.left.innerHTML = h; }
+    if (R.left.__ah !== h) { R.left.__ah = h; if (W.ekMorph) W.ekMorph(R.left, h); else R.left.innerHTML = h; } /* 03.12: simgeler yeniden yüklenmez (yanıp sönme) */
     bd(R.act.querySelector('[data-ah="yardim"]'), (s.al && s.al.hq) || '');
     var tg = D.querySelector('#ek-npcs [data-npc="tug"] .np-hil'), gh = R.right.querySelector('[data-ah="gorev"] .ah-hil'); if (gh) gh.hidden = !tg;
     var lgh = R.right.querySelector('[data-ah="hediye"] .ah-hil'), lgw = false; try { var ls = lgState(); lgw = ls.open && !ls.got; } catch (e) {} if (lgh) lgh.hidden = !lgw;
@@ -776,9 +776,9 @@
   var EIR = new RegExp('(' + Object.keys(EI).join('|') + ')️?', 'g'), EIQ = '.ek-ov,.wrap>.ovp,#aw,#pop,#mapi';
   var EIX = 'input,textarea,select,script,style,#cpm,#ek-ao,#top,#ah-nav,#ah-r2,[data-noei]';
   var EIS = 'button,h2,h3,h4,.gt>div,.ph>b,summary,.game-section-title,.mgmt-category', PIC = /(?:\p{Extended_Pictographic}|[\u2600-\u27BF])\uFE0F?\s?/gu;
-  function eiStrip(t) {
-    var p = t.parentNode; if (!p || p.nodeType !== 1 || !t.data || p.closest(EIX) || !p.closest(EIQ)) return;
-    var lab = p.closest(EIS); if (!lab) return;
+  function eiStrip(t, tg) {
+    var p = t.parentNode; if (!p || p.nodeType !== 1 || !t.data || p.closest(EIX) || (!tg && !p.closest(EIQ))) return;
+    var lab = p.closest(EIS) || (tg && tg.matches && tg.matches(EIS) && p === t.parentNode && !p.parentNode ? tg : null); if (!lab) return;
     PIC.lastIndex = 0; if (!PIC.test(t.data)) return; PIC.lastIndex = 0;
     var keep = t.data.replace(PIC, function (m) { var k = m.replace(/[\uFE0F\s]/g, ''); return EI[k] ? m : ''; });
     if (keep === t.data) return;
@@ -789,10 +789,10 @@
      Anlam taşıyan renkli işaretler (renkli noktalar, ✅ ❌) olduğu gibi kalır. */
   var EMX = /^(?:🔴|🟢|🟡|🟠|🔵|🟣|⚪|⚫|🟥|🟧|🟨|🟩|🟦|✅|❌|⭕|❗|❓)$/u;
   var EIU = new RegExp('(' + Object.keys(EI).join('|') + ')\uFE0F?|((?:\\p{Emoji_Presentation}|\\p{Extended_Pictographic}\uFE0F)(?:\u200D(?:\\p{Emoji_Presentation}|\\p{Extended_Pictographic}\uFE0F?))*)', 'gu');
-  function eiText(t) {
-    eiStrip(t);
+  function eiText(t, tg) {
+    eiStrip(t, tg);
     var p = t.parentNode; if (!p || p.nodeType !== 1 || !t.data || p.classList.contains('ah-em')) return; EIU.lastIndex = 0; if (!EIU.test(t.data)) return; EIU.lastIndex = 0;
-    if (p.closest(EIX) || !p.closest(EIQ)) return;
+    if (!tg && (p.closest(EIX) || !p.closest(EIQ))) return; if (tg && p.closest(EIX)) return;
     var f = D.createDocumentFragment(), last = 0, m, any = false;
     while ((m = EIU.exec(t.data))) {
       if (!m[1] && EMX.test(m[2])) continue;
@@ -805,6 +805,14 @@
     if (last < t.data.length) f.appendChild(D.createTextNode(t.data.slice(last)));
     p.replaceChild(f, t);
   }
+  // 03.12: ekMorph şablonunu canlı DOM'la aynı biçime getir (emoji → boyalı/tunç simge) — morph eski simgeyi silip yeniden kurmasın
+  W.__ahEiPrep = function (frag, target) {
+    if (!target || !target.closest || target.closest(EIX) || !target.closest(EIQ)) return;
+    var box = D.createElement('div'); box.appendChild(frag); // üst düzey yazılar da bir öğenin içinde olsun
+    var w = D.createTreeWalker(box, NodeFilter.SHOW_TEXT), L = [], t; while ((t = w.nextNode())) L.push(t);
+    L.forEach(function (x) { eiText(x, target); });
+    while (box.firstChild) frag.appendChild(box.firstChild);
+  };
   function eiScan(n) {
     if (!n) return; if (n.nodeType === 3) { eiText(n); return; } if (n.nodeType !== 1 || n.classList.contains('ah-ei')) return;
     var tx = n.textContent || ''; PIC.lastIndex = 0; if (!EIR.test(tx) && !PIC.test(tx)) { EIR.lastIndex = 0; PIC.lastIndex = 0; return; } EIR.lastIndex = 0; PIC.lastIndex = 0;
