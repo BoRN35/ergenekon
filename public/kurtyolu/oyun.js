@@ -62,6 +62,50 @@
     if (r.ups) hazNew += r.ups;
   }
 
+  /* ---------- bulut kaydı (Claude içindeki sayfada: kişiye özel, cihazlar arası) ----------
+     window.claude yoksa (GitHub sürümü) hiçbir şey yapmaz. Açılışta yerel ve bulut kaydından daha ilerisi (kesilen canavar) seçilir. */
+  var CL = { ref: null, ok: false, busy: false, last: '', told: false };
+  function bodyOf() { return JSON.stringify(st, function (k, v) { return k === 't' ? undefined : v; }); }
+  function cloudInit() {
+    if (!W.claude || typeof W.claude.use !== 'function') return;
+    Promise.all([W.claude.use('db'), W.claude.use('user')]).then(function (r) {
+      var db = r[0], us = r[1]; if (!db || !us) return null;
+      return us.id().then(function (id) {
+        if (!id) return null;
+        CL.ref = db.doc('data/users/' + id + '/kayit');
+        return CL.ref.get().then(function (snap) {
+          var d = snap.exists ? snap.data() : null, cs = null;
+          if (d && typeof d.s === 'string') { try { cs = JSON.parse(d.s); } catch (e) {} }
+          if (cs && (cs.kills || 0) > (st.kills || 0)) { adopt(cs, 'Kayıt buluttan yüklendi.'); }
+          CL.ok = true; cloudSave();
+        });
+      });
+    }).catch(function () {});
+  }
+  function adopt(obj, msg) {
+    st = KY.normalize(obj); var away = (Date.now() - (st.t || Date.now())) / 1000;
+    if (away > 60) awayReport(away); arTick(); save(); startWave(); refresh(); if (msg) toast(msg);
+  }
+  function cloudSave() {
+    if (!CL.ok || CL.busy || !CL.ref) return;
+    var body = bodyOf(); if (body === CL.last) return;
+    CL.busy = true; st.t = Date.now();
+    CL.ref.set({ s: JSON.stringify(st), kills: st.kills, wave: st.maxWave, t: st.t }).then(function () {
+      CL.last = body; CL.busy = false; if (!CL.told) { CL.told = true; toast('Oyunun bulutta kaydediliyor.'); }
+    }, function () { CL.busy = false; });
+  }
+  /* kayıt kodu: iki sürüm arasında taşımak için */
+  function saveCode() { save(); return 'KY1.' + btoa(unescape(encodeURIComponent(JSON.stringify(st)))); }
+  function readCode(t) {
+    t = String(t || '').trim(); if (t.indexOf('KY1.') !== 0) return null;
+    try { var o = JSON.parse(decodeURIComponent(escape(atob(t.slice(4))))); return o && typeof o === 'object' && o.heroes ? o : null; } catch (e) { return null; }
+  }
+  function codeSheet() {
+    sheet('<h2>Kayıt kodu</h2><p class="mut">Oyununu başka yere (öteki sürüme ya da cihaza) taşımak için bu kodu kopyala, orada yapıştır.</p>' +
+      '<textarea id="kc" class="kc" readonly>' + esc(saveCode()) + '</textarea><button type="button" class="big" data-kcp>Kodu kopyala</button>' +
+      '<h3 class="sub">Kod yükle</h3><textarea id="ki" class="kc" placeholder="KY1. ile başlayan kodu buraya yapıştır"></textarea><button type="button" class="big alt" data-kld>Bu kodu yükle</button><p class="mut sm" id="km"></p>');
+  }
+
   function arTick() {
     var r = KY.arenaTick(st);
     if (r) sheet('<h2>Er Meydanı sezonu bitti</h2><p>Sezon sonu sıran: <b class="gold">' + KY.TIERS[r.tier].n + '</b></p><div class="away"><div><b>+' + r.prize.tug + '</b><small>tuğ</small></div></div><p class="mut">Puanın yarı yarıya 1000’e yaklaştırıldı. Yeni sezon başladı.</p><button type="button" class="big" data-close>Al</button>');
@@ -313,7 +357,8 @@
     var g = KY.kutGain(st), kv = Math.round(KY.P.kutV * 100);
     return '<h3 class="sub">Yeniden Doğuş</h3><div class="kut"><div><b>' + (st.kut || 0) + ' Kut</b><small>Tüm güç ve akçe +%' + (st.kut || 0) * kv + '</small></div>' +
       '<p class="mut sm">Dalga 1’e ve kahraman seviyelerine dönersin. Eşyalar, yıldızlar, kartlar, tuğ ve rekor kalır. Her Kut +%' + kv + ' kalıcı güç. Dalga 60’tan sonra açılır; ne kadar ileri gidersen o kadar Kut.</p>' +
-      '<button type="button" class="big alt" data-reb' + (g > 0 ? '' : ' disabled') + '>' + (g > 0 ? 'Yeniden doğ · +' + g + ' Kut' : 'Kut için rekoru ilerlet (şimdi ' + (st.maxWave - 1) + ')') + '</button></div>';
+      '<button type="button" class="big alt" data-reb' + (g > 0 ? '' : ' disabled') + '>' + (g > 0 ? 'Yeniden doğ · +' + g + ' Kut' : 'Kut için rekoru ilerlet (şimdi ' + (st.maxWave - 1) + ')') + '</button></div>' +
+      '<h3 class="sub">Kayıt</h3><p class="mut sm">' + (CL.ok ? 'Bulut kaydı açık: oyunun hesabına bağlı, her 30 saniyede kaydedilir.' : 'Oyunun bu cihazda kaydediliyor.') + '</p><button type="button" class="big ghost" data-kod>Kayıt kodu (taşı / yedekle)</button>';
   }
 
   /* ---------- görünüm, pencere, uyarı ---------- */
@@ -349,6 +394,14 @@
       var gk = KY.rebirth(st); if (gk) { buzz([20, 40, 60]); save(); startWave(); toast('Yeniden doğdun: +' + gk + ' Kut. Güç ve akçe +%' + st.kut * Math.round(KY.P.kutV * 100)); refresh(); }
       return;
     }
+    if ((b = t.closest('[data-kod]'))) { codeSheet(); return; }
+    if ((b = t.closest('[data-kcp]'))) { var ta = $('kc'); try { navigator.clipboard.writeText(ta.value).then(function () { toast('Kod kopyalandı.'); }, function () { ta.select(); toast('Kodu seçtim, elle kopyala.'); }); } catch (e) { ta.select(); } return; }
+    if ((b = t.closest('[data-kld]'))) {
+      var o = readCode($('ki').value), m = $('km');
+      if (!o) { m.textContent = 'Kod geçersiz.'; return; }
+      if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Şimdiki oyunun yerine geçecek · tekrar bas'; m.textContent = 'Koddaki oyun: dalga ' + (o.maxWave || 1) + ', ' + nf(o.kills || 0) + ' canavar.'; return; }
+      closeSheet(); adopt(o, 'Kayıt yüklendi.'); CL.last = ''; cloudSave(); return;
+    }
     if ((b = t.closest('[data-sum]')) && !b.disabled) {
       var r = KY.summon(st, +b.dataset.sum); if (!r) return; lastSum = r; buzz([15, 30, 15]);
       var nw = r.filter(function (x) { return x.isNew; }).length; if (nw) toast(nw + ' yeni kahraman katıldı. Takıma almak için Kahramanlar’a bak.');
@@ -361,13 +414,13 @@
   sq.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
 
   D.addEventListener('visibilitychange', function () {
-    if (D.hidden) { lastHidden = Date.now(); save(); }
+    if (D.hidden) { lastHidden = Date.now(); save(); cloudSave(); }
     else if (lastHidden) { var away = (Date.now() - lastHidden) / 1000; lastHidden = 0; if (away > 60) { awayReport(away); save(); refresh(); } last = 0; }
   });
-  W.addEventListener('pagehide', save);
+  W.addEventListener('pagehide', function () { save(); cloudSave(); });
   W.addEventListener('resize', function () { setTimeout(resize, 50); });
-  setInterval(save, 5000);
+  setInterval(save, 5000); setInterval(cloudSave, 30000);
 
-  load(); resize(); startWave(); refresh(); requestAnimationFrame(frame);
+  load(); resize(); startWave(); refresh(); requestAnimationFrame(frame); cloudInit();
   W.__ky = { st: function () { return st; }, save: save, go: go };
 })();
