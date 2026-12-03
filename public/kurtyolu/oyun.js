@@ -571,7 +571,7 @@
 
 
   /* ---------- BEY: ana karakter profili, eşya yuvaları, çanta, beceriler ---------- */
-  var BQC = ['#c9c9d8', '#3fb8af', '#e8c66a', '#e0913a', '#fff1c2'], beyNew = 0;
+  var BQC = ['#b9b9c8', '#e6e4ee', '#3fb8af', '#7fe0d6', '#e8c66a', '#f2d58e', '#e0913a', '#f0a95a', '#fff1c2', '#ffffff'], beyNew = 0;
   var SKV = {
     gokkurt: '<path d="M4 26 26 6M20 5h7v7" stroke="#e8c66a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M6 18l-3 3M10 22l-3 3" stroke="#3fb8af" stroke-width="2.5" stroke-linecap="round"/>',
     umay: '<path d="M16 27C6 20 4 13 8 9c3-3 6-2 8 1 2-3 5-4 8-1 4 4 2 11-8 18z" fill="#3fb8af"/><path d="M16 12v9M11.5 16.5h9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
@@ -607,7 +607,7 @@
       '<p class="mut sm">Bey her savaşta sancak olarak durur: hedef alınmaz, kendi vurur, becerilerini kullanır. Eşyaları takıma güç verir.</p>' +
       '<h3>Beceriler</h3><div class="bsks">' + sk + '</div><p class="mut sm">Kitaplar yalnız bosslardan nadir düşer (Büyük Boss ve Dünya Boss’u daha cömert).</p>' +
       '<h3>Çanta <small class="mut">' + y.bag.length + '/' + KY.BAG + '</small></h3>' +
-      '<div class="row2"><button type="button" class="big ghost sm2" data-bauto>' + (y.autoEq ? '✓ Daha iyisini otomatik kuşan' : 'Otomatik kuşanma kapalı') + '</button><button type="button" class="big ghost sm2" data-bsa' + (bag.some(function (x) { return x.q <= 1; }) ? '' : ' disabled') + '>Sıradan + Nadir’i erit</button></div>' +
+      '<div class="row2"><button type="button" class="big ghost sm2" data-bauto>' + (y.autoEq ? '✓ Daha iyisini otomatik kuşan' : 'Otomatik kuşanma kapalı') + '</button><button type="button" class="big ghost sm2" data-bsa' + (bag.some(function (x) { return x.q <= 2; }) ? '' : ' disabled') + '>Basit · Sağlam · Nadir’i erit</button></div>' +
       '<div class="bbag">' + bagH + '</div>');
   }
   function beyItemSheet(id) {
@@ -629,7 +629,7 @@
       '<p class="mut sm">Ün: kuşanılan eşyaların niteliği, artıları ve beceri seviyeleri. Er → Alp → Batur → Tarhan → Yabgu → Kağan.</p><button type="button" class="big" data-bsave>Kaydet</button>');
   }
   function beyFeed(L) {
-    L.bey.forEach(function (it) { if (!it.eqd && it.q >= 1) beyNew++; if (it.q >= 1 || it.eqd) feed('<span class="up q' + Math.min(2, it.q) + '"><img src="' + imgSrc(KY.BSBY[it.s].img) + '" alt="" style="width:22px;height:22px"><b style="color:' + BQC[it.q] + '">' + biName(it) + '</b><small>' + (it.eqd ? 'Bey kuşandı' : 'Bey çantası') + '</small></span>', it.q >= 2 ? 3500 : 2600); });
+    L.bey.forEach(function (it) { if (!it.eqd && it.q >= 2) beyNew++; if (it.q >= 2 || it.eqd) feed('<span class="up q' + (it.q >= 4 ? 2 : it.q >= 2 ? 1 : 0) + '"><img src="' + imgSrc(KY.BSBY[it.s].img) + '" alt="" style="width:22px;height:22px"><b style="color:' + BQC[it.q] + '">' + biName(it) + '</b><small>' + (it.eqd ? 'Bey kuşandı' : 'Bey çantası') + '</small></span>', it.q >= 2 ? 3500 : 2600); });
     L.kit.forEach(function (k) { beyNew++; feed('<span class="up lvup">' + ssvg('kitap', 22) + '<b>Kitap: ' + KY.BSKBY[k].n + '</b><small>nadir</small></span>', 4000); buzz([10, 30, 10]); });
   }
 
@@ -668,7 +668,7 @@
     if ((b = t.closest('[data-bup]')) && !b.disabled) { if (KY.beyUpgrade(st, +b.dataset.bup)) { buzz(8); save(); beyItemSheet(+b.dataset.bup); refresh(); } return; }
     if ((b = t.closest('[data-beq]'))) { if (KY.beyEquip(st, +b.dataset.beq)) { buzz(10); save(); closeSheet(); refresh(); if (B && !B.done && !B.mode) startWave(); } return; }
     if ((b = t.closest('[data-bsell]'))) { var sg = KY.beySell(st, +b.dataset.bsell); if (sg) { buzz(6); toast('+' + sg + ' erime puanı'); save(); closeSheet(); refresh(); } return; }
-    if ((b = t.closest('[data-bsa]')) && !b.disabled) { if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Emin misin? · tekrar bas'; return; } var sa = KY.beySellAll(st, 1); buzz(10); toast('+' + sa + ' erime puanı'); save(); refresh(); return; }
+    if ((b = t.closest('[data-bsa]')) && !b.disabled) { if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Emin misin? · tekrar bas'; return; } var sa = KY.beySellAll(st, 2); buzz(10); toast('+' + sa + ' erime puanı'); save(); refresh(); return; }
     if ((b = t.closest('[data-bauto]'))) { st.bey.autoEq = !st.bey.autoEq; buzz(); save(); refresh(); return; }
     if ((b = t.closest('[data-bk]')) && !b.disabled) { var bkk = b.dataset.bk; if (KY.beyBook(st, bkk)) { buzz([15, 30, 15]); toast(KY.BSKBY[bkk].n + ' Sv ' + st.bey.sk[bkk]); save(); refresh(); if (B && !B.done && !B.mode) startWave(); } return; }
     if ((b = t.closest('[data-bprof]'))) { buzz(); beyProfSheet(); return; }

@@ -203,7 +203,9 @@ img { -webkit-user-drag: none; }
 .bslot img { width: 72%; height: 72%; object-fit: contain; } .bslot small { position: absolute; bottom: 2px; font-size: 10px; color: var(--mut); }
 .bslot em { position: absolute; top: 2px; right: 4px; font: 800 12px system-ui; font-style: normal; color: var(--gold); text-shadow: 0 1px 2px #000; }
 .bslot.em img { opacity: .22; filter: grayscale(1); }
-.bslot.q1 { border-color: var(--tq); } .bslot.q2 { border-color: var(--gold); } .bslot.q3 { border-color: var(--amb); } .bslot.q4 { border-color: #fff1c2; box-shadow: 0 0 0 2px var(--gold), 0 0 10px rgba(232,198,106,.5); }
+.bslot.q1 { border-color: #8a8da3; } .bslot.q2 { border-color: var(--tq); } .bslot.q3 { border-color: var(--tq); box-shadow: 0 0 6px rgba(63,184,175,.55); }
+.bslot.q4 { border-color: var(--gold); } .bslot.q5 { border-color: var(--gold); box-shadow: 0 0 7px rgba(232,198,106,.55); } .bslot.q6 { border-color: var(--amb); } .bslot.q7 { border-color: var(--amb); box-shadow: 0 0 8px rgba(224,145,58,.6); }
+.bslot.q8 { border-color: #fff1c2; box-shadow: 0 0 0 2px var(--gold), 0 0 10px rgba(232,198,106,.5); } .bslot.q9 { border-color: #fff; box-shadow: 0 0 0 2px var(--amb), 0 0 0 4px var(--gold), 0 0 14px rgba(255,241,194,.7); }
 .bslot.up::after { content: '▲'; position: absolute; top: 2px; left: 4px; font-size: 11px; color: var(--tq); }
 .bslot.big1 { width: 96px; flex: none; }
 .baura { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 6px; font-size: 12px; color: var(--mut); } .baura b { color: var(--tq); }

@@ -506,3 +506,11 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 
 ### 3.12 (8) Hız en fazla 3×
 - Kullanıcı: "Maksimum 3× olsun, çok hızlı oyun." `P.maxSpeed`=3, `speedCap` hep 3 (rekor 10 eşiği kalktı), düğme Oto/1/2/3, Oto en çok 3×. Eski kayıtta `spd:5` kalırsa 3× oynar. Çevrim dışı ve denge simülasyonu hızdan bağımsız (değişmedi).
+
+### 3.12 (9) Bey: 10 nitelik kademesi, seyrek düşme, eşyalar bir kez sıfırlandı
+- Kullanıcı: "Basit, nadir, destansı gibi çok fazla seviye belirle; bu kadar bol çıkmamalı; Bey'in itemlerini bu hesapta sıfırla; kasarak öğreneceğim."
+- `KY.BQ` 10 kademe: Basit, Sağlam, Nadir, Seçkin, Destansı, Efsanevi, Kadim, Mitik, Kutlu, Tengri (güç ×1→×4, erime puanı 1→80). `BDROP` tabloları 10'luk (normal canavar Mitik'e kadar çok nadir, Tengri yalnız boss/Büyük Boss).
+- Düşme: canavar %1 (önce %3), boss %12 (önce %30), Büyük Boss %50 (önce kesin).
+- **Bir kerelik sıfırlama:** `st.bey.v` < 2 olan kayıtta Bey'in kuşanılı eşyaları, çantası ve erime puanı sıfırlanır (başlangıç Basit Kılıç); beceriler ve kitaplar kalır; `v:2` olunca bir daha sıfırlanmaz. (İlerleme koruma kuralına kullanıcının açık isteğiyle tek istisna.)
+- Ün puanı nitelik×3 + artı. Kenarlık renkleri: gri, açık gri, turkuaz, parlak turkuaz, altın, parlak altın, kehribar, parlak kehribar, açık altın çift halka, beyaz üç halka.
+- Denge: Bey payı 1 sa %3, 4 sa %9, 1 gün %15, 1 hafta %23, 2 hafta %28; ilerleme 1 sa 60, 1 gün 199, 1 hafta 310; 2 haftada en iyi Mitik, Kağan unvanına ulaşılmıyor.

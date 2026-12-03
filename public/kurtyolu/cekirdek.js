@@ -207,8 +207,9 @@
     { k: 'alt', n: 'Tozluk', img: 'esya_alt', a: .6, au: 'gold', av: .05, t: 'Akçe kazancı' }
   ];
   var BSBY = {}; BSLOT.forEach(function (x) { BSBY[x.k] = x; });
-  var BQ = [{ n: 'Sıradan', m: 1, dm: 1 }, { n: 'Nadir', m: 1.3, dm: 3 }, { n: 'Destansı', m: 1.7, dm: 8 }, { n: 'Efsanevi', m: 2.2, dm: 20 }, { n: 'Kutlu', m: 3, dm: 50 }];
-  var BDROP = { foe: [.6, .29, .09, .018, .002], boss: [.15, .4, .3, .12, .03], big: [0, .2, .4, .3, .1] };
+  // 10 nitelik kademesi (3.12, kullanıcı: "çok fazla seviye, bu kadar bol çıkmasın")
+  var BQ = [{ n: 'Basit', m: 1, dm: 1 }, { n: 'Sağlam', m: 1.15, dm: 2 }, { n: 'Nadir', m: 1.3, dm: 3 }, { n: 'Seçkin', m: 1.5, dm: 5 }, { n: 'Destansı', m: 1.75, dm: 8 }, { n: 'Efsanevi', m: 2.05, dm: 13 }, { n: 'Kadim', m: 2.4, dm: 20 }, { n: 'Mitik', m: 2.8, dm: 32 }, { n: 'Kutlu', m: 3.3, dm: 50 }, { n: 'Tengri', m: 4, dm: 80 }];
+  var BDROP = { foe: [.55, .25, .12, .05, .02, .007, .002, .0008, .0002, 0], boss: [.2, .25, .22, .15, .09, .05, .025, .01, .004, .001], big: [0, .1, .2, .22, .2, .13, .08, .04, .02, .01] };
   var BSK = [
     { k: 'gokkurt', n: 'Gök Kurt Oku', t: 'aoe', cd: 8, d: 'Bütün düşmanlara ok yağdırır' },
     { k: 'umay', n: 'Umay Duası', t: 'heal', cd: 15, d: 'Takımın canını yeniler' },
@@ -219,17 +220,19 @@
   var BSKBY = {}; BSK.forEach(function (x) { BSKBY[x.k] = x; });
   var BAG = 30, BPORT = ['npc_alper', 'npc_atli', 'npc_okcu', 'npc_avci', 'npc_kam', 'npc_demirci'];
   var BRANK = [{ n: 'Er', p: 0 }, { n: 'Alp', p: 20 }, { n: 'Batur', p: 60 }, { n: 'Tarhan', p: 130 }, { n: 'Yabgu', p: 230 }, { n: 'Kağan', p: 380 }];
-  P.beyK = .04; P.upB = 5; P.upG = 1.22; P.beyUp = .06; P.beyDrop = .03; P.beyBoss = .3; P.kitBoss = .08; P.kitBig = .35;
-  function beyFresh() { return { n: 'Bey', img: 'npc_alper', eq: { silah: { id: 1, s: 'silah', q: 0, lv: 1, up: 0, dm: 0 } }, bag: [], demir: 0, kit: {}, sk: { gokkurt: 1 }, autoEq: true, uid: 1, got: 0, sal: 0 }; }
+  P.beyK = .04; P.upB = 5; P.upG = 1.22; P.beyUp = .06; P.beyDrop = .01; P.beyBoss = .12; P.beyBig = .5; P.kitBoss = .08; P.kitBig = .35;
+  function beyFresh() { return { n: 'Bey', img: 'npc_alper', eq: { silah: { id: 1, s: 'silah', q: 0, lv: 1, up: 0, dm: 0 } }, bag: [], demir: 0, kit: {}, sk: { gokkurt: 1 }, autoEq: true, uid: 1, got: 0, sal: 0, v: 2 }; }
   function beyNorm(st) {
     var f = beyFresh(), b = st.bey;
     if (!b || typeof b !== 'object') { st.bey = f; return; }
+    // v2 (3.12): 10 kademeli nitelik. Kullanıcının isteğiyle eski Bey eşyaları ve erime puanı bir kez sıfırlanır (beceri ve kitaplar kalır)
+    if ((b.v || 1) < 2) { b.eq = f.eq; b.bag = []; b.demir = 0; b.uid = Math.max(1, b.uid || 1); b.v = 2; }
     Object.keys(f).forEach(function (k) { if (b[k] === undefined || b[k] === null) b[k] = f[k]; });
     if (typeof b.eq !== 'object') b.eq = {}; if (!Array.isArray(b.bag)) b.bag = []; if (typeof b.kit !== 'object') b.kit = {}; if (typeof b.sk !== 'object') b.sk = { gokkurt: 1 };
     function ok(it) { return it && typeof it === 'object' && BSBY[it.s]; }
     Object.keys(b.eq).forEach(function (k) { var it = b.eq[k]; if (it && (!ok(it) || it.s !== k)) b.eq[k] = null; });
     b.bag = b.bag.filter(ok);
-    [b.eq, b.bag].forEach(function (L) { Object.keys(L).forEach(function (k) { var it = L[k]; if (!it) return; it.q = Math.max(0, Math.min(4, Math.floor(fin(it.q, 0)))); it.lv = Math.max(1, Math.floor(fin(it.lv, 1))); it.up = Math.max(0, Math.floor(fin(it.up, 0))); it.dm = Math.max(0, fin(it.dm, 0)); }); });
+    [b.eq, b.bag].forEach(function (L) { Object.keys(L).forEach(function (k) { var it = L[k]; if (!it) return; it.q = Math.max(0, Math.min(BQ.length - 1, Math.floor(fin(it.q, 0)))); it.lv = Math.max(1, Math.floor(fin(it.lv, 1))); it.up = Math.max(0, Math.floor(fin(it.up, 0))); it.dm = Math.max(0, fin(it.dm, 0)); }); });
     b.demir = Math.max(0, fin(b.demir, 0));
     Object.keys(b.kit).forEach(function (k) { b.kit[k] = Math.max(0, Math.floor(fin(b.kit[k], 0))); });
     Object.keys(b.sk).forEach(function (k) { b.sk[k] = Math.max(0, Math.floor(fin(b.sk[k], 0))); });
@@ -243,7 +246,7 @@
   function beyAura(st, b) { var y = st.bey; if (!y || !y.eq) return; BSLOT.forEach(function (S) { var it = y.eq[S.k]; if (it) b[S.au] = (b[S.au] || 0) + biAura(it); }); }
   function beyAtk(st) { var y = st.bey, g = 0; if (!y) return 0; BSLOT.forEach(function (S) { var it = y.eq[S.k]; if (it) g += biGear(it); }); return fin(g * P.beyK * teamAvgAtk(st), 0); } // Bey takımla birlikte büyür; eşyalar çarpanı belirler
   function beyPower(st) { return Math.round(beyAtk(st) * 3 + BSK.reduce(function (a, s) { return a + (st.bey.sk[s.k] || 0); }, 0) * beyAtk(st) * .5); }
-  function beyRankPts(st) { var y = st.bey, p = 0; BSLOT.forEach(function (S) { var it = y.eq[S.k]; if (it) p += it.q * 5 + it.up; }); BSK.forEach(function (s) { p += (y.sk[s.k] || 0) * 3; }); return p; }
+  function beyRankPts(st) { var y = st.bey, p = 0; BSLOT.forEach(function (S) { var it = y.eq[S.k]; if (it) p += it.q * 3 + it.up; }); BSK.forEach(function (s) { p += (y.sk[s.k] || 0) * 3; }); return p; }
   function beyRank(st) { var p = beyRankPts(st), i = 0; BRANK.forEach(function (r, j) { if (p >= r.p) i = j; }); return { i: i, n: BRANK[i].n, p: p, next: BRANK[i + 1] ? BRANK[i + 1].p : null }; }
   function biSalv(it) { return BQ[it.q].dm + Math.floor((it.dm || 0) * .7); }
   function beySalvage(st, it) { var g = biSalv(it); st.bey.demir = fin(st.bey.demir + g, st.bey.demir); st.bey.sal++; return g; }
@@ -273,7 +276,7 @@
     if (!isFinite(c.demir) || st.bey.demir < c.demir) return false;
     st.bey.demir -= c.demir; it.dm = (it.dm || 0) + c.demir; it.up++; return true;
   }
-  function mkBeyItem(R, w, tab, slot) { var x = R(), q = 0, a = 0; for (var i = 4; i >= 0; i--) { a += tab[i]; if (x < a) { q = i; break; } } return { s: slot || BSLOT[Math.floor(R() * BSLOT.length)].k, q: q, lv: 1, up: 0, dm: 0 }; }
+  function mkBeyItem(R, w, tab, slot) { var x = R(), q = 0, a = 0; for (var i = tab.length - 1; i >= 0; i--) { a += tab[i]; if (x < a) { q = i; break; } } return { s: slot || BSLOT[Math.floor(R() * BSLOT.length)].k, q: q, lv: 1, up: 0, dm: 0 }; }
   function skNeed(lv) { return Math.max(1, lv); }                  // lv → lv+1 için kitap (açmak 1 kitap)
   function beyBook(st, k) { var y = st.bey, lv = y.sk[k] || 0, n = skNeed(lv); if (!BSKBY[k] || (y.kit[k] || 0) < n) return false; y.kit[k] -= n; y.sk[k] = lv + 1; return true; }
   function rollBook(R) { return BSK[Math.floor(R() * BSK.length)].k; }
@@ -367,7 +370,7 @@
     drops.forEach(function (d) { var u = addItem(st, d.k, d.p); d.lv = st.items[d.k].lv; d.src = foe.big ? 'Büyük Boss' : foe.boss ? 'Boss' : foe.kervan ? 'Kervan' : foe.n; if (u) ups.push({ k: d.k, lv: d.lv }); });
     st.drops += drops.length; dAdd(st, 'kill', 1); dAdd(st, 'drop', drops.length); if (foe.boss) { st.bosses++; dAdd(st, 'boss', 1); }
     var bey = [], kit = [];
-    if (!foe.kervan && B.R() < (foe.big ? 1 : foe.boss ? P.beyBoss : P.beyDrop * (1 + b.loot))) bey.push(beyGain(st, mkBeyItem(B.R, B.wave, foe.big ? BDROP.big : foe.boss ? BDROP.boss : BDROP.foe)));
+    if (!foe.kervan && B.R() < (foe.big ? P.beyBig : foe.boss ? P.beyBoss : P.beyDrop * (1 + b.loot))) bey.push(beyGain(st, mkBeyItem(B.R, B.wave, foe.big ? BDROP.big : foe.boss ? BDROP.boss : BDROP.foe)));
     if (foe.boss && B.R() < (foe.big ? P.kitBig : P.kitBoss)) { var bk = rollBook(B.R); st.bey.kit[bk] = (st.bey.kit[bk] || 0) + 1; kit.push(bk); }
     return { g: g, drops: drops, ups: ups, bey: bey, kit: kit };
   }
