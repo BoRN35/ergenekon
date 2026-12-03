@@ -406,3 +406,12 @@ html:not(#_) body #pop .ah-hk .hk-sl>em{font-size:11px!important}
 html:not(#_) body #ek-kz .kz-t>em.kz-rn{font-size:11px!important}
 html:not(#_) body .oz-foot{font-size:12px!important}
 html.ah-on:not(#_) body #tr .ek-prev>span>small{font-size:12px!important}
+/* 04.12 Alp profili (sol üst, kullanıcı: "kare, çerçeveli, öne çıkan"): yuvarlak yerine kare portre, kalın altın çerçeve + köşe perçinleri, iç koyu kenar; seviye rozeti sol alt köşede */
+html.ah-on:not(#_):not(#__) body #tabs#tabs>#pfb#pfb{top:calc(env(safe-area-inset-top) + 10px)!important;left:5px!important;width:58px!important;height:58px!important;min-width:58px!important;max-width:58px!important;min-height:58px!important;max-height:58px!important;padding:4px!important;margin:0!important;border:0!important;border-radius:9px!important;clip-path:none!important;overflow:visible!important;z-index:61!important;
+  background:radial-gradient(circle at 4px 4px,#fff8d8 0 1.7px,#7a4a10 2.3px,transparent 2.8px),radial-gradient(circle at calc(100% - 4px) 4px,#fff8d8 0 1.7px,#7a4a10 2.3px,transparent 2.8px),radial-gradient(circle at 4px calc(100% - 4px),#fff8d8 0 1.7px,#7a4a10 2.3px,transparent 2.8px),radial-gradient(circle at calc(100% - 4px) calc(100% - 4px),#fff8d8 0 1.7px,#7a4a10 2.3px,transparent 2.8px),
+    linear-gradient(145deg,#fff3c4 0%,#e9be5c 20%,#a8701c 50%,#f3d27a 76%,#8a5a12 100%)!important;
+  box-shadow:0 0 0 1.5px #1b130a,0 0 0 3px rgba(233,190,92,.4),0 5px 12px rgba(0,0,0,.7)!important}
+html.ah-on:not(#_):not(#__) body #tabs#tabs>#pfb#pfb img{width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important;max-width:50px!important;max-height:50px!important;border-radius:5px!important;clip-path:none!important;object-fit:cover!important;object-position:50% 10%!important;background:radial-gradient(circle at 50% 30%,#5a4630,#1a120a)!important;box-shadow:none!important;margin:0!important;display:block!important}
+html.ah-on:not(#_):not(#__) body #tabs#tabs>#pfb#pfb::before{content:'';position:absolute;inset:4px;border-radius:5px;box-shadow:inset 0 0 0 1.5px #2a1a0a,inset 0 0 0 2.5px rgba(255,227,154,.25),inset 0 -10px 12px rgba(0,0,0,.3);pointer-events:none;z-index:2}
+html.ah-on:not(#_):not(#__) body #tabs#tabs>#pfb#pfb:active{transform:translateY(1px)}
+html:not(#_) body .wrap>#ah-lvb#ah-lvb{left:0!important;top:calc(env(safe-area-inset-top) + 50px)!important;min-width:22px!important;height:22px!important;border-radius:11px!important;font-size:12px!important;z-index:62!important}
