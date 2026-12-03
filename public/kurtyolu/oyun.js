@@ -101,7 +101,7 @@
         return CL.ref.get().then(function (snap) {
           var d = snap.exists ? snap.data() : null, cs = null;
           if (d && typeof d.s === 'string') { try { cs = JSON.parse(d.s); } catch (e) {} }
-          if (cs && KY.better(cs, st) === cs && KY.better(st, cs) === cs) { adopt(cs, 'Kayıt buluttan yüklendi (daha ileride).'); }
+          if (cs && (cs.rs || 0) >= KY.SIFIR && KY.better(cs, st) === cs && KY.better(st, cs) === cs) { adopt(cs, 'Kayıt buluttan yüklendi (daha ileride).'); }
           CL.ok = true; cloudSave();
         });
       });
@@ -522,7 +522,7 @@
     setT($('v-kur'), '<div class="vh"><h2>Kurultay</h2><span>Boylar toplanır, kahramanlar sancağa gelir.</span></div>' +
       '<div class="kur"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>' + nf(st.tug) + ' tuğ</b><small>Tuğ: her 5. dalgada 1, her boss dalgasında 3 (ilk geçişte)</small></div>' +
       '<div class="row2"><button type="button" class="big alt" data-sum="1"' + (st.tug >= 1 ? '' : ' disabled') + '>1 çağrı · 1 tuğ</button><button type="button" class="big" data-sum="10"' + (st.tug >= 10 ? '' : ' disabled') + '>10 çağrı · 10 tuğ</button></div>' +
-      '<p class="mut c">Destansı %10 · ' + (30 - st.pity) + ' çağrı içinde kesin destansı' + (st.first10 ? '' : ' · İlk 10’luk çağrıda kesin destansı') + '</p>' + res + reborn());
+      '<p class="mut c">Destansı %' + Math.round(KY.P.dRate * 100) + ' · ' + (KY.P.pity - st.pity) + ' çağrı içinde kesin destansı' + (st.first10 ? '' : ' · İlk 10’luk çağrıda kesin destansı') + '</p>' + res + reborn());
   }
   function reborn() {
     var g = KY.kutGain(st), kv = Math.round(KY.P.kutV * 100);

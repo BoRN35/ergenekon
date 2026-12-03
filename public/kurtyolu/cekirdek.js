@@ -5,7 +5,7 @@
   'use strict';
   var KY = {};
   // denge katsayıları (testte ve simülasyonda değiştirilebilir)
-  var P = KY.P = { hLv: 1.08, cost0: 12, cost: 1.13, gold0: 2.5, gold: 1.07, foe: 1.095, fhp: 80, fatk: 14, drop: .4, maxSpeed: 3, mile: 1.3, bossTime: 30, bigTime: 45, waveTime: 60, kervan: .03, kutV: .03, kutE: 1.4 };
+  var P = KY.P = { hLv: 1.08, cost0: 12, cost: 1.13, gold0: 2.5, gold: 1.07, foe: 1.095, fhp: 80, fatk: 14, drop: .4, maxSpeed: 3, dRate: .05, pity: 50, mile: 1.3, bossTime: 30, bigTime: 45, waveTime: 60, kervan: .03, kutV: .03, kutE: 1.4 };
 
   /* ---------- kahramanlar ---------- */
   // r: d = destansı, y = yiğit · ro: on = öncü, ak = akıncı, ok = okçu, kam = kam (şifacı)
@@ -33,7 +33,7 @@
     ok: { n: 'Okçu', hp: .8, atk: 1.3, def: .7, spd: 1.15, front: false },
     kam: { n: 'Kam', hp: .95, atk: .7, def: .85, spd: 1.3, front: false }
   };
-  var STAR_NEED = [1, 2, 3, 5, 8];
+  var STAR_NEED = [2, 4, 7, 12, 20];   // 3.12: yıldızlar yavaşladı (önce 1,2,3,5,8)
 
   /* ---------- eşyalar (yığıldıkça seviye atlar, sınırsız) ---------- */
   // u: açıldığı dalga · s: istatistik · v: seviye başına artış
@@ -82,16 +82,18 @@
 
   /* ---------- kayıt ---------- */
   KY.KEY = 'kurtyolu_v1';
+  var SIFIR = 1; KY.SIFIR = SIFIR;
   function fresh() {
     return {
       v: 2, akce: 30, tug: 10, wave: 1, maxWave: 1, auto: true, speed: 1, pity: 0, kills: 0, kps: 0,
       heroes: { kultigin: { lv: 1, st: 0, kart: 0 }, bamsi: { lv: 1, st: 0, kart: 0 }, korkut: { lv: 1, st: 0, kart: 0 } },
-      team: ['kultigin', 'bamsi', 'korkut'], items: {}, t: Date.now(), first10: false, kut: 0, rebirths: 0, offMode: 'akin', ar: null, qi: 0, pulls: 0, lvups: 0, drops: 0, bosses: 0, dg: null, kule: null, zd: null, eb: null, ach: null, spd: 'oto', bey: beyFresh()
+      team: ['kultigin', 'bamsi', 'korkut'], items: {}, t: Date.now(), first10: false, kut: 0, rebirths: 0, offMode: 'akin', ar: null, qi: 0, pulls: 0, lvups: 0, drops: 0, bosses: 0, dg: null, kule: null, zd: null, eb: null, ach: null, spd: 'oto', bey: beyFresh(), rs: KY.SIFIR
     };
   }
   function normalize(st) {
     var f = fresh();
     if (!st || typeof st !== 'object') return f;
+    if ((st.rs || 0) < KY.SIFIR) return f;   // kullanıcının isteğiyle tek seferlik tam sıfırlama (3.12); sıfırlanmış kayıt bir daha sıfırlanmaz
     Object.keys(f).forEach(function (k) { if (st[k] === undefined || st[k] === null) st[k] = f[k]; });
     if (typeof st.heroes !== 'object') st.heroes = f.heroes;
     if (typeof st.items !== 'object') st.items = {};
@@ -619,7 +621,7 @@
     var R = rng(Date.now() & 0xffff), r = { won: true, zk: B.zk };
     if (B.zk === 'altin') { r.akce = Math.floor(goldPerKill(B.wave, bonus(st)) * 150); st.akce += r.akce; }
     else if (B.zk === 'esya') { var S = SETS.filter(function (x) { return x.k === B.set; })[0] || SETS[0]; var it = rndItems(st, R, 12, [.6, .3, .1], S.it.filter(function (k) { return st.maxWave >= IBY[k].u; }).length ? S.it.filter(function (k) { return st.maxWave >= IBY[k].u; }) : null); r.items = it.items; r.ups = it.ups; }
-    else { var own = Object.keys(st.heroes), team = st.team, got = {}; for (var i = 0; i < 3; i++) { var k = R() < .6 ? team[Math.floor(R() * team.length)] : own[Math.floor(R() * own.length)]; st.heroes[k].kart++; got[k] = (got[k] || 0) + 1; } r.cards = got; }
+    else { var own = Object.keys(st.heroes), team = st.team, got = {}; for (var i = 0; i < 2; i++) { var k = R() < .6 ? team[Math.floor(R() * team.length)] : own[Math.floor(R() * own.length)]; st.heroes[k].kart++; got[k] = (got[k] || 0) + 1; } r.cards = got; }
     return r;
   }
 
@@ -676,15 +678,15 @@
     else { if (!st.heroes[k] || st.team.length >= 5) return false; st.team.push(k); }
     return true;
   }
-  // Kurultay çağrısı: 1 tuğ = 1 çağrı. Destansı %10, 30 çağrıda bir kesin. İlk 10'luk çağrıda bir destansı kesin.
+  // Kurultay çağrısı: 1 tuğ = 1 çağrı. Destansı %5, 50 çağrıda bir kesin (3.12: önce %10 / 30). İlk 10'luk çağrıda bir destansı kesin.
   function summon(st, n, seed) {
     if (st.tug < n) return null;
     var R = rng(seed || (Date.now() & 0xffffffff)), D = HEROES.filter(function (h) { return h.r === 'd'; }), Y = HEROES.filter(function (h) { return h.r === 'y'; }), out = [], gotD = false;
     st.tug -= n;
     for (var i = 0; i < n; i++) {
       st.pity++; st.pulls++;
-      var forceD = st.pity >= 30 || (n >= 10 && !st.first10 && i === n - 1 && !gotD);
-      var d = forceD || R() < .1, pool = d ? D : Y, h = pool[Math.floor(R() * pool.length)];
+      var forceD = st.pity >= P.pity || (n >= 10 && !st.first10 && i === n - 1 && !gotD);
+      var d = forceD || R() < P.dRate, pool = d ? D : Y, h = pool[Math.floor(R() * pool.length)];
       if (d) { st.pity = 0; gotD = true; }
       var isNew = !st.heroes[h.k];
       if (isNew) st.heroes[h.k] = { lv: 1, st: 0, kart: 0 }; else st.heroes[h.k].kart++;

@@ -514,3 +514,9 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 - **Bir kerelik sıfırlama:** `st.bey.v` < 2 olan kayıtta Bey'in kuşanılı eşyaları, çantası ve erime puanı sıfırlanır (başlangıç Basit Kılıç); beceriler ve kitaplar kalır; `v:2` olunca bir daha sıfırlanmaz. (İlerleme koruma kuralına kullanıcının açık isteğiyle tek istisna.)
 - Ün puanı nitelik×3 + artı. Kenarlık renkleri: gri, açık gri, turkuaz, parlak turkuaz, altın, parlak altın, kehribar, parlak kehribar, açık altın çift halka, beyaz üç halka.
 - Denge: Bey payı 1 sa %3, 4 sa %9, 1 gün %15, 1 hafta %23, 2 hafta %28; ilerleme 1 sa 60, 1 gün 199, 1 hafta 310; 2 haftada en iyi Mitik, Kağan unvanına ulaşılmıyor.
+
+### 3.12 (10) Oyun sıfırlandı; destansı ve yıldız yavaşladı
+- Kullanıcı: "Bendeki oyunu sıfırla. Destansılar çok seri çıkmasın, kartlar/yıldızlar çok seri seviye atlamasın, yüzdeyi düşür."
+- **Tam sıfırlama (tek sefer):** `KY.SIFIR`=1, kayıtta `rs`. `normalize` rs < SIFIR olan kaydı `fresh()` ile değiştirir; yerel kayıt, yedek, KY1 kodu ve bulut kaydı (bulutta rs eksikse benimsenmez) aynı yoldan. Sıfırlanmış kayıt bir daha sıfırlanmaz. İleride yine sıfırlama istenirse SIFIR'ı 2 yap. (İlerleme koruma kuralına kullanıcının açık isteğiyle istisna.) Testler eski-kayıt göçleri için `KY.SIFIR=0` kullanır.
+- Kurultay: destansı %10 → `P.dRate` %5, kesin destansı 30 → `P.pity` 50 çağrı (ilk 10'luk garanti kaldı). Yıldız kartı `STAR_NEED` [1,2,3,5,8] → [2,4,7,12,20]. Zindan Kurt Yaylası 3 → 2 kart.
+- Denge: 1 sa 60, 4 sa 90, 1 gün 180, 3 gün 260, 1 hafta 309, 2 hafta 350 (hedef 60/180/300 tuttu). Bey payı 1 gün %17, 1 hafta %24.
