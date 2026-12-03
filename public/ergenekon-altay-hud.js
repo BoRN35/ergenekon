@@ -14,6 +14,7 @@
   function closeOv() { D.querySelectorAll('.ek-ov').forEach(function (o) { o.remove(); }); var x = D.querySelector('#ek-npcbar:not([hidden]) .nb-x'); if (x) x.click(); }
   // KoA tarzı simgeler (dolgu + altın kontur)
   var I = {
+    atolye: '<svg viewBox="0 0 48 48"><path d="M8 30h26l-3 8H11z" fill="#5b5f66" stroke="#26282c" stroke-width="2"/><path d="M12 30v-5h18v5" fill="#7a7f87" stroke="#26282c" stroke-width="2"/><path d="M30 8l8 8-12 12-5-3 3-5z" fill="#8a5a2a" stroke="#3a2410" stroke-width="2"/><path d="M34 6l6 6-3 3-6-6z" fill="#c9d1d8" stroke="#3a3f46" stroke-width="1.6"/><circle cx="15" cy="21" r="2" fill="#e0913a"/><circle cx="20" cy="17" r="1.5" fill="#e8c66a"/></svg>',
     kahraman: '<svg viewBox="0 0 48 48"><path d="M12 30c0-13 5-21 12-21s12 8 12 21l-3 8H15z" fill="#b9c2ca" stroke="#3a2a14" stroke-width="2"/><path d="M24 9c2-6 9-7 13-4-4 1-7 4-8 8" fill="#c0392b" stroke="#5a1a10" stroke-width="1.5"/><path d="M16 26h16M24 26v12" stroke="#3a2a14" stroke-width="2.4"/><path d="M15 38h18l2 4H13z" fill="#d6a640" stroke="#5a3a10" stroke-width="1.5"/></svg>',
     canta: '<svg viewBox="0 0 48 48"><path d="M9 18h30l-3 24H12z" fill="#b5652a" stroke="#4a2410" stroke-width="2"/><path d="M17 18c0-8 14-8 14 0" fill="none" stroke="#4a2410" stroke-width="3"/><path d="M9 18h30v6H9z" fill="#8a4a1c" stroke="#4a2410" stroke-width="2"/><rect x="20" y="24" width="8" height="7" rx="1.5" fill="#e8c66a" stroke="#5a3a10" stroke-width="1.5"/></svg>',
     posta: '<svg viewBox="0 0 48 48"><path d="M7 14h34v24H7z" fill="#f2e3bf" stroke="#6b4a1e" stroke-width="2"/><path d="M7 15l17 13 17-13" fill="none" stroke="#6b4a1e" stroke-width="2"/><circle cx="24" cy="28" r="5" fill="#b8281c" stroke="#5a1a10" stroke-width="1.5"/><path d="M33 6l8 2-6 14-4-2z" fill="#f4f0e6" stroke="#6b5a40" stroke-width="1.5"/></svg>',
@@ -608,7 +609,7 @@
     // sol: boştaki işler
     R.left = el('div', 'ah-left');
     // sağ üst ve sağ alt
-    R.right = el('div', 'ah-right', '', [['yaris', 'Yarış'], ['hediye', 'Hediyeler'], ['bina', 'Binalar'], ['etkinlik', 'Etkinlik']].map(function (x) { return '<button type="button" data-ah="' + x[0] + '"><i>' + I[x[0]] + '</i><b>' + x[1] + '</b><em class="ah-hil" hidden></em></button>'; }).join(''));
+    R.right = el('div', 'ah-right', '', [['yaris', 'Yarış'], ['hediye', 'Hediyeler'], ['bina', 'Binalar'], ['atolye', 'Atölye'], ['etkinlik', 'Etkinlik']].map(function (x) { return '<button type="button" data-ah="' + x[0] + '"><i>' + I[x[0]] + '</i><b>' + x[1] + '</b><em class="ah-hil" hidden></em></button>'; }).join(''));
     R.act = el('div', 'ah-act', '', '<button type="button" data-ah="yardim"><i>' + I.yardim + '</i><b>Yardım et</b><em class="ah-bd" hidden></em></button><button type="button" data-ah="topla"><i>' + I.topla + '</i><b>Tümünü topla</b></button>');
     R.pw = el('div', 'ah-pw', '', '<span class="ah-pwv"><i>' + I.guc + '</i><b></b></span><span class="ah-er"><img src="./assets/img/ikon_erime.webp" alt=""><em></em></span>');
     R.toast = el('div', 'ah-toast'); R.toast.hidden = true;
@@ -633,6 +634,7 @@
     else if (k === 'gorev') gorevOpen();
     else if (k === 'bina') binaOpen();
     else if (k === 'hediye') lgOpen();
+    else if (k === 'atolye') { if (W.ekAtolye) W.ekAtolye(); }
     else if (k === 'yaris') { if (W.ekYaris) W.ekYaris(); }
     else if (k === 'etkinlik') tabGo('e');
     else if (k === 'ayar') tabGo('g');
