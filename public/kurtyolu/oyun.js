@@ -584,7 +584,7 @@
   function biName(it) { return KY.BQ[it.q].n + ' ' + KY.BSBY[it.s].n; }
   function biCell(it, slot, attr) {
     if (!it) return '<button type="button" class="bslot em"' + (attr || '') + '><img src="' + imgSrc(KY.BSBY[slot].img) + '" alt=""><small>' + KY.BSBY[slot].n + '</small></button>';
-    return '<button type="button" class="bslot q' + it.q + '" data-bi="' + it.id + '"><img src="' + imgSrc(KY.BSBY[it.s].img) + '" alt="">' + (it.up ? '<em>+' + it.up + '</em>' : '') + '<small>Sv ' + it.lv + '</small></button>';
+    return '<button type="button" class="bslot q' + it.q + '" data-bi="' + it.id + '"><img src="' + imgSrc(KY.BSBY[it.s].img) + '" alt="">' + (it.up ? '<em>+' + it.up + '</em>' : '') + '<small>' + KY.BQ[it.q].n + '</small></button>';
   }
   function auraTxt(it) { var S = KY.BSBY[it.s], v = KY.biAura(it); return S.t + ' +%' + (Math.round(v * 1000) / 10).toString().replace('.', ','); }
   function beyPic(s) { var y = st.bey; return '<span class="pic pd full" style="width:' + s + 'px;height:' + s + 'px"><img src="' + imgSrc(y.img) + '" alt=""></span>'; }
@@ -602,7 +602,7 @@
     var bagH = bag.length ? bag.map(function (it) { var cur = y.eq[it.s], better = !cur || KY.biScore(it) > KY.biScore(cur); return biCell(it).replace('class="bslot', 'class="bslot' + (better ? ' up' : '')); }).join('') : '<p class="mut sm">Çanta boş. Canavarlar eşya düşürür; bosslar daha iyisini.</p>';
     setT($('v-bey'), '<div class="bhd"><button type="button" class="bp" data-bprof>' + beyPic(84) + '</button><div><h2>' + esc(y.n) + ' <small class="rk">' + rk.n + '</small></h2>' +
       '<p class="mut sm">Saldırı ' + nf(KY.beyAtk(st)) + ' · Güç ' + nf(KY.beyPower(st)) + (rk.next ? ' · Ün ' + rk.p + '/' + rk.next : ' · Ün ' + rk.p) + '</p>' +
-      '<p class="sm"><img class="ii" src="' + imgSrc('ikon_demir') + '" alt="">' + nf(y.demir) + ' demir · ' + ssvg('kitap', 16) + ' ' + Object.keys(y.kit).reduce(function (a, k) { return a + y.kit[k]; }, 0) + ' kitap</p></div></div>' +
+      '<p class="sm"><img class="ii" src="' + imgSrc('ikon_demir') + '" alt="">' + nf(y.demir) + ' erime puanı · ' + ssvg('kitap', 16) + ' ' + Object.keys(y.kit).reduce(function (a, k) { return a + y.kit[k]; }, 0) + ' kitap</p></div></div>' +
       '<div class="bgrid">' + eq + '</div>' + (aus ? '<div class="baura">' + aus + '</div>' : '') +
       '<p class="mut sm">Bey her savaşta sancak olarak durur: hedef alınmaz, kendi vurur, becerilerini kullanır. Eşyaları takıma güç verir.</p>' +
       '<h3>Beceriler</h3><div class="bsks">' + sk + '</div><p class="mut sm">Kitaplar yalnız bosslardan nadir düşer (Büyük Boss ve Dünya Boss’u daha cömert).</p>' +
@@ -612,14 +612,14 @@
   }
   function beyItemSheet(id) {
     var y = st.bey, it = KY.beyFind(st, id); if (!it) { closeSheet(); return; }
-    var S = KY.BSBY[it.s], on = y.eq[it.s] === it, cur = y.eq[it.s], c = KY.upCost(st, it), can = y.demir >= c.demir && st.akce >= c.akce;
+    var S = KY.BSBY[it.s], on = y.eq[it.s] === it, cur = y.eq[it.s], c = KY.upCost(st, it), can = y.demir >= c.demir;
     var cmp = '';
-    if (!on && cur) { var da = KY.biAtk(it) - KY.biAtk(cur), dv = KY.biAura(it) - KY.biAura(cur); cmp = '<p class="sm">Kuşanılana göre: saldırı <b class="' + (da >= 0 ? 'gold' : 'neg') + '">' + (da >= 0 ? '+' : '−') + nf(Math.abs(da)) + '</b> · ' + S.t.toLowerCase() + ' <b class="' + (dv >= 0 ? 'gold' : 'neg') + '">' + (dv >= 0 ? '+' : '−') + '%' + (Math.round(Math.abs(dv) * 1000) / 10).toString().replace('.', ',') + '</b></p>'; }
-    sheet('<div class="hd"><span class="bslot big1 q' + it.q + '"><img src="' + imgSrc(S.img) + '" alt="">' + (it.up ? '<em>+' + it.up + '</em>' : '') + '</span><div><h2 style="color:' + BQC[it.q] + '">' + biName(it) + (it.up ? ' +' + it.up : '') + '</h2><p class="mut">Eşya seviyesi ' + it.lv + (on ? ' · kuşanılı' : ' · çantada') + '</p>' +
-      '<p>Bey saldırısı <b>+' + nf(KY.biAtk(it)) + '</b></p><p>' + auraTxt(it) + '</p></div></div>' + cmp +
-      '<button type="button" class="big" data-bup="' + it.id + '"' + (can ? '' : ' disabled') + '>Yükselt +' + (it.up + 1) + ' · <img class="ii" src="' + imgSrc('ikon_demir') + '" alt="">' + nf(c.demir) + ' · <i class="ic-akce"></i>' + nf(c.akce) + '</button>' +
-      '<p class="mut sm">Yükseltme her zaman tutar. Her artı saldırıya +%' + Math.round(KY.P.beyUp * 100) + ', takım gücüne +%10 (eşyanın kendi değerinden) ekler.</p>' +
-      (on ? '' : '<div class="row2"><button type="button" class="big alt" data-beq="' + it.id + '">Kuşan</button><button type="button" class="big ghost" data-bsell="' + it.id + '">Erit · +' + KY.biSalv(it) + ' demir</button></div>'), 'bi' + id);
+    if (!on && cur) { var da = KY.biAtk(it, st) - KY.biAtk(cur, st), dv = KY.biAura(it) - KY.biAura(cur); cmp = '<p class="sm">Kuşanılana göre: saldırı <b class="' + (da >= 0 ? 'gold' : 'neg') + '">' + (da >= 0 ? '+' : '−') + nf(Math.abs(da)) + '</b> · ' + S.t.toLowerCase() + ' <b class="' + (dv >= 0 ? 'gold' : 'neg') + '">' + (dv >= 0 ? '+' : '−') + '%' + (Math.round(Math.abs(dv) * 1000) / 10).toString().replace('.', ',') + '</b></p>'; }
+    sheet('<div class="hd"><span class="bslot big1 q' + it.q + '"><img src="' + imgSrc(S.img) + '" alt="">' + (it.up ? '<em>+' + it.up + '</em>' : '') + '</span><div><h2 style="color:' + BQC[it.q] + '">' + biName(it) + (it.up ? ' +' + it.up : '') + '</h2><p class="mut">' + (on ? 'Kuşanılı' : 'Çantada') + '</p>' +
+      '<p>Bey saldırısı <b>+' + nf(KY.biAtk(it, st)) + '</b></p><p>' + auraTxt(it) + '</p></div></div>' + cmp +
+      '<button type="button" class="big" data-bup="' + it.id + '"' + (can ? '' : ' disabled') + '>+' + (it.up + 1) + ' bas · <img class="ii" src="' + imgSrc('ikon_demir') + '" alt="">' + nf(c.demir) + ' erime puanı</button>' +
+      '<p class="mut sm">Erime puanı eşya eriterek kasılır (iyi nitelik daha çok verir). Artı her zaman tutar. Her artı saldırıya +%' + Math.round(KY.P.beyUp * 100) + ', takım gücüne +%10 (eşyanın kendi değerinden) ekler.</p>' +
+      (on ? '' : '<div class="row2"><button type="button" class="big alt" data-beq="' + it.id + '">Kuşan</button><button type="button" class="big ghost" data-bsell="' + it.id + '">Erit · +' + KY.biSalv(it) + ' puan</button></div>'), 'bi' + id);
   }
   function beyProfSheet() {
     var y = st.bey;
@@ -667,8 +667,8 @@
     if ((b = t.closest('[data-bi]'))) { buzz(); beyItemSheet(+b.dataset.bi); return; }
     if ((b = t.closest('[data-bup]')) && !b.disabled) { if (KY.beyUpgrade(st, +b.dataset.bup)) { buzz(8); save(); beyItemSheet(+b.dataset.bup); refresh(); } return; }
     if ((b = t.closest('[data-beq]'))) { if (KY.beyEquip(st, +b.dataset.beq)) { buzz(10); save(); closeSheet(); refresh(); if (B && !B.done && !B.mode) startWave(); } return; }
-    if ((b = t.closest('[data-bsell]'))) { var sg = KY.beySell(st, +b.dataset.bsell); if (sg) { buzz(6); toast('+' + sg + ' demir'); save(); closeSheet(); refresh(); } return; }
-    if ((b = t.closest('[data-bsa]')) && !b.disabled) { if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Emin misin? · tekrar bas'; return; } var sa = KY.beySellAll(st, 1); buzz(10); toast('+' + sa + ' demir'); save(); refresh(); return; }
+    if ((b = t.closest('[data-bsell]'))) { var sg = KY.beySell(st, +b.dataset.bsell); if (sg) { buzz(6); toast('+' + sg + ' erime puanı'); save(); closeSheet(); refresh(); } return; }
+    if ((b = t.closest('[data-bsa]')) && !b.disabled) { if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Emin misin? · tekrar bas'; return; } var sa = KY.beySellAll(st, 1); buzz(10); toast('+' + sa + ' erime puanı'); save(); refresh(); return; }
     if ((b = t.closest('[data-bauto]'))) { st.bey.autoEq = !st.bey.autoEq; buzz(); save(); refresh(); return; }
     if ((b = t.closest('[data-bk]')) && !b.disabled) { var bkk = b.dataset.bk; if (KY.beyBook(st, bkk)) { buzz([15, 30, 15]); toast(KY.BSKBY[bkk].n + ' Sv ' + st.bey.sk[bkk]); save(); refresh(); if (B && !B.done && !B.mode) startWave(); } return; }
     if ((b = t.closest('[data-bprof]'))) { buzz(); beyProfSheet(); return; }

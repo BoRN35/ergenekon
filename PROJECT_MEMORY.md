@@ -496,3 +496,10 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 - Ün (unvan) `beyRank`: Er/Alp/Batur/Tarhan/Yabgu/Kağan (kuşanılı nitelik×5 + artılar + beceri×3).
 - Arayüz: alt menüde 2. sekme "Bey" (`#v-bey`, simgesi Bey'in portresi), profil (ad + 6 portre), 4×2 yuva, yüzde özeti, beceriler + "Kitap bas", çanta (▲ = daha iyi), eşya penceresi (karşılaştır, yükselt, kuşan, erit). Akın akışında Bey eşyası/kitap bildirimi.
 - Denge: `P.beyA`=3, `P.beyT`=.6 → Bey hasar payı oyun boyu ~%10–25. İlerleme: 1 sa 60, 1 gün ~190, 1 hafta ~320.
+
+### 3.12 (7) Bey eşyaları: seviye 1 + erime puanıyla artı (kullanıcı isteği)
+- Kullanıcı: "Bey'e düşen itemler seviye 1 olmalı ve eritme ile puan kasılıp kasılan puanla itemlere + basılabilmeli."
+- Bey eşyası artık hep `lv:1` (eski kayıttaki lv alanı kalır ama hesaba girmez). Güç = nitelik × (1 + %6 × artı) (`biGear`).
+- Artı yalnız **erime puanı** (`st.bey.demir`, ekranda "erime puanı") ile: `P.upB`=5 × `P.upG`=1,22^artı × (1 + nitelik×0,25). Akçe harcanmaz. Eritme: nitelik puanı (1/3/8/20/50) + harcanan puanın %70'i.
+- Bey saldırısı = eşya çarpanı toplamı × `P.beyK`=0,04 × takımın ortalama saldırısı (`teamAvgAtk`), böylece seviyesiz eşyalarla da Bey oyun boyu işe yarar.
+- Denge: Bey hasar payı 1 sa %9, 4 sa %15, 1 gün %29, 1 hafta %36; ilerleme 1 sa 60–77, 1 gün 210, 1 hafta 320.

@@ -167,7 +167,7 @@ KY.dailies(dg, T0 + 864e5); assert.equal(KY.dailies(dg, T0 + 864e5).find(x => x.
   const s2 = KY.fresh(); s2.wave = 200; const B2 = KY.newBattle(s2, 3); let g = 0; while (!B2.done && g++ < 1e5) { KY.step(B2, .05); B2.ev.length = 0; } assert.equal(B2.done, 2);
   // düşme: boss %30, büyük boss kesin; seviye = dalga
   const s3 = KY.fresh(); s3.wave = 30; s3.maxWave = 30; const B3 = KY.newBattle(s3, 5); const big = B3.u.find(u => u.big); const L = KY.lootFor(s3, B3, big);
-  assert.equal(L.bey.length, 1); assert.equal(L.bey[0].lv, 30);
+  assert.equal(L.bey.length, 1); assert.equal(L.bey[0].lv, 1, 'Bey eşyası hep seviye 1');
   // kitap yalnız bosstan
   const s4 = KY.fresh(); s4.wave = 7; s4.maxWave = 7; let books = 0, items = 0; for (let i = 0; i < 3000; i++) { const Bx = KY.newBattle(s4, i + 1); const f = Bx.u.find(u => u.side === 1 && !u.kervan); const Lx = KY.lootFor(s4, Bx, f); books += Lx.kit.length; items += Lx.bey.length; }
   assert.equal(books, 0); assert.ok(items > 40 && items < 160, 'normal canavar ~%3: ' + items);
