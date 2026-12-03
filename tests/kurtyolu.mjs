@@ -79,4 +79,18 @@ assert.ok(KY.power(KY.heroStats(rb, 'kultigin')) > p0, 'Kut gücü artırır'); 
 // seviye eşiği
 assert.equal(KY.mileMul(24), 1); assert.equal(KY.mileMul(25), KY.P.mile);
 
+// eşya takımı: en düşük eşya seviyesinin her 5'i = 1 takım seviyesi
+const ts = KY.fresh(); ['kilic', 'kalkan', 'zirh'].forEach(k => KY.addItem(ts, k, 100000)); assert.equal(KY.setLv(ts, KY.SETS[0]), 0, 'miğfer yokken takım kapalı');
+const a0 = KY.bonus(ts).atk; KY.addItem(ts, 'migfer', 200); const L = KY.setLv(ts, KY.SETS[0]); assert.ok(L >= 1); assert.ok(Math.abs(KY.bonus(ts).atk - a0 - .04 * L) < 1e-9);
+
+// rehber görevi: sırayla, tamamlanınca ödül; günlük görevler günde bir
+const gq = KY.fresh(); assert.equal(KY.quest(gq).done, false); assert.equal(KY.questClaim(gq), null);
+KY.summon(gq, 10, 3); assert.ok(KY.quest(gq).done); const t9 = gq.tug; const qr = KY.questClaim(gq); assert.equal(gq.tug - t9, qr.tug); assert.equal(gq.qi, 1);
+gq.qi = 999; assert.ok(/Rekor/.test(KY.quest(gq).n), 'görevler sonsuz sürer');
+const dg = KY.fresh(), T0 = new Date(2026, 11, 3, 12).getTime(); KY.dailies(dg, T0);
+for (let i = 0; i < 300; i++) KY.lootFor(dg, KY.newBattle(dg, 1), { boss: false });
+const dk = KY.dailies(dg).find(x => x.k === 'kill'); assert.ok(dk.done); assert.ok(KY.dailyClaim(dg, 'kill')); assert.equal(KY.dailyClaim(dg, 'kill'), null);
+assert.equal(KY.dailyClaim(dg, 'all'), null, 'hepsi bitmeden sandık yok');
+KY.dailies(dg, T0 + 864e5); assert.equal(KY.dailies(dg, T0 + 864e5).find(x => x.k === 'kill').v, 0, 'günlük ertesi gün sıfırlanır');
+
 console.log('kurtyolu: tamam');

@@ -45,7 +45,7 @@
   if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 </script>
-<link rel="stylesheet" href="./stil.css?v=3">
+<link rel="stylesheet" href="./stil.css?v=4">
 </head>
 <body>
 <div id="app">
@@ -53,6 +53,7 @@
     <span class="res" id="r-akce"><i class="ic-akce"></i><b>0</b></span>
     <span class="res" id="r-tug"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>0</b></span>
     <span class="res" id="r-guc"><img src="../assets/img/ikon_guc.webp" alt=""><b>0</b></span>
+    <button type="button" id="b-help" aria-label="Nasıl oynanır">?</button>
   </header>
   <main id="main">
     <section id="v-akin" class="view on">
@@ -63,8 +64,11 @@
           <button type="button" id="b-auto" aria-label="Otomatik ilerle"></button>
           <button type="button" id="b-hiz" aria-label="Hız">1×</button>
         </div>
+        <button type="button" id="lootc" aria-label="Bu oturumun ganimeti"><img src="../assets/img/sandik.webp" alt=""><b>0</b></button>
         <div id="feed"></div>
+        <div id="quest"></div>
       </div>
+      <div id="sqcap">Kahramana dokun: seviye atla · basılı tut: hızlı</div>
       <div id="squad"></div>
     </section>
     <section id="v-kah" class="view"></section>
@@ -82,8 +86,8 @@
   <div id="sheet" hidden></div>
   <div id="toast" hidden></div>
 </div>
-<script src="./cekirdek.js?v=2"></script>
-<script src="./oyun.js?v=3"></script>
+<script src="./cekirdek.js?v=3"></script>
+<script src="./oyun.js?v=4"></script>
 <script>
 if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(function(){})})}
 </script>

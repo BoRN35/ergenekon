@@ -63,10 +63,20 @@
   function bonus(st) {
     var b = { atk: 0, def: 0, hp: 0, gold: 0, okAtk: 0, akAtk: 0, onHp: 0, heal: 0, crit: 0, energy: 0, speed: 0, loot: 0 };
     ITEMS.forEach(function (it) { var x = st.items[it.k]; if (x) b[it.s] += x.lv * it.v; });
+    SETS.forEach(function (S) { var L = setLv(st, S); if (L) S.b.forEach(function (x) { b[x[0]] += x[1] * L; }); });
     b.crit = Math.min(.5, b.crit); b.speed = Math.min(1, b.speed);
     b.kut = 1 + (st.kut || 0) * P.kutV; b.gold = (1 + b.gold) * b.kut - 1;
     return b;
   }
+  // Eşya takımları: takımın en düşük eşya seviyesinin her 5 seviyesi = 1 takım seviyesi (sınırsız)
+  var SETS = [
+    { k: 'alp', n: 'Alp Kuşamı', it: ['kilic', 'kalkan', 'zirh', 'migfer'], b: [['atk', .04], ['hp', .04]], t: 'Saldırı ve can +%4' },
+    { k: 'avci', n: 'Avcı Takımı', it: ['yay', 'kurtdisi', 'eyer'], b: [['okAtk', .05], ['gold', .03]], t: 'Okçu saldırısı +%5, akçe +%3' },
+    { k: 'kam', n: 'Kam Takımı', it: ['kopuz', 'davul', 'tamga'], b: [['heal', .05], ['energy', .02]], t: 'İyileştirme +%5, beceri dolumu +%2' },
+    { k: 'akinci', n: 'Akıncı Takımı', it: ['mizrak', 'eyer', 'kemer'], b: [['akAtk', .05], ['loot', .02]], t: 'Akıncı saldırısı +%5, eşya şansı +%2' }
+  ];
+  function setMin(st, S) { return Math.min.apply(null, S.it.map(function (k) { return (st.items[k] && st.items[k].lv) || 0; })); }
+  function setLv(st, S) { return Math.floor(setMin(st, S) / 5); }
   function unlocked(maxWave) { return ITEMS.filter(function (it) { return maxWave >= it.u; }); }
 
   /* ---------- kayıt ---------- */
@@ -75,7 +85,7 @@
     return {
       v: 1, akce: 30, tug: 10, wave: 1, maxWave: 1, auto: true, speed: 1, pity: 0, kills: 0, kps: 0,
       heroes: { kultigin: { lv: 1, st: 0, kart: 0 }, bamsi: { lv: 1, st: 0, kart: 0 }, korkut: { lv: 1, st: 0, kart: 0 } },
-      team: ['kultigin', 'bamsi', 'korkut'], items: {}, t: Date.now(), first10: false, kut: 0, rebirths: 0, ar: null
+      team: ['kultigin', 'bamsi', 'korkut'], items: {}, t: Date.now(), first10: false, kut: 0, rebirths: 0, ar: null, qi: 0, pulls: 0, lvups: 0, drops: 0, bosses: 0, dg: null
     };
   }
   function normalize(st) {
@@ -217,6 +227,7 @@
     var b = B.b, g = goldPerKill(B.wave, b) * (foe.boss ? 12 : foe.kervan ? 10 : 1), drops = rollDrops(B.R, B.wave, foe, b, st.maxWave), ups = [];
     st.akce += g; st.kills++;
     drops.forEach(function (d) { var u = addItem(st, d.k, d.p); if (u) ups.push({ k: d.k, lv: st.items[d.k].lv }); });
+    st.drops += drops.length; dAdd(st, 'kill', 1); dAdd(st, 'drop', drops.length); if (foe.boss) { st.bosses++; dAdd(st, 'boss', 1); }
     return { g: g, drops: drops, ups: ups };
   }
   // Dalga bitti: zaferde ilerle, yenilgide bir geri çekil
@@ -292,7 +303,7 @@
   function arenaEnd(st, B) {
     var ar = st.ar, o = B.opp, won = B.done === 1, E = 1 / (1 + Math.pow(10, (o.pts - ar.pts) / 400));
     var dl = Math.round(40 * ((won ? 1 : 0) - E)); if (won) dl = Math.max(4, dl);
-    ar.pts = Math.max(0, ar.pts + dl); ar.best = Math.max(ar.best || 0, ar.pts); if (won) ar.w++; else ar.l++;
+    ar.pts = Math.max(0, ar.pts + dl); ar.best = Math.max(ar.best || 0, ar.pts); if (won) ar.w++; else ar.l++; dAdd(st, 'ar', 1);
     ar.opp = genOpps(st, (ar.seed = (ar.seed || 1) + 1) * 7919 + ar.day);
     return { won: won, dl: dl, pts: ar.pts, tier: tierOf(ar.pts) };
   }
@@ -310,8 +321,59 @@
     return g;
   }
 
+  /* ---------- Görevler: rehber zinciri (sırayla, oyunu öğretir) ve günlük görevler ---------- */
+  function totItems(st) { return Object.keys(st.items).reduce(function (a, k) { return a + st.items[k].lv; }, 0); }
+  function minTeamLv(st) { return Math.min.apply(null, st.team.map(function (k) { return st.heroes[k].lv; })); }
+  function maxHeroLv(st) { return Math.max.apply(null, Object.keys(st.heroes).map(function (k) { return st.heroes[k].lv; })); }
+  function anyStar(st) { return Object.keys(st.heroes).some(function (k) { return st.heroes[k].st > 0; }) ? 1 : 0; }
+  function bestSet(st) { return Math.max.apply(null, SETS.map(function (S) { return setLv(st, S); })); }
+  function rec(st) { return st.maxWave - 1; }
+  // go: hangi sekmeye götürür · rw: ödül (a = o anki dalganın bir canavar akçesinin katı)
+  var QUESTS = [
+    { n: 'Kurultayda 10 çağrı yap', h: 'Kurultay sekmesi: 10 çağrı. Yeni kahramanlar gelir.', go: 'kur', need: 10, v: function (s) { return s.pulls; }, rw: { tug: 2 } },
+    { n: 'Takımını 5 kahramana çıkar', h: 'Kahramanlar sekmesi: kahramana dokun, Takıma al.', go: 'kah', need: 5, v: function (s) { return s.team.length; }, rw: { a: 40 } },
+    { n: 'Bir kahramanı Sv 5 yap', h: 'Akın ekranının altındaki kahraman kartına dokun ya da basılı tut.', go: 'akin', need: 5, v: maxHeroLv, rw: { a: 40 } },
+    { n: 'Dalga 5’e ulaş', h: 'Kahramanların kendiliğinden savaşır. İlerle açık kalsın.', go: 'akin', need: 5, v: rec, rw: { tug: 1 } },
+    { n: 'Bir eşyayı Sv 1 yap', h: 'Canavarlar eşya düşürür. Aynı eşya biriktikçe seviye atlar. Hazine’ye bak.', go: 'haz', need: 1, v: totItems, rw: { a: 60 } },
+    { n: 'İlk boss’u yen (Dalga 10)', h: 'Her 10. dalga boss. 30 saniyede yenmelisin.', go: 'akin', need: 10, v: rec, rw: { tug: 3 } },
+    { n: 'Takımdaki herkes Sv 10', h: 'Akçeni en zayıf kahramana harca.', go: 'akin', need: 10, v: minTeamLv, rw: { a: 80 } },
+    { n: 'Bir kahramana yıldız ver', h: 'Aynı kahraman tekrar gelince kart olur. Kahramanlar sekmesi: Yıldız.', go: 'kah', need: 1, v: anyStar, rw: { tug: 2 } },
+    { n: 'Er Meydanı’nda 1 savaş', h: 'Meydan sekmesi: bir gölge boya meydan oku.', go: 'mey', need: 1, v: function (s) { return s.ar ? s.ar.w + s.ar.l : 0; }, rw: { tug: 1 } },
+    { n: 'Dalga 20’ye ulaş', h: 'Takılırsan kahramanlarını güçlendir.', go: 'akin', need: 20, v: rec, rw: { tug: 3 } },
+    { n: 'Eşyaların toplam Sv 20', h: 'Hazine’de her eşyanın seviyesi toplanır.', go: 'haz', need: 20, v: totItems, rw: { a: 120 } },
+    { n: 'Bir eşya takımını tamamla', h: 'Hazine > Takımlar: takımdaki her eşya Sv 5 olunca takım bonusu açılır.', go: 'haz', need: 1, v: bestSet, rw: { tug: 3 } },
+    { n: 'Bir kahramanı Sv 25 yap', h: 'Her 25 seviyede güç ×1,3 (Kut eşiği).', go: 'akin', need: 25, v: maxHeroLv, rw: { a: 150 } },
+    { n: 'Dalga 40’a ulaş', h: 'Altın Kervan görürsen kaçırma: 10 kat akçe.', go: 'akin', need: 40, v: rec, rw: { tug: 4 } },
+    { n: 'Dalga 60’a ulaş', h: 'Dalga 60’tan sonra Yeniden Doğuş açılır.', go: 'akin', need: 60, v: rec, rw: { tug: 5 } },
+    { n: 'İlk Yeniden Doğuş', h: 'Kurultay > Yeniden Doğuş: kalıcı Kut kazan.', go: 'kur', need: 1, v: function (s) { return s.rebirths || 0; }, rw: { tug: 5 } }
+  ];
+  function quest(st) {
+    var i = st.qi || 0, q = QUESTS[i];
+    if (!q) { var w = 70 + (i - QUESTS.length) * 10; q = { n: 'Rekor: Dalga ' + w, h: 'Sonsuz yol: her 10 dalgada yeni görev.', go: 'akin', need: w, v: rec, rw: { tug: 3 } }; }
+    var v = Math.min(q.need, q.v(st)); return { i: i, n: q.n, h: q.h, go: q.go, need: q.need, v: v, done: v >= q.need, rw: q.rw };
+  }
+  function rwVal(st, rw) { return { tug: rw.tug || 0, akce: rw.a ? Math.floor(goldPerKill(Math.max(1, st.maxWave - 1)) * rw.a) : 0 }; }
+  function questClaim(st) { var q = quest(st); if (!q.done) return null; var r = rwVal(st, q.rw); st.tug += r.tug; st.akce += r.akce; st.qi = (st.qi || 0) + 1; return r; }
+  var DAILY = [
+    { k: 'kill', n: 'Canavar kes', need: 300, rw: { tug: 1 } },
+    { k: 'drop', n: 'Eşya topla', need: 40, rw: { a: 60 } },
+    { k: 'lv', n: 'Kahramana seviye kazandır', need: 20, rw: { tug: 1 } },
+    { k: 'boss', n: 'Boss yen', need: 2, rw: { tug: 1 } },
+    { k: 'ar', n: 'Er Meydanı savaşı', need: 3, rw: { tug: 1 } }
+  ];
+  var DAILY_ALL = { tug: 3 };
+  function dCheck(st, now) { var d = dayNo(now); if (!st.dg || st.dg.day !== d) st.dg = { day: d, c: {}, got: {} }; return st.dg; }
+  function dAdd(st, k, n) { if (!n) return; var g = dCheck(st); g.c[k] = (g.c[k] || 0) + n; }
+  function dailies(st, now) { var g = dCheck(st, now); return DAILY.map(function (q) { var v = Math.min(q.need, g.c[q.k] || 0); return { k: q.k, n: q.n, need: q.need, v: v, done: v >= q.need, got: !!g.got[q.k], rw: q.rw }; }); }
+  function dailyClaim(st, k, now) {
+    var g = dCheck(st, now), L = dailies(st, now), r;
+    if (k === 'all') { if (g.got.all || !L.every(function (x) { return x.got; })) return null; g.got.all = 1; r = rwVal(st, DAILY_ALL); }
+    else { var q = L.filter(function (x) { return x.k === k; })[0]; if (!q || !q.done || q.got) return null; g.got[k] = 1; r = rwVal(st, q.rw); }
+    st.tug += r.tug; st.akce += r.akce; return r;
+  }
+
   /* ---------- kahraman işlemleri ---------- */
-  function levelUp(st, k) { var o = st.heroes[k]; if (!o) return false; var c = lvCost(o.lv); if (st.akce < c) return false; st.akce -= c; o.lv++; return true; }
+  function levelUp(st, k) { var o = st.heroes[k]; if (!o) return false; var c = lvCost(o.lv); if (st.akce < c) return false; st.akce -= c; o.lv++; st.lvups++; dAdd(st, 'lv', 1); return true; }
   function canStar(st, k) { var o = st.heroes[k]; return !!o && o.st < 5 && o.kart >= STAR_NEED[o.st]; }
   function starUp(st, k) { if (!canStar(st, k)) return false; var o = st.heroes[k]; o.kart -= STAR_NEED[o.st]; o.st++; return true; }
   function toggleTeam(st, k) {
@@ -326,7 +388,7 @@
     var R = rng(seed || (Date.now() & 0xffffffff)), D = HEROES.filter(function (h) { return h.r === 'd'; }), Y = HEROES.filter(function (h) { return h.r === 'y'; }), out = [], gotD = false;
     st.tug -= n;
     for (var i = 0; i < n; i++) {
-      st.pity++;
+      st.pity++; st.pulls++;
       var forceD = st.pity >= 30 || (n >= 10 && !st.first10 && i === n - 1 && !gotD);
       var d = forceD || R() < .1, pool = d ? D : Y, h = pool[Math.floor(R() * pool.length)];
       if (d) { st.pity = 0; gotD = true; }
@@ -342,7 +404,7 @@
   KY.fresh = fresh; KY.normalize = normalize; KY.bonus = bonus; KY.heroStats = heroStats; KY.power = power; KY.teamPower = teamPower;
   KY.lvCost = lvCost; KY.goldPerKill = goldPerKill; KY.itemNeed = itemNeed; KY.addItem = addItem; KY.unlocked = unlocked; KY.isBoss = isBoss;
   KY.newBattle = newBattle; KY.step = step; KY.lootFor = lootFor; KY.waveEnd = waveEnd; KY.offline = offline; KY.alive = alive;
-  KY.levelUp = levelUp; KY.DROP = DROP; KY.mileMul = mileMul; KY.TIERS = TIERS; KY.tierOf = tierOf; KY.AR_DAILY = AR_DAILY; KY.AR_SEASON = AR_SEASON; KY.dayNo = dayNo; KY.arDaily = arDaily; KY.arSeasonPrize = arSeasonPrize;
+  KY.levelUp = levelUp; KY.SETS = SETS; KY.setLv = setLv; KY.setMin = setMin; KY.QUESTS = QUESTS; KY.quest = quest; KY.questClaim = questClaim; KY.rwVal = rwVal; KY.DAILY = DAILY; KY.DAILY_ALL = DAILY_ALL; KY.dailies = dailies; KY.dailyClaim = dailyClaim; KY.DROP = DROP; KY.mileMul = mileMul; KY.TIERS = TIERS; KY.tierOf = tierOf; KY.AR_DAILY = AR_DAILY; KY.AR_SEASON = AR_SEASON; KY.dayNo = dayNo; KY.arDaily = arDaily; KY.arSeasonPrize = arSeasonPrize;
   KY.arenaTick = arenaTick; KY.arenaClaim = arenaClaim; KY.arenaRefresh = arenaRefresh; KY.arenaBattle = arenaBattle; KY.arenaEnd = arenaEnd; KY.kutFor = kutFor; KY.kutGain = kutGain; KY.rebirth = rebirth; KY.canStar = canStar; KY.starUp = starUp; KY.toggleTeam = toggleTeam; KY.summon = summon; KY.rng = rng;
   G.KY = KY;
   if (typeof module !== 'undefined' && module.exports) module.exports = KY;
