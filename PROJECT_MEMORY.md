@@ -484,3 +484,15 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 - **Kut eşiği:** `kutGain` artık tamamlanan rekoru (`maxWave−1`) kullanır; ilk doğuş Dalga 60 BİTİNCE. Kazanılmış Kut silinmez.
 - **Sayı güvenliği:** `KY.sane` Infinity/NaN'ı 1e300/0'a çeker (JSON null → ilerleme kaybı önlenir); sonsuz bedelde seviye alınmaz. `unit()` savaşın tohumlu rastgelesini kullanır (aynı tohum = aynı savaş). Kayıt `v:2`.
 - Denge (tests/kurtyolu-denge.mjs, aktif): 1 sa 60, 4 sa 90, 1 gün 210, 3 gün 270, 1 hafta 310, 2 hafta 350 (hedef 60/180/300; 1 gün biraz hızlı → paket 10'da). Artifact da güncellendi (resim yolu `./img/`).
+
+### 3.12 (6) Kurt Yolu: BEY (ana karakter)
+- Kullanıcı istedi: tek ana karakter, profil, eşya yuvaları, canavardan düşen ve yükseltilen eşyalar, beceriler, becerilere kitap (bosslardan nadir). (Paketteki "kahraman başına ekipman yok" kuralı kahramanlar için geçerli; ekipman yalnız Bey'de.)
+- Kayıt `st.bey` = { n, img, eq{slot:eşya}, bag[], demir, kit{beceri:adet}, sk{beceri:sv}, autoEq, uid, got, sal }. `beyNorm` eski kayda başlangıç kılıcıyla ekler, bozuk alanı onarır, bilinmeyen alanı silmez.
+- 8 yuva `KY.BSLOT`: Börk/Zırh (takım canı), Kılıç (takım saldırısı, Bey saldırısının ×3'ü), Kalkan (savunma), Çizme (hız), Kolye (Bey becerileri), Yüzük (kritik), Tozluk (akçe). Nitelik `KY.BQ` Sıradan/Nadir/Destansı/Efsanevi/Kutlu. Eşya seviyesi = düştüğü dalga.
+- Düşme `lootFor`: canavar %3 (eşya şansı bonusuyla), boss %30, Büyük Boss kesin; kitap boss %8, Büyük Boss %35, Dünya Boss'u kademesi %30. Çevrim dışı da (gerçek dalgalar + uzatılan sürede ~%3/kesim). Çanta 30; doluysa en zayıfı erir (demir). Otomatik kuşanma açık/kapalı.
+- Yükseltme sınırsız, hep tutar: demir (eritmeden) + akçe; her artı saldırı +%6, yüzde etkisi +%10. Eritme iade: nitelik demiri + harcanan demirin %70'i.
+- Savaşta sancak birimi (`u.bey`): `alive()` onu saymaz → hedef alınmaz, ölmez, yenilgiyi etkilemez. 2 sn'de bir vurur; beceriler bekleme süresiyle (`beyAct`). Akın, Kule, Zindan, Dünya Boss'u, çevrim dışı; Er Meydanı'nda gölge rakibe de ölçekli Bey (`o.bf`). Saldırı `beyAtk` = eşyalar × Kut × (1 + Hazine saldırısı × `P.beyT`).
+- Beceriler `KY.BSK`: Gök Kurt Oku (başta Sv1), Umay Duası, Tengri Kalkanı, Bozkurt Uluması, Ejder Kıran. Sv0→1 1 kitap, sonra Sv n→n+1 n kitap; her seviye +%15.
+- Ün (unvan) `beyRank`: Er/Alp/Batur/Tarhan/Yabgu/Kağan (kuşanılı nitelik×5 + artılar + beceri×3).
+- Arayüz: alt menüde 2. sekme "Bey" (`#v-bey`, simgesi Bey'in portresi), profil (ad + 6 portre), 4×2 yuva, yüzde özeti, beceriler + "Kitap bas", çanta (▲ = daha iyi), eşya penceresi (karşılaştır, yükselt, kuşan, erit). Akın akışında Bey eşyası/kitap bildirimi.
+- Denge: `P.beyA`=3, `P.beyT`=.6 → Bey hasar payı oyun boyu ~%10–25. İlerleme: 1 sa 60, 1 gün ~190, 1 hafta ~320.

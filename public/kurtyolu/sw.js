@@ -1,6 +1,6 @@
 /* Kurt Yolu: service worker (kapsamı yalnız /kurtyolu/). Sayfa önce ağdan, yoksa önbellekten; diğer dosyalar önbellekten + arka planda tazelenir. Kayda dokunmaz. */
-var CACHE = 'kurtyolu-v6';
-var CORE = ['./', './stil.css?v=5', './cekirdek.js?v=5', './oyun.js?v=6', './manifest.webmanifest', './ikon-192.png'];
+var CACHE = 'kurtyolu-v7';
+var CORE = ['./', './stil.css?v=6', './cekirdek.js?v=6', './oyun.js?v=7', './manifest.webmanifest', './ikon-192.png'];
 self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE).catch(function () {}); })); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('kurtyolu-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
