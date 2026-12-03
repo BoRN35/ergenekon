@@ -93,4 +93,37 @@ const dk = KY.dailies(dg).find(x => x.k === 'kill'); assert.ok(dk.done); assert.
 assert.equal(KY.dailyClaim(dg, 'all'), null, 'hepsi bitmeden sandık yok');
 KY.dailies(dg, T0 + 864e5); assert.equal(KY.dailies(dg, T0 + 864e5).find(x => x.k === 'kill').v, 0, 'günlük ertesi gün sıfırlanır');
 
+// hız: güç farkı büyükse hızlı, denkse yavaş; 5× rekor 10'dan sonra
+{
+  const s1 = KY.fresh(); s1.maxWave = 50; s1.heroes.kultigin.lv = 200; s1.heroes.bamsi.lv = 200; s1.heroes.korkut.lv = 200;
+  const Bf = KY.newBattle(s1, 5); assert.equal(KY.autoSpeed(s1, Bf), 5, 'çok güçlü: 5×');
+  const s2 = KY.fresh(); s2.wave = 40; s2.maxWave = 40; const Bs = KY.newBattle(s2, 5); assert.equal(KY.autoSpeed(s2, Bs), 1, 'zayıf: 1×');
+  const s3 = KY.fresh(); s3.heroes.kultigin.lv = 200; const B3 = KY.newBattle(s3, 5); assert.ok(KY.autoSpeed(s3, B3) <= 3, '5× rekor 10 öncesi kapalı');
+  const v = KY.vs(Bf, false); assert.ok(v.pct > 100 && v.me > v.foe);
+}
+// Büyük Boss: her 30. dalga, 45 sn, 5 eşya, 6 tuğ
+{
+  assert.ok(KY.isBig(30) && KY.isBig(60) && !KY.isBig(40));
+  const s = KY.fresh(); s.wave = 30; s.maxWave = 30; const B = KY.newBattle(s, 9);
+  assert.ok(B.big && B.lim === 45); const bb = B.u.find(u => u.big); assert.ok(bb && /^Büyük/.test(bb.n));
+  const L = KY.lootFor(s, B, bb); assert.equal(L.drops.length, 5); assert.ok(L.drops.every(d => d.q >= 1 && d.src === 'Büyük Boss'));
+  const t0 = s.tug; KY.waveEnd(s, true); assert.equal(s.tug - t0, 6);
+}
+// arena rakibinin eşyaları ve seviyesi görünür
+{
+  const s = KY.fresh(); s.items.kilic = { lv: 10, pt: 0 }; KY.arenaTick(s); const o = s.ar.opp[0];
+  assert.ok(o.items && typeof o.items.kilic === 'number');
+  const B = KY.arenaBattle(s, 0, 3); assert.ok(B.u.filter(u => u.side === 1).every(u => u.lv >= 1));
+}
+// kule, zindan, dünya boss'u, başarımlar
+{
+  const s = KY.fresh(); s.maxWave = 20; ['kultigin', 'bamsi', 'korkut'].forEach(k => s.heroes[k].lv = 300);
+  const K = KY.kuleBattle(s); while (!K.done) KY.step(K, .1); const kr = KY.kuleEnd(s, K); assert.ok(kr.won); assert.equal(s.kule.f, 2);
+  const a0 = s.akce, Z = KY.zdBattle(s, 'altin'); while (!Z.done) KY.step(Z, .1); const zr = KY.zdEnd(s, Z); assert.ok(zr.won && s.akce > a0); assert.equal(KY.zdLeft(s, 'altin'), 2);
+  const Z2 = KY.zdBattle(s, 'esya', 'alp'); while (!Z2.done) KY.step(Z2, .1); const z2 = KY.zdEnd(s, Z2); assert.ok(z2.won && Object.values(z2.items).reduce((a, b) => a + b, 0) >= 12);
+  const e = KY.ebState(s); assert.equal(e.left, 3); const E = KY.ebBattle(s); while (!E.done) KY.step(E, .1); assert.equal(E.done, 2, 'dünya boss’u ölmez'); const er = KY.ebEnd(s, E); assert.ok(er.dmg > 0); assert.equal(KY.ebState(s).left, 2);
+  s.kills = 150; const ac = KY.achList(s).find(a => a.k === 'kills'); assert.ok(ac.done); const t0 = s.tug; KY.achClaim(s, 'kills'); assert.equal(s.tug - t0, 1); assert.equal(KY.achClaim(s, 'kills'), null);
+  const N = KY.normalize(JSON.parse(JSON.stringify({ wave: 3, heroes: { mete: { lv: 2, st: 0, kart: 0 } }, team: ['mete'] }))); assert.equal(N.spd, 'oto');
+}
+
 console.log('kurtyolu: tamam');

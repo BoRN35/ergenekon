@@ -5,7 +5,7 @@
   'use strict';
   var KY = {};
   // denge katsayıları (testte ve simülasyonda değiştirilebilir)
-  var P = KY.P = { hLv: 1.08, cost0: 12, cost: 1.13, gold0: 2.5, gold: 1.07, foe: 1.095, fhp: 80, fatk: 14, drop: .4, mile: 1.3, bossTime: 30, waveTime: 60, kervan: .03, kutV: .03, kutE: 1.4 };
+  var P = KY.P = { hLv: 1.08, cost0: 12, cost: 1.13, gold0: 2.5, gold: 1.07, foe: 1.095, fhp: 80, fatk: 14, drop: .4, maxSpeed: 5, mile: 1.3, bossTime: 30, bigTime: 45, waveTime: 60, kervan: .03, kutV: .03, kutE: 1.4 };
 
   /* ---------- kahramanlar ---------- */
   // r: d = destansı, y = yiğit · ro: on = öncü, ak = akıncı, ok = okçu, kam = kam (şifacı)
@@ -85,7 +85,7 @@
     return {
       v: 1, akce: 30, tug: 10, wave: 1, maxWave: 1, auto: true, speed: 1, pity: 0, kills: 0, kps: 0,
       heroes: { kultigin: { lv: 1, st: 0, kart: 0 }, bamsi: { lv: 1, st: 0, kart: 0 }, korkut: { lv: 1, st: 0, kart: 0 } },
-      team: ['kultigin', 'bamsi', 'korkut'], items: {}, t: Date.now(), first10: false, kut: 0, rebirths: 0, ar: null, qi: 0, pulls: 0, lvups: 0, drops: 0, bosses: 0, dg: null
+      team: ['kultigin', 'bamsi', 'korkut'], items: {}, t: Date.now(), first10: false, kut: 0, rebirths: 0, ar: null, qi: 0, pulls: 0, lvups: 0, drops: 0, bosses: 0, dg: null, kule: null, zd: null, eb: null, ach: null, spd: 'oto'
     };
   }
   function normalize(st) {
@@ -132,21 +132,26 @@
   ];
   function foePool(w) { var top = Math.min(FOES.length - 1, 1 + Math.floor((w - 1) / 6)); return FOES.slice(Math.max(0, top - 3), top + 1); }
   function isBoss(w) { return w % 10 === 0; }
-  function waveFoes(w, rng) {
-    var pool = foePool(w), p = Math.pow(P.foe, w - 1), out = [];
-    function mk(f, mul, boss) {
-      var R = ROLE[f.ro];
-      return { n: f.n, img: f.img, ro: f.ro, boss: !!boss, hp: P.fhp * R.hp * p * mul.hp, atk: P.fatk * R.atk * p * mul.atk, def: 7 * R.def * p, spd: R.spd * 1.05 };
-    }
-    if (isBoss(w)) {
-      var bf = FOES[Math.min(FOES.length - 1, 2 + Math.floor(w / 10) * 2 - 1)] || FOES[FOES.length - 1];
-      out.push(mk(bf, { hp: 7, atk: 1.7 }, true));
+  // Büyük Boss: her 30 dalgada bir (30, 60, 90 …) dengeli duvar; 45 sn, 5 eşya, 6 tuğ
+  function isBig(w) { return w % 30 === 0; }
+  function mkFoe(f, w, mul, boss) {
+    var R = ROLE[f.ro], p = Math.pow(P.foe, w - 1);
+    return { n: f.n, img: f.img, ro: f.ro, boss: !!boss, hp: P.fhp * R.hp * p * mul.hp, atk: P.fatk * R.atk * p * mul.atk, def: 7 * R.def * p, spd: R.spd * 1.05 };
+  }
+  function bossFoe(w) { return FOES[Math.min(FOES.length - 1, 2 + Math.floor(w / 10) * 2 - 1)] || FOES[FOES.length - 1]; }
+  function waveFoes(w, rng, forceBoss) {
+    var pool = foePool(w), out = [];
+    function mk(f, mul, boss) { return mkFoe(f, w, mul, boss); }
+    if (forceBoss || (forceBoss !== false && isBoss(w))) {
+      var bf = bossFoe(w), big = isBig(w) && forceBoss !== true;
+      var bu = mk(bf, big ? { hp: 14, atk: 2.1 } : { hp: 7, atk: 1.7 }, true); if (big) { bu.big = true; bu.n = 'Büyük ' + bu.n; }
+      out.push(bu);
       out.push(mk(pool[0], { hp: 1, atk: 1 })); out.push(mk(pool[0], { hp: 1, atk: 1 }));
     } else {
       var n = 3 + Math.min(2, Math.floor(w / 8));
       for (var i = 0; i < n; i++) out.push(mk(pool[Math.floor(rng() * pool.length)], { hp: 1, atk: 1 }));
       // Altın Kervan: nadir, saldırmaz, 10 kat akçe ve kesin nadir eşya (Clicker Heroes'taki hazine sandığı gibi)
-      if (rng() < P.kervan) { var kv = mk({ n: 'Altın Kervan', img: 'kafile', ro: 'on' }, { hp: 1.5, atk: 0 }); kv.kervan = true; out[out.length - 1] = kv; }
+      if (forceBoss !== false && rng() < P.kervan) { var kv = mk({ n: 'Altın Kervan', img: 'kafile', ro: 'on' }, { hp: 1.5, atk: 0 }); kv.kervan = true; out[out.length - 1] = kv; }
     }
     return out;
   }
@@ -156,11 +161,11 @@
 
   /* ---------- ganimet ---------- */
   // Düşme oranları (açık tablo; Hazine'de gösterilir). q: [Sıradan, Nadir, Destansı]
-  var DROP = { foe: { n: 'Canavar', q: [.82, .155, .025] }, kervan: { n: 'Altın Kervan', q: [0, .8, .2] }, boss: { n: 'Boss (3 eşya)', q: [.25, .5, .25] } };
+  var DROP = { foe: { n: 'Canavar', q: [.82, .155, .025] }, kervan: { n: 'Altın Kervan', q: [0, .8, .2] }, boss: { n: 'Boss (3 eşya)', q: [.25, .5, .25] }, big: { n: 'Büyük Boss (5 eşya)', q: [0, .5, .5] } };
   function rollQ(R, q) { var x = R(); return x < q[2] ? 2 : x < q[2] + q[1] ? 1 : 0; }
   function rollDrops(R, w, foe, b, maxWave) {
     var list = unlocked(maxWave), out = [], boss = foe && foe.boss, kv = foe && foe.kervan;
-    var n = boss ? 3 : kv ? 1 : (R() < P.drop * (1 + b.loot) ? 1 : 0), tab = boss ? DROP.boss : kv ? DROP.kervan : DROP.foe;
+    var big = foe && foe.big, n = big ? 5 : boss ? 3 : kv ? 1 : (R() < P.drop * (1 + b.loot) ? 1 : 0), tab = big ? DROP.big : boss ? DROP.boss : kv ? DROP.kervan : DROP.foe;
     for (var i = 0; i < n; i++) { var qi = rollQ(R, tab.q); out.push({ k: list[Math.floor(R() * list.length)].k, q: qi, p: QUAL[qi].p }); }
     return out;
   }
@@ -171,10 +176,10 @@
     var R = rng(seed || (Date.now() & 0xffffffff)), b = bonus(st), us = [];
     st.team.forEach(function (k, i) {
       var h = HBY[k], s = heroStats(st, k, b);
-      us.push(unit(0, s, { k: k, n: h.n, img: h.img, ro: h.ro, sk: h.sk, slot: i, front: ROLE[h.ro].front }));
+      us.push(unit(0, s, { lv: st.heroes[k].lv, st: st.heroes[k].st, k: k, n: h.n, img: h.img, ro: h.ro, sk: h.sk, slot: i, front: ROLE[h.ro].front }));
     });
     waveFoes(st.wave, R).forEach(function (f, i) { us.push(unit(1, f, { slot: i, front: ROLE[f.ro].front || f.boss, sk: f.boss ? { n: 'Kükreme', t: 'aoe', v: 1.2 } : null })); });
-    return { R: R, u: us, t: 0, ev: [], done: 0, wave: st.wave, b: b, boss: isBoss(st.wave), lim: isBoss(st.wave) ? P.bossTime : P.waveTime };
+    return { R: R, u: us, t: 0, ev: [], done: 0, wave: st.wave, b: b, boss: isBoss(st.wave), big: isBig(st.wave), lim: isBig(st.wave) ? P.bigTime : isBoss(st.wave) ? P.bossTime : P.waveTime };
   }
   function alive(B, side) { return B.u.filter(function (x) { return x.alive && x.side === side; }); }
   function pickTarget(B, side) {
@@ -185,7 +190,7 @@
     var atk = a.atk * (1 + (a.bT > 0 ? a.bA : 0)) * mul, crit = B.R() < (a.side === 0 ? .05 + B.b.crit : .05 + (B.ob ? B.ob.crit : 0));
     var d = atk * atk / (atk + t.def) * (crit ? 1.6 : 1) * (0.92 + B.R() * 0.16);
     if (t.sh > 0) { var ab = Math.min(t.sh, d); t.sh -= ab; d -= ab; }
-    t.hp -= d; t.en = Math.min(100, t.en + 8);
+    if (t.inf) { t.dmg = (t.dmg || 0) + d; t.hp = t.max - t.dmg % t.max; } else t.hp -= d; t.en = Math.min(100, t.en + 8);
     B.ev.push({ t: 'hit', a: a, b: t, v: d, c: crit });
     if (t.hp <= 0 && t.alive) { t.alive = false; t.hp = 0; B.ev.push({ t: 'die', b: t }); }
   }
@@ -224,9 +229,9 @@
   }
   // Ölen düşman için ganimet (arayüz her 'die' olayında çağırır)
   function lootFor(st, B, foe) {
-    var b = B.b, g = goldPerKill(B.wave, b) * (foe.boss ? 12 : foe.kervan ? 10 : 1), drops = rollDrops(B.R, B.wave, foe, b, st.maxWave), ups = [];
+    var b = B.b, g = goldPerKill(B.wave, b) * (foe.big ? 30 : foe.boss ? 12 : foe.kervan ? 10 : 1), drops = rollDrops(B.R, B.wave, foe, b, st.maxWave), ups = [];
     st.akce += g; st.kills++;
-    drops.forEach(function (d) { var u = addItem(st, d.k, d.p); if (u) ups.push({ k: d.k, lv: st.items[d.k].lv }); });
+    drops.forEach(function (d) { var u = addItem(st, d.k, d.p); d.lv = st.items[d.k].lv; d.src = foe.big ? 'Büyük Boss' : foe.boss ? 'Boss' : foe.kervan ? 'Kervan' : foe.n; if (u) ups.push({ k: d.k, lv: d.lv }); });
     st.drops += drops.length; dAdd(st, 'kill', 1); dAdd(st, 'drop', drops.length); if (foe.boss) { st.bosses++; dAdd(st, 'boss', 1); }
     return { g: g, drops: drops, ups: ups };
   }
@@ -234,7 +239,7 @@
   function waveEnd(st, won) {
     var r = { tug: 0 };
     if (won) {
-      if (st.wave >= st.maxWave) { if (isBoss(st.wave)) r.tug = 3; else if (st.wave % 5 === 0) r.tug = 1; st.tug += r.tug; st.maxWave = st.wave + 1; }
+      if (st.wave >= st.maxWave) { if (isBig(st.wave)) r.tug = 6; else if (isBoss(st.wave)) r.tug = 3; else if (st.wave % 5 === 0) r.tug = 1; st.tug += r.tug; st.maxWave = st.wave + 1; }
       if (st.auto) st.wave++;
     } else { st.wave = Math.max(1, st.wave - 1); st.auto = false; }
     return r;
@@ -273,7 +278,8 @@
       function pw(L) { return keys.reduce(function (a, k, i) { return a + power(heroStats(st, k, b, { lv: L, st: sts[i] })); }, 0); }
       var lo = 1, hi = 4000; while (lo < hi) { var mid = (lo + hi) >> 1; if (pw(mid) < target) lo = mid + 1; else hi = mid; }
       var bn; do { bn = BOYS[Math.floor(R() * BOYS.length)]; } while (used[bn]); used[bn] = 1;
-      out.push({ n: bn + ' Gölgesi', pts: Math.max(0, Math.round(ar.pts + (j - 1) * 60 + (R() - .5) * 40)), heroes: keys.map(function (k, i) { return { k: k, lv: lo, st: sts[i] }; }), pow: Math.round(pw(lo)) });
+      var its = {}; unlocked(st.maxWave).forEach(function (it) { var x = st.items[it.k]; its[it.k] = Math.max(0, Math.round((x ? x.lv : 0) * f * (.75 + R() * .5))); });
+      out.push({ items: its, n: bn + ' Gölgesi', pts: Math.max(0, Math.round(ar.pts + (j - 1) * 60 + (R() - .5) * 40)), heroes: keys.map(function (k, i) { return { k: k, lv: lo, st: sts[i] }; }), pow: Math.round(pw(lo)) });
     });
     return out;
   }
@@ -296,9 +302,9 @@
     arenaTick(st); var ar = st.ar, o = ar.opp && ar.opp[idx]; if (!o || ar.left <= 0) return null;
     ar.left--;
     var R = rng(seed || (Date.now() & 0xffffffff)), b = bonus(st), us = [];
-    st.team.forEach(function (k, i) { var h = HBY[k]; us.push(unit(0, heroStats(st, k, b), { k: k, n: h.n, img: h.img, ro: h.ro, sk: h.sk, slot: i, front: ROLE[h.ro].front })); });
-    o.heroes.forEach(function (x, i) { var h = HBY[x.k]; us.push(unit(1, heroStats(st, x.k, b, x), { k: x.k, n: h.n, img: h.img, ro: h.ro, sk: h.sk, slot: i, front: ROLE[h.ro].front })); });
-    return { R: R, u: us, t: 0, ev: [], done: 0, wave: st.wave, b: b, ob: b, arena: idx, opp: o, lim: 45 };
+    st.team.forEach(function (k, i) { var h = HBY[k]; us.push(unit(0, heroStats(st, k, b), { lv: st.heroes[k].lv, st: st.heroes[k].st, k: k, n: h.n, img: h.img, ro: h.ro, sk: h.sk, slot: i, front: ROLE[h.ro].front })); });
+    o.heroes.forEach(function (x, i) { var h = HBY[x.k]; us.push(unit(1, heroStats(st, x.k, b, x), { lv: x.lv, st: x.st, k: x.k, n: h.n, img: h.img, ro: h.ro, sk: h.sk, slot: i, front: ROLE[h.ro].front })); });
+    return { R: R, u: us, t: 0, ev: [], done: 0, wave: st.wave, b: b, ob: b, arena: idx, opp: o, lim: 45, mode: 'arena' };
   }
   function arenaEnd(st, B) {
     var ar = st.ar, o = B.opp, won = B.done === 1, E = 1 / (1 + Math.pow(10, (o.pts - ar.pts) / 400));
@@ -359,7 +365,10 @@
     { k: 'drop', n: 'Eşya topla', need: 40, rw: { a: 60 } },
     { k: 'lv', n: 'Kahramana seviye kazandır', need: 20, rw: { tug: 1 } },
     { k: 'boss', n: 'Boss yen', need: 2, rw: { tug: 1 } },
-    { k: 'ar', n: 'Er Meydanı savaşı', need: 3, rw: { tug: 1 } }
+    { k: 'ar', n: 'Er Meydanı savaşı', need: 3, rw: { tug: 1 } },
+    { k: 'zd', n: 'Zindan geç', need: 3, rw: { a: 80 } },
+    { k: 'kule', n: 'Kulede kat çık', need: 1, rw: { tug: 1 } },
+    { k: 'eb', n: 'Dünya Boss’una saldır', need: 1, rw: { a: 80 } }
   ];
   var DAILY_ALL = { tug: 3 };
   function dCheck(st, now) { var d = dayNo(now); if (!st.dg || st.dg.day !== d) st.dg = { day: d, c: {}, got: {} }; return st.dg; }
@@ -371,6 +380,120 @@
     else { var q = L.filter(function (x) { return x.k === k; })[0]; if (!q || !q.done || q.got) return null; g.got[k] = 1; r = rwVal(st, q.rw); }
     st.tug += r.tug; st.akce += r.akce; return r;
   }
+
+  /* ---------- hız: elle 1-3×, rekor 10'dan sonra 5×; otomatik mod güç oranına göre ---------- */
+  function speedCap(st) { return st.maxWave >= 10 ? P.maxSpeed : 3; }
+  function foePower(B) { return B.u.filter(function (u) { return u.side === 1 && u.atk > 0; }).reduce(function (a, u) { return a + power(u); }, 0); }
+  function heroPower(B) { return B.u.filter(function (u) { return u.side === 0; }).reduce(function (a, u) { return a + power(u); }, 0); }
+  // Savaş karşılaştırması: tam güç (başlangıç) ve şimdiki güç (canlı, can oranıyla). pct: bizim üstünlüğümüz yüzde
+  function upow(u, live) { if (u.atk <= 0) return 0; if (u.max > 1e100) return power({ hp: u.base || 0, atk: u.atk, def: u.def }); var p = power({ hp: u.max, atk: u.atk, def: u.def }); return live ? (u.alive ? p * (.35 + .65 * u.hp / u.max) : 0) : p; }
+  function vs(B, live) {
+    var a = 0, e = 0; B.u.forEach(function (u) { if (u.side) e += upow(u, live); else a += upow(u, live); });
+    return { me: a, foe: e, pct: e > 0 ? Math.round((a / e - 1) * 100) : 999 };
+  }
+  function autoSpeed(st, B) {
+    var v = vs(B, true), r = v.foe > 0 ? v.me / v.foe : 9, sp = r < 1.15 ? 1 : r < 1.6 ? 2 : r < 2.5 ? 3 : r < 4 ? 4 : 5;
+    return Math.min(sp, speedCap(st));
+  }
+
+  /* ---------- meydan okumaları: ortak savaş kurucu ---------- */
+  function challengeBattle(st, foes, lim, extra) {
+    var R = rng(Date.now() & 0xffffffff), b = bonus(st), us = [];
+    st.team.forEach(function (k, i) { var h = HBY[k]; us.push(unit(0, heroStats(st, k, b), { lv: st.heroes[k].lv, st: st.heroes[k].st, k: k, n: h.n, img: h.img, ro: h.ro, sk: h.sk, slot: i, front: ROLE[h.ro].front })); });
+    foes.forEach(function (f, i) { us.push(unit(1, f, { slot: i, front: ROLE[f.ro].front || f.boss, sk: f.boss ? { n: 'Kükreme', t: 'aoe', v: 1.2 } : null })); });
+    var B = { R: R, u: us, t: 0, ev: [], done: 0, wave: st.wave, b: b, lim: lim };
+    for (var k in extra) B[k] = extra[k];
+    return B;
+  }
+  function rndItems(st, R, n, q, only) {
+    var list = only ? only.filter(function (k) { return IBY[k]; }) : unlocked(st.maxWave).map(function (x) { return x.k; }), out = {}, ups = 0;
+    for (var i = 0; i < n; i++) { var k = list[Math.floor(R() * list.length)], qi = rollQ(R, q); out[k] = (out[k] || 0) + QUAL[qi].p; }
+    Object.keys(out).forEach(function (k) { ups += addItem(st, k, out[k]); });
+    st.drops += n; dAdd(st, 'drop', n);
+    return { items: out, ups: ups };
+  }
+
+  /* ---------- Demir Dağ Kulesi: sonsuz kat, her kat bir kez ödül (AFK Arena'daki King's Tower gibi) ---------- */
+  function kuleWave(f) { return Math.round(4 + f * 2.6); }
+  function kuleBattle(st) {
+    st.kule = st.kule || { f: 1 }; var f = st.kule.f, w = kuleWave(f), R = rng(f * 977 + 13);
+    return challengeBattle(st, waveFoes(w, R, f % 5 === 0 ? true : false), 45, { mode: 'kule', floor: f, wave: w });
+  }
+  function kulePrize(st, f) { var w = kuleWave(f); return { akce: Math.floor(goldPerKill(w) * 25), tug: f % 5 === 0 ? 2 : 0, epic: f % 10 === 0 ? 2 : 0 }; }
+  function kuleEnd(st, B) {
+    if (B.done !== 1) return { won: false, floor: B.floor };
+    var p = kulePrize(st, B.floor), R = rng(B.floor * 31); st.akce += p.akce; st.tug += p.tug;
+    var it = p.epic ? rndItems(st, R, p.epic, [0, 0, 1]) : null;
+    st.kule.f = B.floor + 1; dAdd(st, 'kule', 1);
+    return { won: true, floor: B.floor, prize: p, items: it && it.items };
+  }
+
+  /* ---------- Zindanlar (çiftlik): günde 3 anahtar her biri, birikmez; yalnız kazanınca harcanır ---------- */
+  var ZINDAN = [
+    { k: 'altin', n: 'Altın Mağarası', d: 'Bol akçe', img: 'kafile' },
+    { k: 'esya', n: 'Demirci Ocağı', d: 'Seçtiğin takımdan 12 eşya', img: 'npc_demirci' },
+    { k: 'kart', n: 'Kurt Yaylası', d: 'Kahraman kartı (yıldız için)', img: 'canavar_01' }
+  ];
+  var ZD_KEYS = 3;
+  function zdState(st, now) { var d = dayNo(now); if (!st.zd || st.zd.day !== d) st.zd = { day: d, used: {} }; return st.zd; }
+  function zdLeft(st, k) { return ZD_KEYS - (zdState(st).used[k] || 0); }
+  function zdWave(st) { return Math.max(3, st.maxWave - 4); }
+  function zdBattle(st, k, set) {
+    if (zdLeft(st, k) <= 0) return null; var w = zdWave(st), R = rng(Date.now() & 0xffff);
+    return challengeBattle(st, waveFoes(w, R, true), 40, { mode: 'zd', zk: k, set: set, wave: w });
+  }
+  function zdEnd(st, B) {
+    if (B.done !== 1) return { won: false, zk: B.zk };
+    var z = zdState(st); z.used[B.zk] = (z.used[B.zk] || 0) + 1; dAdd(st, 'zd', 1);
+    var R = rng(Date.now() & 0xffff), r = { won: true, zk: B.zk };
+    if (B.zk === 'altin') { r.akce = Math.floor(goldPerKill(B.wave, bonus(st)) * 150); st.akce += r.akce; }
+    else if (B.zk === 'esya') { var S = SETS.filter(function (x) { return x.k === B.set; })[0] || SETS[0]; var it = rndItems(st, R, 12, [.6, .3, .1], S.it.filter(function (k) { return st.maxWave >= IBY[k].u; }).length ? S.it.filter(function (k) { return st.maxWave >= IBY[k].u; }) : null); r.items = it.items; r.ups = it.ups; }
+    else { var own = Object.keys(st.heroes), team = st.team, got = {}; for (var i = 0; i < 3; i++) { var k = R() < .6 ? team[Math.floor(R() * team.length)] : own[Math.floor(R() * own.length)]; st.heroes[k].kart++; got[k] = (got[k] || 0) + 1; } r.cards = got; }
+    return r;
+  }
+
+  /* ---------- Dünya Boss'u: haftalık etkinlik. Günde 3 saldırı (birikmez), 30 sn; toplam hasar kademeleri ödül verir ---------- */
+  var EBOSS = [{ n: 'Erlik Han', img: 'canavar_12', ro: 'ak' }, { n: 'Evren Ejderi', img: 'canavar_09', ro: 'ak' }, { n: 'Tepegöz', img: 'canavar_07', ro: 'on' }, { n: 'Buz Devi', img: 'canavar_06', ro: 'on' }];
+  var EB_TIERS = [1, 3, 8, 20, 50, 120, 300, 800], EB_DAILY = 3;
+  function ebState(st, now) {
+    var d = dayNo(now), wk = Math.floor(d / 7);
+    if (!st.eb || st.eb.wk !== wk) { var w = Math.max(10, st.maxWave); st.eb = { wk: wk, base: mkFoe(FOES[0], w, { hp: 7, atk: 1 }, true).hp, tot: 0, best: 0, got: 0, day: d, left: EB_DAILY }; }
+    if (st.eb.day !== d) { st.eb.day = d; st.eb.left = EB_DAILY; }
+    return st.eb;
+  }
+  function ebBoss(now) { return EBOSS[Math.floor(dayNo(now) / 7) % EBOSS.length]; }
+  function ebPrize(i) { return { tug: 2 + i, epic: 1 + Math.floor(i / 2) }; }
+  function ebBattle(st) {
+    var e = ebState(st); if (e.left <= 0) return null; e.left--;
+    var bf = ebBoss(), f = mkFoe(bf, Math.max(10, st.maxWave), { hp: 1, atk: 1.4 }, true);
+    f.base = f.hp; f.inf = true; f.n = bf.n;
+    var R = rng(Date.now() & 0xffff), mins = waveFoes(Math.max(3, st.maxWave - 5), R, false).slice(0, 2);
+    var B = challengeBattle(st, [f].concat(mins), 30, { mode: 'eb' }); B.eboss = B.u.filter(function (u) { return u.side === 1 && u.boss; })[0];
+    return B;
+  }
+  function ebDamage(B) { var u = B.eboss; return u ? u.dmg || 0 : 0; }
+  function ebEnd(st, B) {
+    var e = ebState(st), dmg = ebDamage(B); e.tot += dmg; e.best = Math.max(e.best, dmg); dAdd(st, 'eb', 1);
+    var R = rng(Date.now() & 0xffff), got = [];
+    while (e.got < EB_TIERS.length && e.tot >= e.base * EB_TIERS[e.got]) { var p = ebPrize(e.got); st.tug += p.tug; rndItems(st, R, p.epic, [0, 0, 1]); got.push(p); e.got++; }
+    return { dmg: dmg, tot: e.tot, got: got };
+  }
+
+  /* ---------- Başarımlar: sınırsız kademeler ---------- */
+  var ACH = [
+    { k: 'kills', n: 'Canavar Avcısı', v: function (s) { return s.kills; }, t: function (i) { return 100 * Math.pow(5, i); } },
+    { k: 'drops', n: 'Ganimetçi', v: function (s) { return s.drops; }, t: function (i) { return 50 * Math.pow(4, i); } },
+    { k: 'wave', n: 'Yol Açan', v: function (s) { return s.maxWave - 1; }, t: function (i) { return i < 3 ? [10, 25, 50][i] : 50 + (i - 2) * 50; } },
+    { k: 'lv', n: 'Usta Eğitmen', v: function (s) { return s.lvups; }, t: function (i) { return 50 * Math.pow(4, i); } },
+    { k: 'boss', n: 'Boss Yıkan', v: function (s) { return s.bosses; }, t: function (i) { return 3 * Math.pow(3, i); } },
+    { k: 'items', n: 'Hazinedar', v: totItems, t: function (i) { return 10 * Math.pow(3, i); } },
+    { k: 'arena', n: 'Er Meydanı Yiğidi', v: function (s) { return s.ar ? s.ar.w : 0; }, t: function (i) { return 3 * Math.pow(3, i); } },
+    { k: 'kule', n: 'Kule Fatihi', v: function (s) { return s.kule ? s.kule.f - 1 : 0; }, t: function (i) { return 5 + i * 10; } },
+    { k: 'pulls', n: 'Kurultay Başı', v: function (s) { return s.pulls; }, t: function (i) { return 10 * Math.pow(3, i); } },
+    { k: 'reb', n: 'Yeniden Doğan', v: function (s) { return s.rebirths || 0; }, t: function (i) { return [1, 3, 6, 10][i] || 10 + (i - 3) * 5; } }
+  ];
+  function achList(st) { st.ach = st.ach || {}; return ACH.map(function (a) { var i = st.ach[a.k] || 0, need = a.t(i), v = a.v(st); return { k: a.k, n: a.n, i: i, need: need, v: Math.min(v, need), done: v >= need, rw: { tug: 1 + Math.min(i, 5) } }; }); }
+  function achClaim(st, k) { var a = achList(st).filter(function (x) { return x.k === k; })[0]; if (!a || !a.done) return null; st.ach[k] = a.i + 1; st.tug += a.rw.tug; return a.rw; }
 
   /* ---------- kahraman işlemleri ---------- */
   function levelUp(st, k) { var o = st.heroes[k]; if (!o) return false; var c = lvCost(o.lv); if (st.akce < c) return false; st.akce -= c; o.lv++; st.lvups++; dAdd(st, 'lv', 1); return true; }
@@ -404,7 +527,7 @@
   KY.fresh = fresh; KY.normalize = normalize; KY.bonus = bonus; KY.heroStats = heroStats; KY.power = power; KY.teamPower = teamPower;
   KY.lvCost = lvCost; KY.goldPerKill = goldPerKill; KY.itemNeed = itemNeed; KY.addItem = addItem; KY.unlocked = unlocked; KY.isBoss = isBoss;
   KY.newBattle = newBattle; KY.step = step; KY.lootFor = lootFor; KY.waveEnd = waveEnd; KY.offline = offline; KY.alive = alive;
-  KY.levelUp = levelUp; KY.SETS = SETS; KY.setLv = setLv; KY.setMin = setMin; KY.QUESTS = QUESTS; KY.quest = quest; KY.questClaim = questClaim; KY.rwVal = rwVal; KY.DAILY = DAILY; KY.DAILY_ALL = DAILY_ALL; KY.dailies = dailies; KY.dailyClaim = dailyClaim; KY.DROP = DROP; KY.mileMul = mileMul; KY.TIERS = TIERS; KY.tierOf = tierOf; KY.AR_DAILY = AR_DAILY; KY.AR_SEASON = AR_SEASON; KY.dayNo = dayNo; KY.arDaily = arDaily; KY.arSeasonPrize = arSeasonPrize;
+  KY.levelUp = levelUp; KY.speedCap = speedCap; KY.autoSpeed = autoSpeed; KY.kuleBattle = kuleBattle; KY.kuleEnd = kuleEnd; KY.kulePrize = kulePrize; KY.kuleWave = kuleWave; KY.ZINDAN = ZINDAN; KY.ZD_KEYS = ZD_KEYS; KY.zdLeft = zdLeft; KY.zdWave = zdWave; KY.zdBattle = zdBattle; KY.zdEnd = zdEnd; KY.EBOSS = EBOSS; KY.EB_TIERS = EB_TIERS; KY.EB_DAILY = EB_DAILY; KY.ebState = ebState; KY.ebBoss = ebBoss; KY.ebPrize = ebPrize; KY.ebBattle = ebBattle; KY.ebDamage = ebDamage; KY.ebEnd = ebEnd; KY.ACH = ACH; KY.achList = achList; KY.achClaim = achClaim; KY.mkFoe = mkFoe; KY.vs = vs; KY.isBig = isBig; KY.heroPower = heroPower; KY.foePower = foePower; KY.SETS = SETS; KY.setLv = setLv; KY.setMin = setMin; KY.QUESTS = QUESTS; KY.quest = quest; KY.questClaim = questClaim; KY.rwVal = rwVal; KY.DAILY = DAILY; KY.DAILY_ALL = DAILY_ALL; KY.dailies = dailies; KY.dailyClaim = dailyClaim; KY.DROP = DROP; KY.mileMul = mileMul; KY.TIERS = TIERS; KY.tierOf = tierOf; KY.AR_DAILY = AR_DAILY; KY.AR_SEASON = AR_SEASON; KY.dayNo = dayNo; KY.arDaily = arDaily; KY.arSeasonPrize = arSeasonPrize;
   KY.arenaTick = arenaTick; KY.arenaClaim = arenaClaim; KY.arenaRefresh = arenaRefresh; KY.arenaBattle = arenaBattle; KY.arenaEnd = arenaEnd; KY.kutFor = kutFor; KY.kutGain = kutGain; KY.rebirth = rebirth; KY.canStar = canStar; KY.starUp = starUp; KY.toggleTeam = toggleTeam; KY.summon = summon; KY.rng = rng;
   G.KY = KY;
   if (typeof module !== 'undefined' && module.exports) module.exports = KY;

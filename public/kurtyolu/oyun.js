@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var KY = window.KY, D = document, W = window;
-  var st, B = null, gap = 0, view = 'akin', hazNew = 0, killT = [], sess0 = Date.now(), lastHidden = 0;
+  var st, B = null, gap = 0, view = 'akin', hazNew = 0, killT = [], sess0 = Date.now(), lastHidden = 0, curSpd = 1, spdT = 0, simK = 0, simT = 0, meyTab = 'ar';
 
   /* ---------- yardımcılar ---------- */
   var SUF = ['', 'B', 'Mn', 'Mr', 'Tn', 'Ka', 'Kn'];
@@ -49,7 +49,7 @@
   }
   function save() {
     var now = Date.now(); killT = killT.filter(function (t) { return now - t < 180000; });
-    var win = Math.min(180, (now - sess0) / 1000); if (win > 30) st.kps = killT.length / win;
+    if (simT > 30) { st.kps = simK / simT; if (simT > 240) { simK /= 2; simT /= 2; } } // çevrim dışı hız 1× sayılır
     st.t = now; try { localStorage.setItem(KY.KEY, JSON.stringify(st)); } catch (e) {}
   }
   function awayReport(secs) {
@@ -217,19 +217,19 @@
         if (e.a.side === 0 || e.c) txt(e.b.x + (Math.random() - .5) * 16, e.b.y - e.b.r * .6, nf(e.v), e.c ? '#e0913a' : (e.a.side ? '#f3d0c4' : '#fff'), e.c ? 19 : 14);
       } else if (e.t === 'heal' && e.v >= 1) { FX.push({ k: 'heal', b: e.b, t: 0, d: .5 }); txt(e.b.x, e.b.y - e.b.r * .4, '+' + nf(e.v), '#7fe0d6', 13); }
       else if (e.t === 'sk') { txt(e.a.x, e.a.y - e.a.r - 8, e.n, '#f2d58e', 15, 1.2); if (e.a.sk && e.a.sk.t === 'aoe') FX.push({ k: 'aoe', side: e.a.side, t: 0, d: .45 }); buzz(5); }
-      else if (e.t === 'die' && e.b.side === 1 && B.arena == null) {
-        var L = KY.lootFor(st, B, e.b); killT.push(Date.now());
+      else if (e.t === 'die' && e.b.side === 1 && !B.mode) {
+        var L = KY.lootFor(st, B, e.b); killT.push(Date.now()); simK++;
         txt(e.b.x, e.b.y - e.b.r - 4, '+' + nf(L.g), '#e8c66a', e.b.kervan ? 19 : 13, e.b.kervan ? 1.4 : 1);
         if (e.b.kervan) feed('<span class="up"><i class="ic-akce"></i><b>Altın Kervan</b> ×10</span>');
         SES.akce += L.g;
-        L.drops.forEach(function (d, i) { SES.n++; var o = SES.by[d.k] || (SES.by[d.k] = [0, 0, 0]); o[d.q]++; hazDrops++; ground(d, e.b, i, L.drops.length); feedDrop(d); });
+        L.drops.forEach(function (d, i) { SES.log.unshift(d); if (SES.log.length > 60) SES.log.pop(); SES.n++; var o = SES.by[d.k] || (SES.by[d.k] = [0, 0, 0]); o[d.q]++; hazDrops++; ground(d, e.b, i, L.drops.length); feedDrop(d); });
         L.ups.forEach(function (u) { hazNew++; feed('<span class="up lvup">' + isvg(u.k, 24) + '<b>' + KY.IBY[u.k].n + ' Sv ' + u.lv + '</b><small>seviye atladı</small></span>', 3500); buzz(12); });
       }
     });
     B.ev.length = 0;
   }
   /* yere düşen eşya: canavardan sıçrar, yerde parlar, adı yazar, sonra Hazine'ye uçar */
-  var QN = ['Sıradan', 'Nadir', 'Destansı'], QC = ['#d9d9e6', '#3fb8af', '#e8c66a'], SES = { n: 0, by: {}, akce: 0 }, hazDrops = 0;
+  var QN = ['Sıradan', 'Nadir', 'Destansı'], QC = ['#d9d9e6', '#3fb8af', '#e8c66a'], SES = { n: 0, by: {}, akce: 0, log: [] }, hazDrops = 0;
   function ground(d, foe, i, n) {
     if (D.hidden || view !== 'akin') return;
     var sp = (i - (n - 1) / 2) * 34 + (Math.random() - .5) * 14;
@@ -243,7 +243,7 @@
   }
   var flying = 0;
   function fly(d, foe) {
-    if (D.hidden || flying > 8 || view !== 'akin') return;
+    if (D.hidden || flying > 8 || view !== 'akin' || !$('sheet').hidden) return;
     var r = cv.getBoundingClientRect(), t = D.querySelector('#nav [data-v="haz"] img').getBoundingClientRect();
     var el = D.createElement('img'); el.className = 'fly q' + d.q; el.src = iurl(d.k); el.alt = '';
     el.style.left = (r.left + foe.x - 14) + 'px'; el.style.top = (r.top + foe.y - 14) + 'px'; D.body.appendChild(el); flying++;
@@ -256,16 +256,75 @@
     while (f.children.length > 5) f.lastChild.remove();
     d.__to = fadeLater(d, ms || 2600); return d;
   }
+  function effSpd() {
+    var cap = KY.speedCap(st), m = st.spd == null ? 'oto' : st.spd;
+    if (m === 'oto') return B ? KY.autoSpeed(st, B) : 1;
+    return Math.min(+m || 1, cap);
+  }
+  var SPD = ['oto', 1, 2, 3, 5];
+  function nextSpd() { var i = SPD.indexOf(st.spd == null ? 'oto' : st.spd), cap = KY.speedCap(st); do { i = (i + 1) % SPD.length; } while (SPD[i] !== 'oto' && SPD[i] > cap); return SPD[i]; }
+  /* meydan okumaları bitince sonuç */
+  function modeEnd() {
+    var m = B.mode, Bx = B;
+    if (m === 'arena') { var ar = KY.arenaEnd(st, Bx); arResult(ar, Bx.opp); }
+    else if (m === 'kule') { var k = KY.kuleEnd(st, Bx); resSheet(k.won ? 'Kat ' + k.floor + ' geçildi' : 'Kat ' + k.floor + ' geçilemedi', k.won ? prizeHtml({ akce: k.prize.akce, tug: k.prize.tug, items: k.items }) : '<p class="mut">Güçlen, sonra tekrar dene. Kule hakkı sınırsızdır.</p>', 'kule', k.won); }
+    else if (m === 'zd') { var z = KY.zdEnd(st, Bx), zn = KY.ZINDAN.filter(function (x) { return x.k === z.zk; })[0].n; resSheet(z.won ? zn + ' temizlendi' : zn + ' geçilemedi', z.won ? prizeHtml({ akce: z.akce, items: z.items, cards: z.cards }) : '<p class="mut">Anahtar harcanmadı. Güçlenip tekrar dene.</p>', 'zd', z.won); }
+    else if (m === 'eb') { var e = KY.ebEnd(st, Bx); resSheet(KY.ebBoss().n + ': ' + nf(e.dmg) + ' hasar', '<div class="away"><div><b>' + nf(e.dmg) + '</b><small>bu saldırı</small></div><div><b>' + nf(e.tot) + '</b><small>haftalık toplam</small></div></div>' + (e.got.length ? '<p class="gold c">' + e.got.length + ' ödül kademesi açıldı: +' + e.got.reduce(function (a, p) { return a + p.tug; }, 0) + ' tuğ, ' + e.got.reduce(function (a, p) { return a + p.epic; }, 0) + ' destansı eşya</p>' : ''), 'eb', true); }
+    save(); startWave(); refresh();
+  }
+  function prizeHtml(p) {
+    var h = '<div class="prz">';
+    if (p.akce) h += '<span class="chip"><i class="ic-akce"></i><b>+' + nf(p.akce) + '</b></span>';
+    if (p.tug) h += '<span class="chip"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>+' + p.tug + '</b></span>';
+    if (p.items) Object.keys(p.items).forEach(function (k) { h += '<span class="chip" data-it="' + k + '">' + isvg(k, 22) + '<b>' + KY.IBY[k].n + ' +' + p.items[k] + '</b></span>'; });
+    if (p.cards) Object.keys(p.cards).forEach(function (k) { h += '<span class="chip">' + hpic(k, 24) + '<b>' + KY.HBY[k].n + ' +' + p.cards[k] + ' kart</b></span>'; });
+    return h + '</div>';
+  }
+  function resSheet(t, body, tab, won) {
+    if (won) buzz([15, 30, 15]);
+    sheet('<h2>' + t + '</h2>' + body + '<div class="row2"><button type="button" class="big ghost" data-close>Akın’a dön</button><button type="button" class="big" data-mt="' + tab + '">Tekrar</button></div>');
+  }
+  /* EK-1: savaşta karşı tarafı ve yüzde farkı göster */
+  function vsPill() {
+    var el = $('vs'); if (!B) { el.hidden = true; return; } el.hidden = false;
+    if (B.mode === 'eb') { setT(el, '<b>Hasar ' + nf(KY.ebDamage(B)) + '</b>'); el.className = 'mid'; return; }
+    var v = KY.vs(B, false), p = v.pct;
+    el.className = p >= 15 ? 'up' : p > -15 ? 'mid' : 'dn';
+    setT(el, '<i>⚔</i><b>' + pctTxt(v.me, v.foe) + '</b><small>' + (p >= 15 ? 'sen güçlüsün' : p > -15 ? 'denk' : 'rakip güçlü') + '</small>');
+  }
+  function urow(u) {
+    var p = KY.power({ hp: u.max > 1e100 ? u.base : u.max, atk: u.atk, def: u.def }), pic = u.k ? hpic(u.k, 40) : '<span class="pic foe" style="width:40px;height:40px"><img src="' + imgSrc(u.img) + '" alt=""></span>';
+    var lv = u.k ? 'Sv ' + u.lv + (u.st ? ' · ' + u.st + '★' : '') : (u.big ? 'Büyük Boss' : u.boss ? 'Boss' : u.kervan ? 'Kervan' : 'Dalga ' + B.wave);
+    return '<div class="vu' + (u.alive ? '' : ' dead') + '">' + pic + '<div><b>' + esc(u.n) + '</b><small>' + lv + '</small><small class="mut">Can ' + nf(u.max > 1e100 ? u.base : u.max) + ' · Saldırı ' + nf(u.atk) + ' · Savunma ' + nf(u.def) + '</small></div><em>' + nf(p) + '</em></div>';
+  }
+  function pctTxt(a, b) { if (!b) return a ? '+∞' : '='; var p = Math.round((a / b - 1) * 100); return (p >= 0 ? '+%' : '−%') + (Math.abs(p) >= 1000 ? nf(Math.abs(p)) : Math.abs(p)); }
+  function vsSheet() {
+    if (!B) return; var v = KY.vs(B, false), lv = KY.vs(B, true), me = B.u.filter(function (u) { return !u.side; }), fo = B.u.filter(function (u) { return u.side; });
+    var title = B.mode === 'arena' ? esc(B.opp.n) : B.mode === 'kule' ? 'Kule Katı ' + B.floor : B.mode === 'zd' ? 'Zindan' : B.mode === 'eb' ? KY.ebBoss().n : (B.big ? 'Büyük Boss · ' : B.boss ? 'Boss · ' : '') + 'Dalga ' + B.wave;
+    var h = '<h2>Güç karşılaştırması</h2><p class="mut">' + title + '</p><div class="vsbar"><div><small>Senin takım</small><b>' + nf(v.me) + '</b></div><div class="' + (v.pct >= 15 ? 'up' : v.pct > -15 ? 'mid' : 'dn') + '"><b>' + pctTxt(v.me, v.foe) + '</b><small>şimdi ' + pctTxt(lv.me, lv.foe) + '</small></div><div><small>Karşı taraf</small><b>' + nf(v.foe) + '</b></div></div>';
+    h += '<div class="vcols"><div><h3 class="sub">Seninkiler</h3>' + me.map(urow).join('') + '</div><div><h3 class="sub">Karşı taraf</h3>' + fo.map(urow).join('') + '</div></div>';
+    if (B.mode === 'arena') {
+      var oi = B.opp.items || {};
+      h += '<h3 class="sub">Eşyalar: sen / rakip</h3><div class="vit">' + KY.ITEMS.filter(function (it) { return st.maxWave >= it.u; }).map(function (it) {
+        var a = st.items[it.k] ? st.items[it.k].lv : 0, b = oi[it.k] != null ? oi[it.k] : '?', d = typeof b === 'number' ? pctTxt(a, b) : '';
+        return '<span>' + isvg(it.k, 24) + '<b>' + a + ' / ' + b + '</b><small class="' + (typeof b === 'number' && a >= b ? 'pos' : 'neg') + '">' + d + '</small></span>';
+      }).join('') + '</div><p class="mut sm">Gölge boy, senin eşyalarının benzerini taşır (gerçek oyuncu değil).</p>';
+    } else if (!B.mode) {
+      h += '<h3 class="sub">Düşürebilecekleri</h3><div class="vit">' + KY.unlocked(st.maxWave).map(function (it) { var x = st.items[it.k]; return '<span data-it="' + it.k + '">' + isvg(it.k, 24) + '<b>Sv ' + (x ? x.lv : 0) + '</b><small>' + it.t + '</small></span>'; }).join('') + '</div><p class="mut sm">Canavar %' + Math.round(KY.P.drop * 100) + ' · Boss 3 eşya · Büyük Boss 5 eşya (yarısı destansı)</p>';
+    }
+    sheet(h + '<button type="button" class="big ghost" data-close>Kapat</button>');
+  }
   var acc = 0, last = 0, hudT = 0;
   function frame(ts) {
     var dt = Math.min(.1, (ts - (last || ts)) / 1000); last = ts;
     if (B) {
-      acc += dt * (st.speed || 1);
+      spdT -= dt; if (spdT <= 0) { spdT = .5; curSpd = effSpd(); }
+      acc += dt * (B.mode ? Math.min(curSpd, 2) : curSpd);
       while (acc >= .05) {
         acc -= .05;
-        if (B.done && B.arena != null) { gap += .05; if (gap > .9) { gap = 0; var ar = KY.arenaEnd(st, B); arResult(ar, B.opp); save(); startWave(); } }
-        else if (B.done) { gap += .05; if (gap > .9) { gap = 0; var won = B.done === 1, w0 = st.wave, r = KY.waveEnd(st, won); if (r.tug) feed('<span class="up"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>+' + r.tug + ' tuğ</b></span>'); if (!won) toast(B.boss && B.t >= B.lim ? 'Boss 30 saniyede yenilmedi. Güçlen, sonra İlerle’ye bas.' : 'Dalga ' + w0 + ' çok güçlü. Kahramanlarını güçlendir, sonra İlerle’ye bas.'); save(); startWave(); } }
-        else { KY.step(B, .05); onEvents(); }
+        if (B.done && B.mode) { gap += .05; if (gap > .9) { gap = 0; modeEnd(); } }
+        else if (B.done) { gap += .05; if (gap > .9) { gap = 0; var won = B.done === 1, w0 = st.wave, r = KY.waveEnd(st, won); if (r.tug) feed('<span class="up"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>+' + r.tug + ' tuğ</b></span>'); if (won && B.big) { toast('Büyük Boss yıkıldı: +' + r.tug + ' tuğ, 5 eşya!'); buzz([30, 50, 30]); } if (!won) toast(B.big ? 'Büyük Boss duvarı: ' + KY.P.bigTime + ' saniyede yıkılmadı. Eşya topla, seviye at, tekrar dene.' : B.boss && B.t >= B.lim ? 'Boss 30 saniyede yenilmedi. Güçlen, sonra İlerle’ye bas.' : 'Dalga ' + w0 + ' çok güçlü. Kahramanlarını güçlendir, sonra İlerle’ye bas.'); save(); startWave(); } }
+        else { KY.step(B, .05); if (!B.mode) simT += .05; onEvents(); }
       }
     }
     draw(dt);
@@ -286,13 +345,15 @@
   function renderTop() {
     renderQuest();
     setT($('r-akce').querySelector('b'), nf(st.akce)); setT($('r-tug').querySelector('b'), nf(st.tug)); setT($('r-guc').querySelector('b'), nf(KY.teamPower(st)));
-    if (B && B.arena != null) setT($('wave'), '<b>Er Meydanı</b><small>' + esc(B.opp.n) + ' · ' + Math.max(0, Math.ceil(B.lim - B.t)) + ' sn</small>');
-    else setT($('wave'), '<b>' + (KY.isBoss(st.wave) ? 'Boss · ' : '') + 'Dalga ' + st.wave + '</b><small>' + (B && B.boss && !B.done ? '⏳ ' + Math.max(0, Math.ceil(B.lim - B.t)) + ' sn' : 'En ileri: ' + Math.max(st.wave, st.maxWave - 1)) + '</small>');
+    var sec = B ? Math.max(0, Math.ceil(B.lim - B.t)) + ' sn' : '';
+    if (B && B.mode) setT($('wave'), '<b>' + (B.mode === 'arena' ? 'Er Meydanı' : B.mode === 'kule' ? 'Kule · Kat ' + B.floor : B.mode === 'zd' ? 'Zindan' : 'Dünya Boss’u') + '</b><small>' + (B.mode === 'arena' ? esc(B.opp.n) + ' · ' : '') + sec + '</small>');
+    else { var nb = Math.ceil(st.wave / 30) * 30; setT($('wave'), '<b>' + (KY.isBig(st.wave) ? 'Büyük Boss · ' : KY.isBoss(st.wave) ? 'Boss · ' : '') + 'Dalga ' + st.wave + '</b><small>' + (B && B.boss && !B.done ? '⏳ ' + sec : 'Büyük Boss: ' + nb + ' · Rekor ' + Math.max(st.wave, st.maxWave - 1)) + '</small>'); }
+    vsPill();
     setT($('b-auto'), st.auto ? '<i>▶</i>İlerliyor' : '<i>⟳</i>Burada kal');
     $('b-auto').classList.toggle('on', !!st.auto);
-    setT($('b-hiz'), (st.speed || 1) + '×');
+    var sm = st.spd == null ? 'oto' : st.spd; setT($('b-hiz'), sm === 'oto' ? '<small>Oto</small>' + curSpd + '×' : curSpd + '×'); $('b-hiz').classList.toggle('on', sm === 'oto');
     var star = Object.keys(st.heroes).some(function (k) { return KY.canStar(st, k); });
-    badge('kah', star ? '★' : ''); badge('haz', hazDrops ? (hazDrops > 99 ? '99+' : String(hazDrops)) : ''); badge('kur', st.tug >= 10 ? '10' : KY.kutGain(st) > 0 ? '☽' : ''); var ar = st.ar; badge('mey', ar && (ar.left > 0 || ar.claimed !== KY.dayNo()) ? String(ar.left || '★') : '');
+    badge('kah', star ? '★' : ''); badge('haz', hazDrops ? (hazDrops > 99 ? '99+' : String(hazDrops)) : ''); badge('kur', st.tug >= 10 ? '10' : KY.kutGain(st) > 0 ? '☽' : ''); var ar = st.ar; badge('mey', (ar && (ar.left > 0 || ar.claimed !== KY.dayNo())) || KY.ebState(st).left > 0 || KY.ZINDAN.some(function (z) { return KY.zdLeft(st, z.k) > 0; }) ? '★' : '');
   }
   function badge(v, t) { var e = D.querySelector('#nav [data-v="' + v + '"] em'); if (!e) return; e.hidden = !t; setT(e, t); }
 
@@ -362,7 +423,9 @@
     sheet('<div class="hd"><span class="ii big">' + isvg(k, 72) + '</span><div><h2>' + it.n + '</h2><p class="gold">Sv ' + x.lv + ' · ' + it.t + ' +%' + cur + '</p><p class="mut">Her seviye +%' + per + ', sınırı yok.</p></div></div>' +
       '<div class="it"><div><b>Sıradaki seviye</b><u><i style="width:' + Math.min(100, x.pt / need * 100).toFixed(0) + '%"></i></u><small class="mut">' + x.pt + '/' + need + ' yığın · Sıradan 1, Nadir 4, Destansı 15 yığın sayar</small></div></div>' +
       '<p><b>Nereden düşer:</b> Dalga ' + it.u + '’ten sonra bütün canavarlardan (%' + Math.round(KY.P.drop * 100) + ' şans), boss’tan 3 eşya, Altın Kervan’dan kesin nadir ya da destansı.</p>' +
-      (sets.length ? '<p><b>Takımı:</b> ' + sets.map(function (S) { return S.n; }).join(', ') + '</p>' : '') + '<button type="button" class="big ghost" data-close>Kapat</button>');
+      (sets.length ? '<p><b>Takımı:</b> ' + sets.map(function (S) { return S.n; }).join(', ') + '</p>' : '') +
+      (function () { var L = SES.log.filter(function (d) { return d.k === k; }).slice(0, 8); return L.length ? '<h3 class="sub">Bu oturumda düşenler</h3><div class="prz">' + L.map(function (d) { return '<span class="chip"><b class="q' + d.q + 't">' + QN[d.q] + ' +' + d.p + '</b><small class="mut">' + esc(d.src || '') + '</small></span>'; }).join('') + '</div>' : ''; })() +
+      '<button type="button" class="big ghost" data-close>Kapat</button>');
   }
   function rates() {
     var pc = function (v) { return '%' + String(Math.round(v * 1000) / 10).replace('.', ','); };
@@ -373,18 +436,47 @@
 
   /* ---------- Er Meydanı ---------- */
   function renderMey() {
-    arTick();
+    arTick(); KY.ebState(st);
+    var tabs = '<div class="tabs">' + [['ar', 'Er Meydanı'], ['kule', 'Kule'], ['zd', 'Zindan'], ['eb', 'Etkinlik']].map(function (x) { return '<button type="button" data-mtab="' + x[0] + '"' + (meyTab === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
+    if (meyTab === 'kule') return setT($('v-mey'), tabs + kuleHtml());
+    if (meyTab === 'zd') return setT($('v-mey'), tabs + zdHtml());
+    if (meyTab === 'eb') return setT($('v-mey'), tabs + ebHtml());
+    renderAr(tabs);
+  }
+  function kuleHtml() {
+    var f = (st.kule && st.kule.f) || 1, p = KY.kulePrize(st, f), rows = '';
+    for (var i = f + 3; i >= Math.max(1, f - 2); i--) { var pp = KY.kulePrize(st, i); rows += '<div class="kf' + (i < f ? ' done' : i === f ? ' cur' : '') + '"><b>Kat ' + i + '</b><small>Dalga ' + KY.kuleWave(i) + ' gücü</small><em>' + (i < f ? '✓' : '<i class="ic-akce"></i>' + nf(pp.akce) + (pp.tug ? ' · ' + pp.tug + ' tuğ' : '') + (pp.epic ? ' · ' + pp.epic + ' destansı' : '')) + '</em></div>'; }
+    return '<div class="vh"><h2>Demir Dağ Kulesi</h2><span>Sonsuz kat. Her kat bir kez ödül verir; hak sınırsız. Her 5. kat boss, her 10. kat destansı eşya.</span></div><div class="kule">' + rows + '</div>' +
+      '<button type="button" class="big" data-kule>Kat ' + f + '’e saldır</button><p class="mut sm c">Rekorun: Kat ' + (f - 1) + '</p>';
+  }
+  function zdHtml() {
+    var w = KY.zdWave(st);
+    return '<div class="vh"><h2>Zindanlar</h2><span>Ganimet çiftliği. Her zindana günde ' + KY.ZD_KEYS + ' anahtar, birikmez; yalnız kazanınca harcanır. Güç: Dalga ' + w + ' boss’u.</span></div>' +
+      KY.ZINDAN.map(function (z) {
+        var l = KY.zdLeft(st, z.k);
+        return '<div class="zd"><span class="pic foe" style="width:54px;height:54px"><img src="' + imgSrc(z.img) + '" alt=""></span><div><b>' + z.n + '</b><small>' + z.d + '</small>' + (z.k === 'esya' ? '<select id="zset">' + KY.SETS.map(function (S) { return '<option value="' + S.k + '">' + S.n + '</option>'; }).join('') + '</select>' : '') + '</div><button type="button" class="big" data-zd="' + z.k + '"' + (l > 0 ? '' : ' disabled') + '>' + l + '/' + KY.ZD_KEYS + '</button></div>';
+      }).join('');
+  }
+  function ebHtml() {
+    var e = KY.ebState(st), bs = KY.ebBoss(), nx = KY.EB_TIERS[e.got], d = 7 - (KY.dayNo() % 7);
+    return '<div class="vh"><h2>Haftalık Etkinlik</h2><span>Dünya Boss’u ölmez; 30 saniyede vurabildiğin kadar vur. Toplam hasar ödül kademelerini açar. Günde ' + KY.EB_DAILY + ' saldırı, birikmez.</span></div>' +
+      '<div class="ebx"><span class="pic foe" style="width:84px;height:84px"><img src="' + imgSrc(bs.img) + '" alt=""></span><div><b>' + bs.n + '</b><small>Bitişe ' + d + ' gün</small><small>En iyi vuruş: ' + nf(e.best) + '</small></div></div>' +
+      '<div class="ebt"><u><i style="width:' + (nx ? Math.min(100, e.tot / (e.base * nx) * 100) : 100).toFixed(0) + '%"></i></u><small>Toplam ' + nf(e.tot) + (nx ? ' / ' + nf(e.base * nx) + ' · sıradaki: +' + KY.ebPrize(e.got).tug + ' tuğ, ' + KY.ebPrize(e.got).epic + ' destansı' : ' · bütün kademeler açıldı') + '</small><small class="mut">Kademe ' + e.got + '/' + KY.EB_TIERS.length + '</small></div>' +
+      '<button type="button" class="big" data-eb' + (e.left > 0 ? '' : ' disabled') + '>Saldır · ' + e.left + '/' + KY.EB_DAILY + '</button>';
+  }
+  function renderAr(tabs) {
     var ar = st.ar, ti = KY.tierOf(ar.pts), nx = KY.TIERS[ti + 1], d = KY.dayNo(), dr = KY.arDaily(st, ti), sd = AR_LEFT_DAYS();
     var opp = ar.opp.map(function (o, i) {
       return '<div class="op"><div class="opt"><b>' + esc(o.n) + '</b><small>' + pt(o.pts) + ' puan · Güç ' + nf(o.pow) + '</small></div><div class="opp">' + o.heroes.map(function (x) { return hpic(x.k, 34); }).join('') + '</div>' +
         '<button type="button" class="big' + (o.pow > KY.teamPower(st) * 1.05 ? ' ghost' : '') + '" data-ar="' + i + '"' + (ar.left > 0 ? '' : ' disabled') + '>Savaş</button></div>';
     }).join('');
-    setT($('v-mey'), '<div class="vh"><h2>Er Meydanı</h2><span>Rakipler bilgisayarın kurduğu gölge boylardır (gerçek oyuncu değil). Takımın kendiliğinden dövüşür.</span></div>' +
+    setT($('v-mey'), tabs + '<div class="vh"><h2>Er Meydanı</h2><span>Rakipler bilgisayarın kurduğu gölge boylardır (gerçek oyuncu değil). Takımın kendiliğinden dövüşür.</span></div>' +
       '<div class="rank"><div><small>Sıran</small><b>' + KY.TIERS[ti].n + '</b><small>' + pt(ar.pts) + ' puan' + (nx ? ' · ' + nx.n + ': ' + pt(nx.p) : '') + '</small></div><div><small>Bugünkü hak</small><b>' + ar.left + '/' + KY.AR_DAILY + '</b><small>Her gün yenilenir, birikmez</small></div></div>' +
       '<button type="button" class="big alt" data-arc' + (ar.claimed === d ? ' disabled' : '') + '>' + (ar.claimed === d ? 'Günlük ödül alındı' : 'Günlük ödül · +' + dr.tug + ' tuğ · <i class="ic-akce"></i>' + nf(dr.akce)) + '</button>' +
       '<div class="ops">' + opp + '</div><button type="button" class="big ghost" data-arr>Rakipleri yenile</button>' +
       '<p class="mut sm c">Sezon ' + KY.AR_SEASON + ' gün; bitmesine ' + sd + ' gün. Sezon sonu: sıraya göre ' + KY.arSeasonPrize(0).tug + '–' + KY.arSeasonPrize(KY.TIERS.length - 1).tug + ' tuğ. Kazanma ' + ar.w + ' · Kaybetme ' + ar.l + '</p>');
   }
+  function startMode(nb) { if (!nb) return; buzz([10, 30, 10]); save(); closeSheet(); B = nb; gap = 0; spdT = 0; layout(B); go('akin'); }
   function AR_LEFT_DAYS() { var d = KY.dayNo(); return KY.AR_SEASON - (d % KY.AR_SEASON); }
   function arResult(r, o) {
     sheet('<h2>' + (r.won ? 'Zafer' : 'Yenilgi') + '</h2><p class="mut">' + esc(o.n) + '</p><div class="away"><div><b>' + (r.dl >= 0 ? '+' : '') + r.dl + '</b><small>puan</small></div><div><b>' + KY.TIERS[r.tier].n + '</b><small>' + pt(r.pts) + ' puan</small></div></div>' +
@@ -417,11 +509,19 @@
       '<h3 class="sub">Günlük görevler</h3><p class="mut sm">Her gün yenilenir, birikmez.</p><div class="dl">' + dl.map(function (x) {
         var rr = KY.rwVal(st, x.rw);
         return '<div class="dq' + (x.got ? ' got' : '') + '"><div><b>' + x.n + '</b><u><i style="width:' + (x.v / x.need * 100).toFixed(0) + '%"></i></u><small>' + x.v + '/' + x.need + ' · ' + rw(rr) + '</small></div><button type="button" class="big' + (x.done && !x.got ? '' : ' ghost') + '" data-dq="' + x.k + '"' + (x.done && !x.got ? '' : ' disabled') + '>' + (x.got ? 'Alındı' : 'Al') + '</button></div>';
-      }).join('') + '</div><button type="button" class="big alt" data-dq="all"' + (all && !ga ? '' : ' disabled') + '>' + (ga ? 'Günlük sandık alındı' : 'Hepsini bitir: günlük sandık · ' + rw(ar)) + '</button>');
+      }).join('') + '</div><button type="button" class="big alt" data-dq="all"' + (all && !ga ? '' : ' disabled') + '>' + (ga ? 'Günlük sandık alındı' : 'Hepsini bitir: günlük sandık · ' + rw(ar)) + '</button>' +
+      '<h3 class="sub">Başarımlar</h3><p class="mut sm">Sınırsız kademe; her kademe tuğ verir.</p><div class="dl">' + KY.achList(st).map(function (a) {
+        return '<div class="dq"><div><b>' + a.n + ' ' + (a.i + 1) + '</b><u><i style="width:' + (a.v / a.need * 100).toFixed(0) + '%"></i></u><small>' + nf(a.v) + '/' + nf(a.need) + ' · +' + a.rw.tug + ' tuğ</small></div><button type="button" class="big' + (a.done ? '' : ' ghost') + '" data-ach="' + a.k + '"' + (a.done ? '' : ' disabled') + '>Al</button></div>';
+      }).join('') + '</div>');
   }
+  function istat(k, lv) { var it = KY.IBY[k], v = it.s === 'crit' ? (Math.min(.5, lv * it.v) * 100).toFixed(1) : Math.round(lv * it.v * 100); return it.t + ' +%' + v; }
   function lootSheet() {
     var ks = Object.keys(SES.by);
-    sheet('<h2>Bu oturumun ganimeti</h2><div class="away"><div><b>' + nf(SES.n) + '</b><small>eşya düştü</small></div><div><b><i class="ic-akce"></i>' + nf(SES.akce) + '</b><small>akçe</small></div></div>' +
+    var log = SES.log.length ? '<h3 class="sub">Son düşenler (en yeni üstte)</h3><div class="lg">' + SES.log.slice(0, 40).map(function (d) {
+      var x = st.items[d.k] || { lv: 0, pt: 0 }, need = KY.itemNeed(x.lv);
+      return '<button type="button" class="lgr q' + d.q + '" data-lg="' + d.k + '"><span class="ii">' + isvg(d.k, 30) + '</span><span><b>' + KY.IBY[d.k].n + '</b><small><i class="q' + d.q + 't">' + QN[d.q] + ' · +' + d.p + ' yığın</i> · ' + esc(d.src || '') + '</small></span><span class="r"><b>Sv ' + x.lv + '</b><small>' + istat(d.k, x.lv) + '</small><u><i style="width:' + Math.min(100, x.pt / need * 100).toFixed(0) + '%"></i></u></span></button>';
+    }).join('') + '</div>' : '';
+    sheet('<h2>Bu oturumun ganimeti</h2><div class="away"><div><b>' + nf(SES.n) + '</b><small>eşya düştü</small></div><div><b><i class="ic-akce"></i>' + nf(SES.akce) + '</b><small>akçe</small></div></div>' + log + (ks.length ? '<h3 class="sub">Toplam (eşya başına)</h3>' : '') +
       (ks.length ? '<div class="items">' + ks.map(function (k) { var o = SES.by[k], x = st.items[k]; return '<div class="it" data-it="' + k + '"><span class="ii">' + isvg(k, 32) + '</span><div><b>' + KY.IBY[k].n + ' <em>Sv ' + (x ? x.lv : 0) + '</em></b><small>' + [0, 1, 2].filter(function (q) { return o[q]; }).map(function (q) { return '<span class="q' + q + 't">' + o[q] + ' ' + QN[q].toLowerCase() + '</span>'; }).join(' · ') + '</small></div></div>'; }).join('') + '</div>' : '<p class="mut">Henüz eşya düşmedi. Canavarlar %' + Math.round(KY.P.drop * 100) + ' şansla eşya bırakır.</p>') +
       '<button type="button" class="big" data-go="haz">Hazine’ye git</button>');
   }
@@ -431,9 +531,9 @@
       row('ikon_guc', 'Akın', 'Savaş ekranı. Alttaki kahraman kartına dokun: seviye atlar (basılı tut: hızlı). Düşen eşyalar yerde parlar ve Hazine’ye uçar. Üstteki şerit sıradaki görevin.') +
       row('ikon_migfer', 'Kahramanlar', 'Takımını kur (en çok 5). Aynı kahraman tekrar gelince kart olur, kartla yıldız verilir.') +
       row('sandik', 'Hazine', 'Toplanan eşyalar. Aynı eşya üst üste biner, seviye atlar; sınırı yok. Takımlar ek bonus verir.') +
-      row('ikon_kalkan', 'Meydan', 'Er Meydanı: günde 5 savaş, sıra ve ödül. Rakipler bilgisayarın gölge boylarıdır.') +
+      row('ikon_kalkan', 'Meydan', 'Er Meydanı (günde 5), sonsuz Kule, ganimet Zindanları (günde 3 anahtar) ve haftalık Dünya Boss’u. Rakipler bilgisayarın gölge boylarıdır.') +
       row('dekor_bayrak_kirmizi', 'Kurultay', 'Tuğ ile kahraman çağır. Dalga 60’tan sonra Yeniden Doğuş ile kalıcı Kut kazan. Kayıt kodu da burada.') +
-      '<p class="mut sm">Boss her 10. dalgada gelir ve 30 saniyede yenilmeli. Yenilirsen bir dalga geri çekilirsin; güçlenince İlerle’ye bas.</p><button type="button" class="big" data-close>Anladım</button>');
+      '<p class="mut sm">Hız düğmesi: Oto’da sen çok güçlüysen 5×’e kadar hızlanır, denk savaşta yavaşlar. Üstteki ⚔ yüzdesine dokun: karşı tarafın seviyesi, eşyası ve güç farkı. Her 30. dalga Büyük Boss: 45 sn, 5 eşya, 6 tuğ.</p><p class="mut sm">Boss her 10. dalgada gelir ve 30 saniyede yenilmeli. Yenilirsen bir dalga geri çekilirsin; güçlenince İlerle’ye bas.</p><button type="button" class="big" data-close>Anladım</button>');
   }
 
   /* ---------- görünüm, pencere, uyarı ---------- */
@@ -456,12 +556,20 @@
     if ((b = t.closest('[data-go]'))) { closeSheet(); go(b.dataset.go); return; }
     if (t.id === 'sheet' || t.closest('[data-close]')) { closeSheet(); return; }
     if ((b = t.closest('#b-auto'))) { st.auto = !st.auto; buzz(); save(); renderTop(); return; }
-    if ((b = t.closest('#b-hiz'))) { st.speed = st.speed === 2 ? 1 : 2; buzz(); save(); renderTop(); return; }
+    if ((b = t.closest('#b-hiz'))) { st.spd = nextSpd(); spdT = 0; curSpd = effSpd(); buzz(); save(); renderTop(); if (st.spd === 'oto') toast('Oto hız: sen çok güçlüysen 5×’e kadar hızlanır, denk savaşta yavaşlar.'); else if (st.spd === 3 && KY.speedCap(st) < 5) toast('5× hız Dalga 10’dan sonra açılır.'); return; }
+    if ((b = t.closest('#vs'))) { buzz(); vsSheet(); return; }
+    if ((b = t.closest('[data-mtab]'))) { meyTab = b.dataset.mtab; buzz(); renderMey(); return; }
+    if ((b = t.closest('[data-mt]'))) { closeSheet(); meyTab = b.dataset.mt; go('mey'); return; }
+    if ((b = t.closest('[data-kule]')) && !b.disabled) { startMode(KY.kuleBattle(st)); return; }
+    if ((b = t.closest('[data-zd]')) && !b.disabled) { var zs = $('zset'); startMode(KY.zdBattle(st, b.dataset.zd, zs ? zs.value : 'alp')); return; }
+    if ((b = t.closest('[data-eb]')) && !b.disabled) { startMode(KY.ebBattle(st)); return; }
+    if ((b = t.closest('[data-ach]')) && !b.disabled) { var ac = KY.achClaim(st, b.dataset.ach); if (ac) { buzz([15, 30, 15]); toast('Başarım: +' + ac.tug + ' tuğ'); save(); refresh(); questSheet(); } return; }
+    if ((b = t.closest('[data-lg]'))) { buzz(); itemSheet(b.dataset.lg); return; }
     if ((b = t.closest('[data-h]'))) { buzz(); heroSheet(b.dataset.h); return; }
     if ((b = t.closest('[data-hl]')) && !b.disabled) { if (KY.levelUp(st, b.dataset.hl)) { buzz(6); save(); heroSheet(b.dataset.hl); refresh(); } return; }
     if ((b = t.closest('[data-hs]')) && !b.disabled) { if (KY.starUp(st, b.dataset.hs)) { buzz([20, 40, 30]); toast('★ ' + KY.HBY[b.dataset.hs].n + ' ' + st.heroes[b.dataset.hs].st + ' yıldız oldu'); save(); heroSheet(b.dataset.hs); refresh(); } return; }
-    if ((b = t.closest('[data-ht]')) && !b.disabled) { if (KY.toggleTeam(st, b.dataset.ht)) { buzz(); save(); heroSheet(b.dataset.ht); refresh(); if (B && !B.done && B.arena == null) startWave(); } else toast('Takımda en az 1 kahraman kalmalı.'); return; }
-    if ((b = t.closest('[data-ar]')) && !b.disabled) { var nb = KY.arenaBattle(st, +b.dataset.ar); if (!nb) return; buzz([10, 30, 10]); save(); B = nb; gap = 0; layout(B); go('akin'); return; }
+    if ((b = t.closest('[data-ht]')) && !b.disabled) { if (KY.toggleTeam(st, b.dataset.ht)) { buzz(); save(); heroSheet(b.dataset.ht); refresh(); if (B && !B.done && !B.mode) startWave(); } else toast('Takımda en az 1 kahraman kalmalı.'); return; }
+    if ((b = t.closest('[data-ar]')) && !b.disabled) { startMode(KY.arenaBattle(st, +b.dataset.ar)); return; }
     if ((b = t.closest('[data-arc]')) && !b.disabled) { var rw = KY.arenaClaim(st); if (rw) { buzz(10); toast('+' + rw.tug + ' tuğ · +' + nf(rw.akce) + ' akçe'); save(); refresh(); } return; }
     if ((b = t.closest('[data-arr]'))) { KY.arenaRefresh(st); buzz(); save(); refresh(); return; }
     if ((b = t.closest('[data-reb]')) && !b.disabled) {
