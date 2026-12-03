@@ -4,6 +4,7 @@ Türk mitolojisi (Ergenekon destanı) temalı, Whiteout Survival / King of Altay
 Yayın: GitHub Pages → https://born35.github.io/ergenekon/ (`.github/workflows/pages.yml`, `main`'e push = yayın).
 Ayrıntılı teknik geçmiş: `PROJECT_MEMORY.md` (her işten sonra sonuna tarihli kısa not ekle). Oyun kuralları: `OYUN-KITABI.md`.
 **Kurt Yolu** (ayrı idle oyun, 3.12): `public/kurtyolu/` → /ergenekon/kurtyolu/, kayıt `kurtyolu_v1`, ayrıntı PROJECT_MEMORY.md sonunda.
+**Kutluk / Ötüken – Kut ve Kağanlık** (ayrı idle RPG, 3.12): `public/kutluk/` → /ergenekon/kutluk/, kayıt `kutluk_v1`. Kullanıcının "Sıfırdan Türk motifli idle RPG" paketleri YALNIZ buna uygulanır, **Ergenekon'a asla**. Ayrıntı PROJECT_MEMORY.md sonunda.
 Geçerli ChatGPT görsel istemleri: `GORSEL-ISTEMLERI.md` (`GORSEL-LISTESI.md` eski, kullanılmıyor).
 
 ## Kullanıcıyla çalışma

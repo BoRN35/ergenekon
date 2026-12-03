@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0d1120">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kutluk">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./ikon-192.png">
+<link rel="icon" href="./ikon-192.png">
+<title>Ötüken – Kut ve Kağanlık</title>
+<script>
+/* Giriş şifresi: Ergenekon ile aynı (aynı özet, aynı eg_gate anahtarı; Ergenekon'a girmiş cihaz doğrudan açılır) */
+(function(){
+  var H='056781971c20e84caa8a085010df91253db88c1b525680cfe59b5648982204ab';
+  try{if(localStorage.getItem('eg_gate')===H)return;}catch(e){}
+  document.documentElement.classList.add('eg-locked');
+  var css=document.createElement('style');
+  css.textContent='html.eg-locked body>*:not(#eg-gate){visibility:hidden!important}'+
+  '#eg-gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 20%,#24304e,#0d1120 65%);font-family:Georgia,serif;color:#efe6d2}'+
+  '#eg-gate form{width:min(340px,100%);padding:28px 22px;box-sizing:border-box;text-align:center;border:2px solid #9a7440;border-radius:14px;background:linear-gradient(180deg,#1d2030,#13151f)}'+
+  '#eg-gate small{display:block;font-size:11px;letter-spacing:.3em;color:#c9a96a}#eg-gate h1{margin:4px 0 18px;font-size:30px;color:#f2d58e}'+
+  '#eg-gate input{width:100%;height:52px;box-sizing:border-box;border-radius:9px;border:1px solid #8a6330;background:#0d0f16;color:#fff;font-size:22px;text-align:center;letter-spacing:.3em}'+
+  '#eg-gate button{width:100%;height:52px;margin-top:12px;border-radius:10px;border:1px solid #f7dc9f;background:linear-gradient(180deg,#f0cd85,#c4913f 48%,#93621f);color:#2b1704;font:800 18px Georgia,serif}'+
+  '#eg-gate p{min-height:20px;margin:10px 0 0;color:#ff9585;font:14px system-ui,sans-serif}';
+  document.head.appendChild(css);
+  function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return('0'+b.toString(16)).slice(-2)}).join('')}
+  function show(){
+    var d=document.createElement('div');d.id='eg-gate';
+    d.innerHTML='<form><small>ÖTÜKEN</small><h1>Kut ve Kağanlık</h1><input type="password" inputmode="numeric" autocomplete="current-password" placeholder="Şifre" required aria-label="Oyun şifresi"><button type="submit">GİR</button><p role="alert"></p></form>';
+    document.body.appendChild(d);
+    var f=d.querySelector('form'),i=d.querySelector('input'),m=d.querySelector('p');
+    f.addEventListener('submit',function(ev){ev.preventDefault();
+      if(!window.crypto||!crypto.subtle){m.textContent='Bu tarayıcı desteklenmiyor.';return}
+      crypto.subtle.digest('SHA-256',new TextEncoder().encode(i.value.trim())).then(function(b){
+        if(hex(b)===H){try{localStorage.setItem('eg_gate',H)}catch(e){}document.documentElement.classList.remove('eg-locked');d.remove();}
+        else{m.textContent='Şifre yanlış.';i.value='';}
+      });
+    });
+  }
+  if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
+})();
+</script>
+<link rel="stylesheet" href="./stil.css?v=1">
+</head>
+<body>
+<div id="app">
+  <header id="ust"></header>
+  <main id="ana">
+    <section id="sahne">
+      <canvas id="cv"></canvas>
+      <div id="s-ust"></div>
+      <div id="s-alt"></div>
+    </section>
+    <section id="panel"></section>
+  </main>
+  <nav id="menu"></nav>
+</div>
+<div id="kat"></div>
+<script src="./veri.js?v=1"></script>
+<script src="./motor.js?v=1"></script>
+<script src="./arayuz.js?v=1"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(function(){});</script>
+</body>
+</html>
