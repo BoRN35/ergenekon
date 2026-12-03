@@ -794,22 +794,27 @@
   }
   /* 25 Kasım: araştırma ağacı kaydırılmaz — her dalda I…VII kat sekmeleri, seçili katın araştırmaları ızgarada */
   var RT = {};
-  var ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+  var ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI'];
   function rtier(n) { var t = (n.querySelector('.research-node-name') || {}).textContent || '', m = t.trim().match(/ ([IVX]+)$/); var i = m ? ROM.indexOf(m[1]) : 0; return i < 0 ? 0 : i; }
   function researchTiers() {
     if (W.tab !== 'r') return; var tr = D.getElementById('tr'), cv = tr && tr.offsetHeight && tr.querySelector('.research-tree-canvas'); if (!cv) return;
     var sc = cv.parentElement, nodes = [].slice.call(cv.querySelectorAll('.research-node')); if (!nodes.length) return;
     var br = ((tr.querySelector('.research-tree-toolbar span') || {}).textContent || '') + nodes.length;
     var tiers = nodes.map(rtier), max = Math.max.apply(null, tiers);
+    /* 03.12: adında kademe numarası olmayan dal (Kor Teknolojileri: 96 ilim tek sayfadaydı) → ağaç satırlarına göre sayfalar (3 satır/sayfa) */
+    var big = 0; (function () { var c = {}; tiers.forEach(function (t) { c[t] = (c[t] || 0) + 1; if (c[t] > big) big = c[t]; }); })();
+    if (big > 24 || /Kor/.test(br)) { var tops = nodes.map(function (n) { return parseInt(n.style.top, 10) || 0; }), U = tops.slice().sort(function (a, b) { return a - b; }).filter(function (v, i, a) { return !i || v !== a[i - 1]; });
+      tiers = tops.map(function (t) { return Math.min(ROM.length - 1, Math.floor(U.indexOf(t) / 3)); }); max = Math.max.apply(null, tiers); }
     if (RT[br] == null) { var sel = cv.querySelector('.research-node.is-selected'); RT[br] = sel ? rtier(sel) : 0; }
     var cur = Math.min(max, RT[br]);
-    cv.classList.add('ah-rtg'); sc.classList.add('ah-rts'); if (sc.scrollTop) sc.scrollTop = 0;
-    nodes.forEach(function (n, i) { var hide = tiers[i] !== cur; if ((n.style.display === 'none') !== hide) n.style.display = hide ? 'none' : ''; var o = String(parseInt(n.style.top, 10) || 0); if (n.style.order !== o) n.style.order = o; });
+    cv.__kc = ['ah-rtg']; sc.__kc = ['ah-rts']; if (!cv.classList.contains('ah-rtg')) cv.classList.add('ah-rtg'); if (!sc.classList.contains('ah-rts')) sc.classList.add('ah-rts'); if (sc.scrollTop) sc.scrollTop = 0; /* __kc/__ks: ekMorph bu ayarları korur */
+    nodes.forEach(function (n, i) { var hide = tiers[i] !== cur, o = String(parseInt(n.style.top, 10) || 0); n.__ks = { display: hide ? 'none' : '', order: o }; if ((n.style.display === 'none') !== hide) n.style.display = hide ? 'none' : ''; if (n.style.order !== o) n.style.order = o; });
     var bar = sc.previousElementSibling && sc.previousElementSibling.classList.contains('ah-rtb') ? sc.previousElementSibling : null;
     if (!bar) { bar = D.createElement('div'); bar.className = 'ah-rtb'; sc.parentNode.insertBefore(bar, sc); }
     var h = ''; for (var t = 0; t <= max; t++) { var done = nodes.every(function (n, i) { return tiers[i] !== t || n.classList.contains('is-complete'); }); h += '<button type="button" data-rt="' + t + '" class="' + (t === cur ? 'on' : '') + (done ? ' ok' : '') + '">' + ROM[t] + '</button>'; }
     if (bar.__ah !== h) { bar.__ah = h; bar.innerHTML = h; } bar.__br = br;
   }
+  W.ekResearchTiers = function () { try { researchTiers(); } catch (e) {} }; /* 03.12: araştırma ağacı güncellenince kademe filtresi hemen (oyun.js rRes) */
   D.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.ah-rtb [data-rt]'); if (!b) return; ev.stopPropagation(); RT[b.parentNode.__br] = +b.dataset.rt; researchTiers(); }, true);
   /* 26 Kasım: "Tekrar hoş geldin" King of Altay düzeni — çevrim dışı süre çubuğu, 4 kaynak kutucuğu (dolu depo işaretli), tek büyük düğme */
   /* 29.11: pencere ve sayfalardaki kaynak/eşya emojileri yerine elle boyanmış simgeler (karikatür görünümü kalkar).

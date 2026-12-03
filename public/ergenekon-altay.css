@@ -674,7 +674,7 @@ html.ah-on h4:has(.ek-why),html.ah-on h4:has(.inf){min-height:0!important;height
 /* Çanta: pencere sabit, yalnız eşya ızgarası kendi içinde kayar */
 html.ah-on .ci-modal .ci-grid{max-height:max(160px,calc(100dvh - 650px))!important;overflow-y:auto!important;overscroll-behavior:contain!important}
 /* Araştırma: ağaç kendi içinde kayar, ayrıntı sıkı, sayfa sabit */
-html.ah-on #tr .research-header,html.ah-on #tr .research-detail-emblem,html.ah-on #tr .research-hint,html.ah-on #tr .research-eyebrow,html.ah-on #tr .research-queue:has(.research-queue-sigil):not(:has(.research-queue-item)){display:none!important}
+html.ah-on #tr .research-header,html.ah-on #tr .research-detail-emblem,html.ah-on #tr .research-hint,html.ah-on #tr .research-eyebrow{display:none!important}
 html.ah-on #tr .research-tree-region{height:calc(100dvh - 500px)!important;min-height:200px!important;max-height:none!important}
 html.ah-on #tr .research-tree-region{display:flex!important;flex-direction:column!important;overflow:hidden!important}
 html.ah-on #tr .research-tree-region .research-tree-toolbar{display:none!important}

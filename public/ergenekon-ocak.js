@@ -128,7 +128,7 @@
       '<div class="oc-m me"><span>' + (W.ekBoy ? W.ekBoy.rankIcon('Sen') : '⭐') + '</span><b>Sen</b><small>Sv' + (S().l.ocak || 1) + '</small><em class="dot"></em></div>' +
       ms.map(function (m) { return '<div class="oc-m"><span>' + m.r + '</span><b>' + m.n + '</b><small>Sv' + m.lv + '</small><em class="dot' + (m.on ? '' : ' off') + '"></em></div>'; }).join('') + '</div></div>' +
       '<div class="oc-feed">' + (o.feed.slice(0, 5).map(function (f) { var ago = Math.max(1, Math.round((Date.now() - f.at) / 60e3)); return '<div><i>' + f.e + '</i><span>' + f.t + '</span><small>' + ago + 'dk</small></div>'; }).join('') || '<div><i>🔥</i><span>Ocak sakin</span></div>') + '</div>';
-    if (box.__ekh !== h) { box.__ekh = h; box.innerHTML = h; }
+    if (box.__ekh !== h) { box.__ekh = h; if (W.ekMorph && box.firstChild) W.ekMorph(box, h); else box.innerHTML = h; } /* 03.12: yeniden kurma yok (yanıp sönme) */
     emotes(ta);
   }
 

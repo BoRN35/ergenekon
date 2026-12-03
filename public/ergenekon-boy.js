@@ -136,7 +136,7 @@
         return '<div class="ch-m' + (m.sys ? ' sys' : '') + (m.u === 'Sen' ? ' me' : '') + '" data-ch="' + idx + '"><b>' + (m.sys ? '' : tg + rk + ' ') + esc(m.u) + '</b> <span>' + clean(m.txt) + '</span>' +
           (foreign && m.tr ? (OPEN[idx] ? '<small class="ch-tr">🌐 ' + clean(m.tr) + '</small>' : '<button type="button" class="ch-tb" data-ch-tr="' + idx + '" aria-label="Çevir">🌐</button>') : '') + '</div>';
       }).join('');
-    if (box.__ekh !== h || !box.querySelector('.ch-m,.ch-pin,.ch-none')) { box.__ekh = h; box.innerHTML = h || '<div class="ch-none">—</div>'; box.scrollTop = box.scrollHeight; }
+    if (box.__ekh !== h || !box.querySelector('.ch-m,.ch-pin,.ch-none')) { var atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40 || !box.__ekh; box.__ekh = h; var hh = h || '<div class="ch-none">—</div>'; if (W.ekMorph && box.querySelector('.ch-m,.ch-pin,.ch-none')) W.ekMorph(box, hh); else box.innerHTML = hh; if (atEnd) box.scrollTop = box.scrollHeight; } /* 03.12: sohbet yeniden kurulmaz (simgeler yanıp sönmez); yukarı kaydırmışsan yerinde kalır */
     var trc = document.getElementById('trc'); if (trc && trc.parentNode) trc.parentNode.style.display = 'none';
     var note = box.parentNode && [].slice.call(box.parentNode.querySelectorAll('p')).find(function (p) { return /NPC üyeler/.test(p.textContent); }); if (note) note.style.display = 'none';
   }
