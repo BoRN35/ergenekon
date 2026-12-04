@@ -42,7 +42,7 @@ img { -webkit-user-drag: none; }
 .sq.add { justify-content: center; border-style: dashed; } .sq.add .plus { font-size: 28px; color: var(--tq); line-height: 1; }
 
 .pic { position: relative; display: inline-block; border-radius: 50%; overflow: hidden; background: #2a2d3f; box-shadow: 0 0 0 2px var(--tq); flex: none; }
-.pic.pd { box-shadow: 0 0 0 2px var(--gold); }
+.pic.pd { box-shadow: 0 0 0 2px var(--gold); } .pic.py { box-shadow: 0 0 0 2px #c9c9d8; } .pic.pn { box-shadow: 0 0 0 2px var(--tq); } .pic.ps { box-shadow: 0 0 0 2px var(--amb); }
 .pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; }
 .pic.full img { width: 100%; height: 160%; object-position: 50% 0; }
 
@@ -220,3 +220,13 @@ img { -webkit-user-drag: none; }
 .kin { width: 100%; padding: 10px; margin: 4px 0 8px; border-radius: 10px; border: 1px solid var(--ln); background: #12141d; color: var(--tx); font-size: 16px; }
 .neg { color: #e07a6a; }
 #v-bey h3 { margin: 12px 0 6px; font-size: 15px; }
+
+/* kahraman nadirliği ve becerileri (3.12) */
+.rr { font-weight: 700; } .rr.ry, .hc.ry .rr, .sr.ry small { color: #c9c9d8; } .rr.rn, .hc.rn .rr, .sr.rn small { color: var(--tq); } .rr.rs, .hc.rs .rr, .sr.rs small { color: var(--amb); } .rr.rd, .hc.rd .rr, .sr.rd small { color: var(--gold); }
+.hc .rr { font-size: 10.5px; margin-top: -2px; }
+.hsks { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.hsk { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 7px 9px; border-radius: 12px; background: #151722; border: 1px solid var(--ln); }
+.hsk b { font-size: 14px; } .hsk b i { font-style: normal; color: var(--gold); font-size: 12px; } .hsk small { display: block; font-size: 11.5px; color: var(--tx); } .hsk .kn { color: var(--mut); font-size: 10.5px; } .hsk .nx { color: var(--tq); font-size: 10.5px; }
+.hsk .kb { min-width: 72px; padding: 6px 6px; border-radius: 10px; border: 1px solid #f7dc9f; background: linear-gradient(180deg, #f0cd85, #93621f); color: #2b1704; font-weight: 800; font-size: 15px; line-height: 1.1; }
+.hsk .kb small { display: block; font-size: 10.5px; font-weight: 700; color: #2b1704; } .hsk .kb:disabled { filter: grayscale(.9) brightness(.5); }
+.yl { display: flex; flex-direction: column; gap: 6px; } .yl .zd .big { min-height: 40px; width: 72px; }

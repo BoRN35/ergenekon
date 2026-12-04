@@ -82,7 +82,7 @@
       '<div class="away"><div><b>' + nf(r.kills) + '</b><small>canavar kesildi</small></div><div><b><i class="ic-akce"></i>' + nf(r.g) + '</b><small>akçe</small></div>' +
       '<div><b>' + (r.mx1 > r.mx0 ? 'Dalga ' + (r.mx0 - 1) + ' → ' + (r.mx1 - 1) : 'Dalga ' + r.w1) + '</b><small>' + (r.mx1 > r.mx0 ? 'yeni rekor' : 'çiftlik dalgası') + '</small></div>' + (r.tug ? '<div><b>+' + r.tug + '</b><small>tuğ</small></div>' : '') + '</div>' +
       (r.lost ? '<p class="mut sm">' + r.lost + ' dalga kaybedildi; takım güvenli dalgaya çekildi.</p>' : '') +
-      (it ? '<div class="chips">' + it + '</div>' : '') + (r.bey || r.kit ? '<p class="sm">Bey: <b>' + r.bey + '</b> eşya' + (r.bey ? ' (en iyisi <b style="color:' + BQC[r.beyQ] + '">' + KY.BQ[r.beyQ].n + '</b>)' : '') + (r.kit ? ' · <b class="gold">' + r.kit + ' kitap</b>' : '') + '</p>' : '') + (r.ups ? '<p class="gold">Eşyalar ' + r.ups + ' kez seviye atladı</p>' : '') +
+      (it ? '<div class="chips">' + it + '</div>' : '') + (r.hb || r.cards ? '<p class="sm">Kahraman: <b>' + r.hb + '</b> beceri kitabı · <b>' + r.cards + '</b> kart</p>' : '') + (r.bey || r.kit ? '<p class="sm">Bey: <b>' + r.bey + '</b> eşya' + (r.bey ? ' (en iyisi <b style="color:' + BQC[r.beyQ] + '">' + KY.BQ[r.beyQ].n + '</b>)' : '') + (r.kit ? ' · <b class="gold">' + r.kit + ' kitap</b>' : '') + '</p>' : '') + (r.ups ? '<p class="gold">Eşyalar ' + r.ups + ' kez seviye atladı</p>' : '') +
       '<button type="button" class="big" data-close>Topla</button>');
     if (r.ups) hazNew += r.ups;
   }
@@ -144,9 +144,10 @@
     bg = D.createElement('canvas'); bg.width = cv.width; bg.height = cv.height; drawBg(bg.getContext('2d'));
     if (B) layout(B);
   }
+  var THM = { kis: ['#9aa3c9', '#d9d6ea', '#7b7fa6', '#4a4b63', '#e9e8f3', '#c9c8dc', '#8f8db0'], bozkir: ['#d6b77c', '#f3e3bb', '#a88a55', '#76593a', '#ecdcb0', '#cdb57e', '#a88a55'], orman: ['#8fb3a0', '#d6e6da', '#5d7d68', '#3d5546', '#c3d6b6', '#94ae88', '#5d7d68'], dag: ['#7f93b8', '#cfd9ea', '#56688c', '#37445e', '#dde2ee', '#adb6ca', '#6d7a99'] }, bgT = 'kis';
   function drawBg(g) {
-    var w = bg.width, h = bg.height, gt = h * .40;
-    var sky = g.createLinearGradient(0, 0, 0, gt); sky.addColorStop(0, '#9aa3c9'); sky.addColorStop(1, '#d9d6ea');
+    var w = bg.width, h = bg.height, gt = h * .40, T = THM[bgT] || THM.kis;
+    var sky = g.createLinearGradient(0, 0, 0, gt); sky.addColorStop(0, T[0]); sky.addColorStop(1, T[1]);
     g.fillStyle = sky; g.fillRect(0, 0, w, gt + 2);
     function ridge(y0, amp, col, snow, seed) {
       g.beginPath(); g.moveTo(0, gt); var pts = [];
@@ -154,11 +155,11 @@
       g.lineTo(w, gt); g.closePath(); g.fillStyle = col; g.fill();
       if (snow) { g.fillStyle = 'rgba(245,246,252,.75)'; pts.forEach(function (p, i) { if (i && p[1] < y0 - amp * .55) { g.beginPath(); g.moveTo(p[0] - w / 40, p[1] + amp * .18); g.lineTo(p[0], p[1]); g.lineTo(p[0] + w / 40, p[1] + amp * .18); g.fill(); } }); }
     }
-    ridge(gt * .78, gt * .5, '#7b7fa6', true, 1.3);
-    ridge(gt * .95, gt * .45, '#4a4b63', true, 2.6);   // Demir Dağ
-    var gr = g.createLinearGradient(0, gt, 0, h); gr.addColorStop(0, '#e9e8f3'); gr.addColorStop(1, '#c9c8dc');
+    ridge(gt * .78, gt * .5, T[2], bgT !== 'bozkir', 1.3);
+    ridge(gt * .95, gt * .45, T[3], bgT === 'kis' || bgT === 'dag', 2.6);   // Demir Dağ
+    var gr = g.createLinearGradient(0, gt, 0, h); gr.addColorStop(0, T[4]); gr.addColorStop(1, T[5]);
     g.fillStyle = gr; g.fillRect(0, gt, w, h - gt);
-    g.globalAlpha = .18; g.fillStyle = '#8f8db0';
+    g.globalAlpha = .18; g.fillStyle = T[6];
     for (var i = 0; i < 26; i++) { var yy = gt + (h - gt) * ((i * 37 % 100) / 100), xx = w * ((i * 61 % 100) / 100); g.beginPath(); g.ellipse(xx, yy, w * .05, h * .006, 0, 0, Math.PI * 2); g.fill(); }
     g.globalAlpha = 1;
   }
@@ -174,6 +175,7 @@
     });
     Bt.u.forEach(function (u) { if (u.bey) { u.x = u.side ? CW * .95 : CW * .05; u.y = gt - 2; u.r = CW * .055; } });
   }
+  var RCOL = { y: '#c9c9d8', n: '#3fb8af', s: '#e0913a', d: '#e8c66a' };
   function medal(u, now) {
     if (!u.alive && (u.dt || 0) > .5) return;
     var a = !u.alive ? 1 - (u.dt || 0) / .5 : 1, x = u.x, y = u.y, r = u.r;
@@ -186,7 +188,7 @@
     if (im.complete && im.naturalWidth) {
       var iw = im.naturalWidth, ih = im.naturalHeight, sw, sh, sx, sy;
       if (ih > iw * 1.3) { sw = iw * .9; sh = sw; sx = (iw - sw) / 2; sy = ih * .02; } else { sw = Math.min(iw, ih) * (u.side ? .92 : .8); sh = sw; sx = (iw - sw) / 2; sy = u.side ? (ih - sh) / 2 : ih * .04; }
-      cx.drawImage(im, sx, sy, sw, sh, x - r, y - r, r * 2, r * 2);
+      if (u.hue) cx.filter = 'hue-rotate(' + u.hue + 'deg)'; cx.drawImage(im, sx, sy, sw, sh, x - r, y - r, r * 2, r * 2); cx.filter = 'none';
     }
     if (u.hf > 0) { cx.fillStyle = 'rgba(255,255,255,' + (u.hf * 3) + ')'; cx.fillRect(x - r, y - r, r * 2, r * 2); }
     cx.restore();
@@ -197,7 +199,7 @@
       cx.globalAlpha = 1; return;
     }
     var h = u.side ? null : KY.HBY[u.k];
-    cx.lineWidth = Math.max(2, r * .11); cx.strokeStyle = u.side ? (u.boss ? '#e0913a' : '#6e3a33') : (h && h.r === 'd' ? '#e8c66a' : '#3fb8af');
+    cx.lineWidth = Math.max(2, r * .11); cx.strokeStyle = u.side ? (u.boss ? '#e0913a' : '#6e3a33') : (h ? RCOL[h.r] : '#3fb8af');
     cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.stroke();
     if (u.sh > 0) { cx.strokeStyle = 'rgba(63,184,175,.55)'; cx.lineWidth = 3; cx.beginPath(); cx.arc(x, y, r + 5, 0, Math.PI * 2); cx.stroke(); }
     if (u.alive) {
@@ -210,6 +212,7 @@
   }
   function draw(dt) {
     if (!bg) return;
+    var wt = (B && B.theme) || 'kis'; if (wt !== bgT) { bgT = wt; drawBg(bg.getContext('2d')); }
     var now = performance.now();
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(bg, 0, 0); cx.setTransform(DPR, 0, 0, DPR, 0, 0);
     if (B) {
@@ -255,6 +258,8 @@
         SES.akce += L.g;
         L.drops.forEach(function (d, i) { SES.log.unshift(d); if (SES.log.length > 60) SES.log.pop(); SES.n++; var o = SES.by[d.k] || (SES.by[d.k] = [0, 0, 0]); o[d.q]++; hazDrops++; ground(d, e.b, i, L.drops.length); feedDrop(d); });
         beyFeed(L);
+        L.hb.forEach(function (x) { var hh = KY.HBY[x.k]; feed('<span class="up lvup">' + ssvg('kitap', 22) + '<b>' + esc(hh.s[x.i]) + '</b><small>' + esc(hh.n) + ' kitabı</small></span>', 3500); });
+        L.cards.forEach(function (x) { var hh = KY.HBY[x.k]; feed('<span class="up q' + (hh.r === 'd' ? 2 : hh.r === 'y' ? 0 : 1) + '">' + hpic(x.k, 22) + '<b>' + esc(hh.n) + '</b><small>' + (x.isNew ? 'katıldı!' : x.parca ? 'kart ' + x.parca + '/' + x.need : '+1 kart') + '</small></span>', x.isNew ? 5000 : 3000); if (x.isNew) toast(esc(hh.n) + ' kartlarını topladın, takıma katıldı!'); });
         L.ups.forEach(function (u) { hazNew++; feed('<span class="up lvup">' + isvg(u.k, 24) + '<b>' + KY.IBY[u.k].n + ' Sv ' + u.lv + '</b><small>seviye atladı</small></span>', 3500); buzz(12); });
       }
     });
@@ -301,6 +306,7 @@
     if (m === 'arena') { var ar = KY.arenaEnd(st, Bx); arResult(ar, Bx.opp); }
     else if (m === 'kule') { var k = KY.kuleEnd(st, Bx); resSheet(k.won ? 'Kat ' + k.floor + ' geçildi' : 'Kat ' + k.floor + ' geçilemedi', k.won ? prizeHtml({ akce: k.prize.akce, tug: k.prize.tug, items: k.items }) : '<p class="mut">Güçlen, sonra tekrar dene. Kule hakkı sınırsızdır.</p>', 'kule', k.won); }
     else if (m === 'zd') { var z = KY.zdEnd(st, Bx), zn = KY.ZINDAN.filter(function (x) { return x.k === z.zk; })[0].n; resSheet(z.won ? zn + ' temizlendi' : zn + ' geçilemedi', z.won ? prizeHtml({ akce: z.akce, items: z.items, cards: z.cards }) : '<p class="mut">Anahtar harcanmadı. Güçlenip tekrar dene.</p>', 'zd', z.won); }
+    else if (m === 'yurt') { var yr = KY.yurtEnd(st, Bx), yh = KY.HBY[yr.hk]; resSheet(yr.won ? yh.u + ' temizlendi' : yh.u + ' geçilemedi', yr.won ? '<div class="prz">' + yr.books.map(function (x) { return '<span class="chip">' + ssvg('kitap', 20) + '<b>' + esc(yh.s[x.i]) + '</b></span>'; }).join('') + '<span class="chip"><i class="ic-akce"></i><b>+' + nf(yr.akce) + '</b></span>' + (yr.card ? '<span class="chip">' + hpic(yr.hk, 20) + '<b>+1 kart</b></span>' : '') + '</div><p class="mut sm">Kitapları ' + esc(yh.n) + ' › Beceriler’de kullan.</p>' : '<p class="mut">Sefer harcanmadı. Güçlenip tekrar dene.</p>', 'yurt', yr.won); }
     else if (m === 'eb') { var e = KY.ebEnd(st, Bx); resSheet(KY.ebBoss().n + ': ' + nf(e.dmg) + ' hasar', '<div class="away"><div><b>' + nf(e.dmg) + '</b><small>bu saldırı</small></div><div><b>' + nf(e.tot) + '</b><small>haftalık toplam</small></div></div>' + (e.got.length ? '<p class="gold c">' + e.got.length + ' ödül kademesi açıldı: +' + e.got.reduce(function (a, p) { return a + p.tug; }, 0) + ' tuğ, ' + e.got.reduce(function (a, p) { return a + p.epic; }, 0) + ' destansı eşya</p>' : ''), 'eb', true); }
     save(); startWave(); refresh();
   }
@@ -378,19 +384,19 @@
     renderQuest();
     setT($('r-akce').querySelector('b'), nf(st.akce)); setT($('r-tug').querySelector('b'), nf(st.tug)); setT($('r-guc').querySelector('b'), nf(KY.teamPower(st)));
     var sec = B ? Math.max(0, Math.ceil(B.lim - B.t)) + ' sn' : '';
-    if (B && B.mode) setT($('wave'), '<b>' + (B.mode === 'arena' ? 'Er Meydanı' : B.mode === 'kule' ? 'Kule · Kat ' + B.floor : B.mode === 'zd' ? 'Zindan' : 'Dünya Boss’u') + '</b><small>' + (B.mode === 'arena' ? esc(B.opp.n) + ' · ' : '') + sec + '</small>');
+    if (B && B.mode) setT($('wave'), '<b>' + (B.mode === 'arena' ? 'Er Meydanı' : B.mode === 'kule' ? 'Kule · Kat ' + B.floor : B.mode === 'zd' ? 'Zindan' : B.mode === 'yurt' ? KY.HBY[B.hk].u : 'Dünya Boss’u') + '</b><small>' + (B.mode === 'arena' ? esc(B.opp.n) + ' · ' : '') + sec + '</small>');
     else { var nb = Math.ceil(st.wave / 30) * 30; setT($('wave'), '<b>' + (KY.isBig(st.wave) ? 'Büyük Boss · ' : KY.isBoss(st.wave) ? 'Boss · ' : '') + 'Dalga ' + st.wave + '</b><small>' + (B && B.boss && !B.done ? '⏳ ' + sec : 'Büyük Boss: ' + nb + ' · Rekor ' + Math.max(st.wave, st.maxWave - 1)) + '</small>'); }
     vsPill();
     setT($('b-auto'), st.auto ? '<i>▶</i>İlerliyor' : '<i>⟳</i>Burada kal');
     $('b-auto').classList.toggle('on', !!st.auto);
     var sm = st.spd == null ? 'oto' : st.spd; setT($('b-hiz'), sm === 'oto' ? '<small>Oto</small>' + curSpd + '×' : curSpd + '×'); $('b-hiz').classList.toggle('on', sm === 'oto');
-    var star = Object.keys(st.heroes).some(function (k) { return KY.canStar(st, k); });
-    badge('kah', star ? '★' : ''); var bkOk = KY.BSK.some(function (s) { return (st.bey.kit[s.k] || 0) >= KY.skNeed(st.bey.sk[s.k] || 0); }); badge('bey', bkOk ? '★' : beyNew ? String(Math.min(99, beyNew)) : ''); var bnp = D.querySelector('#nav [data-v="bey"] img'); if (bnp && bnp.__s !== st.bey.img) { bnp.__s = st.bey.img; bnp.src = imgSrc(st.bey.img); } badge('haz', hazDrops ? (hazDrops > 99 ? '99+' : String(hazDrops)) : ''); badge('kur', st.tug >= 10 ? '10' : KY.kutGain(st) > 0 ? '☽' : ''); var ar = st.ar; badge('mey', (ar && (ar.left > 0 || ar.claimed !== KY.dayNo())) || KY.ebState(st).left > 0 || KY.ZINDAN.some(function (z) { return KY.zdLeft(st, z.k) > 0; }) ? '★' : '');
+    var star = Object.keys(st.heroes).some(function (k) { return KY.canStar(st, k) || (st.team.indexOf(k) >= 0 && skReady(k)); });
+    badge('kah', star ? '★' : ''); var bkOk = KY.BSK.some(function (s) { return (st.bey.kit[s.k] || 0) >= KY.skNeed(st.bey.sk[s.k] || 0); }); badge('bey', bkOk ? '★' : beyNew ? String(Math.min(99, beyNew)) : ''); var bnp = D.querySelector('#nav [data-v="bey"] img'); if (bnp && bnp.__s !== st.bey.img) { bnp.__s = st.bey.img; bnp.src = imgSrc(st.bey.img); } badge('haz', hazDrops ? (hazDrops > 99 ? '99+' : String(hazDrops)) : ''); badge('kur', st.tug >= 10 ? '10' : KY.kutGain(st) > 0 ? '☽' : ''); var ar = st.ar; badge('mey', (ar && (ar.left > 0 || ar.claimed !== KY.dayNo())) || KY.ebState(st).left > 0 || KY.ytState(st).left > 0 || KY.ZINDAN.some(function (z) { return KY.zdLeft(st, z.k) > 0; }) ? '★' : '');
   }
   function badge(v, t) { var e = D.querySelector('#nav [data-v="' + v + '"] em'); if (!e) return; e.hidden = !t; setT(e, t); }
 
   /* ---------- Akın altı: takım ve hızlı seviye ---------- */
-  function hpic(k, s) { var h = KY.HBY[k]; return '<span class="pic ' + (h.r === 'd' ? 'pd' : 'py') + (h.img.indexOf('npc_') === 0 ? ' full' : '') + '" style="width:' + s + 'px;height:' + s + 'px"><img src="' + imgSrc(h.img) + '" alt=""></span>'; }
+  function hpic(k, s) { var h = KY.HBY[k]; return '<span class="pic p' + h.r + (h.img.indexOf('npc_') === 0 ? ' full' : '') + '" style="width:' + s + 'px;height:' + s + 'px"><img src="' + imgSrc(h.img) + '" alt=""' + (h.hue ? ' style="filter:hue-rotate(' + h.hue + 'deg)"' : '') + '></span>'; }
   function stars(n) { var h = ''; for (var i = 0; i < 5; i++) h += '<i' + (i < n ? ' class="on"' : '') + '>★</i>'; return '<span class="stars">' + h + '</span>'; }
   function renderSquad() {
     var h = st.team.map(function (k) {
@@ -407,29 +413,48 @@
 
   /* ---------- Kahramanlar ---------- */
   function renderKah() {
-    var own = KY.HEROES.filter(function (h) { return st.heroes[h.k]; }), loc = KY.HEROES.filter(function (h) { return !st.heroes[h.k]; });
+    var RO = { d: 0, s: 1, n: 2, y: 3 }, own = KY.HEROES.filter(function (h) { return st.heroes[h.k]; }), loc = KY.HEROES.filter(function (h) { return !st.heroes[h.k]; });
     own.sort(function (a, b) { var ta = st.team.indexOf(a.k) >= 0, tb = st.team.indexOf(b.k) >= 0; if (ta !== tb) return ta ? -1 : 1; return KY.power(KY.heroStats(st, b.k)) - KY.power(KY.heroStats(st, a.k)); });
+    loc.sort(function (a, b) { return RO[a.r] - RO[b.r]; });
     var card = function (h) {
-      var o = st.heroes[h.k];
-      if (!o) return '<button type="button" class="hc lk" data-h="' + h.k + '">' + hpic(h.k, 72) + '<b>' + esc(h.n) + '</b><small>Kurultayda</small></button>';
+      var o = st.heroes[h.k], R = KY.RAR[h.r];
+      if (!o) { var pc = (st.parca && st.parca[h.k]) || 0; return '<button type="button" class="hc lk r' + h.r + '" data-h="' + h.k + '">' + hpic(h.k, 72) + '<b>' + esc(h.n) + '</b><small class="rr">' + R.n + '</small><small>' + (pc ? 'Kart ' + pc + '/' + R.need : 'Kurultayda') + '</small></button>'; }
       var inT = st.team.indexOf(h.k) >= 0;
-      return '<button type="button" class="hc' + (inT ? ' tm' : '') + '" data-h="' + h.k + '">' + hpic(h.k, 72) + stars(o.st) + '<b>' + esc(h.n) + '</b><small>' + KY.ROLE[h.ro].n + ' · Sv ' + o.lv + '</small>' + (KY.canStar(st, h.k) ? '<em class="dot">★</em>' : '') + (inT ? '<em class="tmk">Takım</em>' : '') + '</button>';
+      return '<button type="button" class="hc r' + h.r + (inT ? ' tm' : '') + '" data-h="' + h.k + '">' + hpic(h.k, 72) + stars(o.st) + '<b>' + esc(h.n) + '</b><small class="rr">' + R.n + '</small><small>' + KY.ROLE[h.ro].n + ' · Sv ' + o.lv + '</small>' + (KY.canStar(st, h.k) || skReady(h.k) ? '<em class="dot">★</em>' : '') + (inT ? '<em class="tmk">Takım</em>' : '') + '</button>';
     };
-    setT($('v-kah'), '<div class="vh"><h2>Kahramanlar</h2><span>Takım ' + st.team.length + '/5 · Güç ' + nf(KY.teamPower(st)) + '</span></div><div class="hgrid">' + own.map(card).join('') + loc.map(card).join('') + '</div>');
+    setT($('v-kah'), '<div class="vh"><h2>Kahramanlar</h2><span>Takım ' + st.team.length + '/5 · Güç ' + nf(KY.teamPower(st)) + ' · ' + own.length + '/' + KY.HEROES.length + ' kahraman</span></div><div class="hgrid">' + own.map(card).join('') + loc.map(card).join('') + '</div>');
   }
+  function pctS(v) { return '%' + nf(Math.round(v * 100)); }
+  function skReady(k) { if (!st.heroes[k]) return false; var x = KY.hsOf(st, k); for (var i = 0; i < 5; i++) if (x.b[i] > 0 && st.akce >= KY.skCost(st, k, i)) return true; return false; }
+  function skText(h, i, l, stars) {
+    var v = KY.skVal(h, i, l, stars), R = KY.SKROLE[h.ro];
+    if (i === 0) { var t = h.sk.t; return t === 'aoe' ? 'Tüm düşmanlara saldırının ' + pctS(v) + '’i' : t === 'big' ? 'En zayıf düşmana saldırının ' + pctS(v) + '’i' : t === 'heal' ? 'Takıma saldırının ' + pctS(v) + '’i kadar şifa' : t === 'shield' ? 'Takıma saldırının ' + pctS(v) + '’i kadar kalkan' : '6 sn takım saldırısı +' + pctS(v); }
+    if (i === 1) return 'Normal vuruş: saldırının ' + pctS(v) + '’i';
+    if (i === 2) return R.y + ' +' + pctS(v);
+    if (i === 3) { var c = pctS(KY.procCh(l)); return c + ' şansla ' + (h.ro === 'on' ? 'canının ' + pctS(v) + '’i kadar kalkan' : h.ro === 'ak' ? 'saldırının ' + pctS(v) + '’i ikinci vuruş' : h.ro === 'ok' ? '2. hedefe saldırının ' + pctS(v) + '’i' : 'takıma saldırının ' + pctS(v * .5) + '’i şifa'); }
+    return '12 sn’de bir: ' + R.b + ' · saldırının ' + pctS(v) + '’i';
+  }
+  var SKN = ['Ana beceri', 'Vuruş', 'Yetenek', 'Tetik', 'Bekleme'];
   function heroSheet(k) {
-    var h = KY.HBY[k], o = st.heroes[k], R = KY.ROLE[h.ro];
-    if (!o) { sheet('<div class="hd">' + hpic(k, 120) + '<div><h2>' + esc(h.n) + '</h2><p class="mut">' + (h.r === 'd' ? 'Destansı' : 'Yiğit') + ' · ' + R.n + '</p><p>' + esc(h.d) + '</p><p class="gold">' + esc(h.sk.n) + '</p></div></div><p class="mut">Kurultayda çağrılarak katılır.</p><button type="button" class="big" data-go="kur">Kurultaya git</button>'); return; }
-    var s = KY.heroStats(st, k), c = KY.lvCost(o.lv), need = KY.STAR_NEED[o.st], inT = st.team.indexOf(k) >= 0;
-    var SKT = { aoe: 'Tüm düşmanlara vurur', big: 'En zayıf düşmana ağır darbe', heal: 'Tüm takımı iyileştirir', shield: 'Tüm takıma kalkan', buff: 'Takımın saldırısı 6 sn artar' };
-    sheet('<div class="hd">' + hpic(k, 120) + '<div><h2>' + esc(h.n) + '</h2><p class="mut">' + (h.r === 'd' ? 'Destansı' : 'Yiğit') + ' · ' + R.n + '</p>' + stars(o.st) + '<p>' + esc(h.d) + '</p></div></div>' +
+    var h = KY.HBY[k], o = st.heroes[k], R = KY.ROLE[h.ro], RA = KY.RAR[h.r];
+    var head = '<div class="hd">' + hpic(k, 110) + '<div><h2>' + esc(h.n) + '</h2><p class="mut"><b class="rr r' + h.r + '">' + RA.n + '</b> · ' + R.n + '</p>' + (o ? stars(o.st) : '') + '<p>' + esc(h.d) + '</p></div></div>';
+    if (!o) { var pc = (st.parca && st.parca[k]) || 0; sheet(head + '<p class="mut">Kurultayda çağrılarak ya da canavarlardan düşen kartları toplayarak katılır: <b>' + pc + '/' + RA.need + ' kart</b>. ' + RA.n + ' kartları rekor ' + KY.RGATE[h.r] + '. dalgadan sonra düşer.</p><p class="sm">Kut eşiği: her 25 seviyede ×' + String(RA.mile).replace('.', ',') + ' · Yurdu: ' + esc(h.u) + '</p><button type="button" class="big" data-go="kur">Kurultaya git</button>'); return; }
+    var s = KY.heroStats(st, k), c = KY.lvCost(o.lv), need = KY.STAR_NEED[o.st], inT = st.team.indexOf(k) >= 0, x = KY.hsOf(st, k);
+    var sk = h.s.map(function (n, i) {
+      var l = x.l[i], b = x.b[i], cost = KY.skCost(st, k, i), ok = b > 0 && st.akce >= cost;
+      return '<div class="hsk"><div><b>' + esc(n) + ' <i>Sv ' + l + '</i></b><small class="kn">' + SKN[i] + '</small><small>' + skText(h, i, l, o.st) + '</small><small class="nx">Sonraki: ' + skText(h, i, l + 1, o.st) + '</small></div>' +
+        '<button type="button" class="kb" data-sku="' + k + ':' + i + '"' + (ok ? '' : ' disabled') + '>+1<small>' + ssvg('kitap', 12) + ' ' + b + '/1</small><small><i class="ic-akce"></i>' + nf(cost) + '</small></button></div>';
+    }).join('');
+    sheet(head +
       '<div class="stats"><span><small>Seviye</small><b>' + o.lv + '</b></span><span><small>Can</small><b>' + nf(s.hp) + '</b></span><span><small>Saldırı</small><b>' + nf(s.atk) + '</b></span><span><small>Savunma</small><b>' + nf(s.def) + '</b></span><span><small>Güç</small><b>' + nf(KY.power(s)) + '</b></span></div>' +
-      '<div class="skill"><b>' + esc(h.sk.n) + '</b><small>' + SKT[h.sk.t] + '</small></div>' +
-      '<p class="mut">Kut eşiği: her 25 seviyede güç ×' + String(KY.P.mile).replace('.', ',') + '. Sıradaki: Sv ' + (Math.floor(o.lv / 25) + 1) * 25 + '</p>' +
+      '<p class="mut sm">Kut eşiği (' + RA.n + '): her 25 seviyede güç ×' + String(RA.mile).replace('.', ',') + '. Sıradaki: Sv ' + (Math.floor(o.lv / 25) + 1) * 25 + '. Yıldız: güç +%30, beceriler +%10 her yıldızda.</p>' +
       '<div class="row2"><button type="button" class="big" data-hl="' + k + '"' + (st.akce >= c ? '' : ' disabled') + '>Seviye atla · <i class="ic-akce"></i>' + nf(c) + '</button>' +
       '<button type="button" class="big alt" data-hs="' + k + '"' + (KY.canStar(st, k) ? '' : ' disabled') + '>' + (o.st >= 5 ? 'En yüksek yıldız' : '★ Yıldız · kart ' + o.kart + '/' + need) + '</button></div>' +
-      '<button type="button" class="big ' + (inT ? 'ghost' : 'alt') + '" data-ht="' + k + '"' + (!inT && st.team.length >= 5 ? ' disabled' : '') + '>' + (inT ? 'Takımdan çıkar' : (st.team.length >= 5 ? 'Takım dolu (5)' : 'Takıma al')) + '</button>', k);
+      '<button type="button" class="big ' + (inT ? 'ghost' : 'alt') + '" data-ht="' + k + '"' + (!inT && st.team.length >= 5 ? ' disabled' : '') + '>' + (inT ? 'Takımdan çıkar' : (st.team.length >= 5 ? 'Takım dolu (5)' : 'Takıma al')) + '</button>' +
+      '<h3 class="sub">Beceriler</h3><p class="mut sm">Her +1 için o beceriye özel 1 kitap ve akçe. Seviye sınırı yok. Akçe, kahramanın seviyesi yükseldikçe ucuzlar. Kitaplar canavarlardan nadir düşer; Meydan › Yurt’ta ' + esc(h.u) + ' haritası günde kitap verir.</p><div class="hsks">' + sk + '</div>', k);
   }
+
+
 
   /* ---------- Hazine ---------- */
   function renderHaz() {
@@ -469,11 +494,22 @@
   /* ---------- Er Meydanı ---------- */
   function renderMey() {
     arTick(); KY.ebState(st);
-    var tabs = '<div class="tabs">' + [['ar', 'Er Meydanı'], ['kule', 'Kule'], ['zd', 'Zindan'], ['eb', 'Etkinlik']].map(function (x) { return '<button type="button" data-mtab="' + x[0] + '"' + (meyTab === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
+    var tabs = '<div class="tabs">' + [['ar', 'Er Meydanı'], ['yurt', 'Yurt'], ['kule', 'Kule'], ['zd', 'Zindan'], ['eb', 'Etkinlik']].map(function (x) { return '<button type="button" data-mtab="' + x[0] + '"' + (meyTab === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
+    if (meyTab === 'yurt') return setT($('v-mey'), tabs + yurtHtml());
     if (meyTab === 'kule') return setT($('v-mey'), tabs + kuleHtml());
     if (meyTab === 'zd') return setT($('v-mey'), tabs + zdHtml());
     if (meyTab === 'eb') return setT($('v-mey'), tabs + ebHtml());
     renderAr(tabs);
+  }
+  var THN = { kis: 'Karlı yayla', bozkir: 'Bozkır', orman: 'Orman', dag: 'Dağ' };
+  function yurtHtml() {
+    var y = KY.ytState(st), w = KY.yurtWave(st), own = KY.HEROES.filter(function (h) { return st.heroes[h.k]; });
+    own.sort(function (a, b) { var ta = st.team.indexOf(a.k) >= 0, tb = st.team.indexOf(b.k) >= 0; return ta !== tb ? (ta ? -1 : 1) : 0; });
+    return '<div class="vh"><h2>Yurtlar</h2><span>Her kahramanın kendi haritası. 10 canavarı yen: o kahramanın becerilerine 3 rastgele kitap, akçe, %15 şansla kartı. Kahraman takımdaysa yurt bereketi: +%30 güç. Günde ' + KY.YURT_DAILY + ' sefer, birikmez; yalnız kazanınca harcanır. Güç: Dalga ' + w + '.</span></div>' +
+      '<p class="gold c">Bugün kalan: ' + y.left + '/' + KY.YURT_DAILY + '</p><div class="yl">' + own.map(function (h) {
+        var inT = st.team.indexOf(h.k) >= 0;
+        return '<div class="zd">' + hpic(h.k, 50) + '<div><b>' + esc(h.u) + '</b><small>' + esc(h.n) + ' · ' + THN[{ on: 'kis', ak: 'bozkir', ok: 'orman', kam: 'dag' }[h.ro]] + (inT ? ' · <span class="gold">bereket</span>' : '') + '</small></div><button type="button" class="big" data-yurt="' + h.k + '"' + (y.left > 0 ? '' : ' disabled') + '>Gir</button></div>';
+      }).join('') + '</div>';
   }
   function kuleHtml() {
     var f = (st.kule && st.kule.f) || 1, p = KY.kulePrize(st, f), rows = '';
@@ -518,11 +554,11 @@
   /* ---------- Kurultay ---------- */
   var lastSum = null;
   function renderKur() {
-    var res = lastSum ? '<div class="sumres">' + lastSum.map(function (r) { var h = KY.HBY[r.k]; return '<span class="sr' + (h.r === 'd' ? ' d' : '') + '">' + hpic(r.k, 58) + '<small>' + (r.isNew ? 'Yeni!' : r.kart ? '+1 kart' : '<i class="ic-akce"></i>' + nf(r.akce)) + '</small></span>'; }).join('') + '</div>' : '';
+    var res = lastSum ? '<div class="sumres">' + lastSum.map(function (r) { var h = KY.HBY[r.k]; return '<span class="sr r' + h.r + '">' + hpic(r.k, 58) + '<small>' + (r.isNew ? 'Yeni!' : r.kart ? '+1 kart' : '<i class="ic-akce"></i>' + nf(r.akce)) + '</small></span>'; }).join('') + '</div>' : '';
     setT($('v-kur'), '<div class="vh"><h2>Kurultay</h2><span>Boylar toplanır, kahramanlar sancağa gelir.</span></div>' +
       '<div class="kur"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>' + nf(st.tug) + ' tuğ</b><small>Tuğ: her 5. dalgada 1, her boss dalgasında 3 (ilk geçişte)</small></div>' +
       '<div class="row2"><button type="button" class="big alt" data-sum="1"' + (st.tug >= 1 ? '' : ' disabled') + '>1 çağrı · 1 tuğ</button><button type="button" class="big" data-sum="10"' + (st.tug >= 10 ? '' : ' disabled') + '>10 çağrı · 10 tuğ</button></div>' +
-      '<p class="mut c">Destansı %' + Math.round(KY.P.dRate * 100) + ' · ' + (KY.P.pity - st.pity) + ' çağrı içinde kesin destansı' + (st.first10 ? '' : ' · İlk 10’luk çağrıda kesin destansı') + '</p>' + res + reborn());
+      '<p class="mut c">Destansı %' + Math.round(KY.P.dRate * 100) + ' · Seçkin %' + Math.round(KY.P.sRate * 100) + ' · Nadir %' + Math.round(KY.P.nRate * 100) + ' · Yiğit %' + Math.round((1 - KY.P.dRate - KY.P.sRate - KY.P.nRate) * 100) + '<br>' + (KY.P.pity - st.pity) + ' çağrı içinde kesin destansı' + (st.first10 ? '' : ' · İlk 10’luk çağrıda kesin destansı') + '</p>' + res + reborn());
   }
   function reborn() {
     var g = KY.kutGain(st), kv = Math.round(KY.P.kutV * 100);
@@ -663,6 +699,7 @@
     if ((b = t.closest('[data-kule]')) && !b.disabled) { startMode(KY.kuleBattle(st)); return; }
     if ((b = t.closest('[data-zd]')) && !b.disabled) { var zs = $('zset'); startMode(KY.zdBattle(st, b.dataset.zd, zs ? zs.value : 'alp')); return; }
     if ((b = t.closest('[data-eb]')) && !b.disabled) { startMode(KY.ebBattle(st)); return; }
+    if ((b = t.closest('[data-yurt]')) && !b.disabled) { startMode(KY.yurtBattle(st, b.dataset.yurt)); return; }
     if ((b = t.closest('[data-ach]')) && !b.disabled) { var ac = KY.achClaim(st, b.dataset.ach); if (ac) { buzz([15, 30, 15]); toast('Başarım: +' + ac.tug + ' tuğ'); save(); refresh(); questSheet(); } return; }
     if ((b = t.closest('[data-lg]'))) { buzz(); itemSheet(b.dataset.lg); return; }
     if ((b = t.closest('[data-bi]'))) { buzz(); beyItemSheet(+b.dataset.bi); return; }
@@ -675,6 +712,7 @@
     if ((b = t.closest('[data-bprof]'))) { buzz(); beyProfSheet(); return; }
     if ((b = t.closest('[data-bport]'))) { st.bey.img = b.dataset.bport; buzz(); save(); beyProfSheet(); refresh(); return; }
     if ((b = t.closest('[data-bsave]'))) { var nm = ($('bn').value || '').trim().slice(0, 16); if (nm) st.bey.n = nm; save(); closeSheet(); refresh(); return; }
+    if ((b = t.closest('[data-sku]')) && !b.disabled) { var sp = b.dataset.sku.split(':'); if (KY.skUp(st, sp[0], +sp[1])) { buzz(8); save(); heroSheet(sp[0]); refresh(); if (B && !B.done && !B.mode) startWave(); } return; }
     if ((b = t.closest('[data-h]'))) { buzz(); heroSheet(b.dataset.h); return; }
     if ((b = t.closest('[data-hl]')) && !b.disabled) { if (KY.levelUp(st, b.dataset.hl)) { buzz(6); save(); heroSheet(b.dataset.hl); refresh(); } return; }
     if ((b = t.closest('[data-hs]')) && !b.disabled) { if (KY.starUp(st, b.dataset.hs)) { buzz([20, 40, 30]); toast('★ ' + KY.HBY[b.dataset.hs].n + ' ' + st.heroes[b.dataset.hs].st + ' yıldız oldu'); save(); heroSheet(b.dataset.hs); refresh(); } return; }

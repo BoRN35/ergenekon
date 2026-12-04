@@ -5,27 +5,43 @@
   'use strict';
   var KY = {};
   // denge katsayıları (testte ve simülasyonda değiştirilebilir)
-  var P = KY.P = { hLv: 1.08, cost0: 12, cost: 1.13, gold0: 2.5, gold: 1.07, foe: 1.095, fhp: 80, fatk: 14, drop: .4, maxSpeed: 3, dRate: .05, pity: 50, kartRate: .5, mile: 1.3, bossTime: 30, bigTime: 45, waveTime: 60, kervan: .03, kutV: .03, kutE: 1.4 };
+  var P = KY.P = { hLv: 1.08, cost0: 12, cost: 1.13, gold0: 2.5, gold: 1.07, foe: 1.105, fhp: 80, fatk: 14, drop: .4, maxSpeed: 3, dRate: .05, sRate: .1, nRate: .25, pity: 50, kartRate: .5, mile: 1.3, bossTime: 30, bigTime: 45, waveTime: 60, kervan: .03, kutV: .03, kutE: 1.4 };
 
   /* ---------- kahramanlar ---------- */
   // r: d = destansı, y = yiğit · ro: on = öncü, ak = akıncı, ok = okçu, kam = kam (şifacı)
+  // r: y Yiğit · n Nadir · s Seçkin · d Destansı (3.12). u: yurt haritası. s: 5 beceri adı (1 ana beceri, 2 vuruş, 3 yetenek, 4 tetik, 5 bekleme becerisi). hue: aynı portreyi paylaşanlar için renk tonu
   var HEROES = [
-    { k: 'mete', n: 'Mete Han', r: 'd', ro: 'ok', img: 'kahraman_mete', sk: { n: 'Kırk Ok', t: 'aoe', v: 1.7 }, d: 'Hun Tanrıkut’u. Kırk ok yağdırır.' },
-    { k: 'tomris', n: 'Tomris Hatun', r: 'd', ro: 'ak', img: 'kahraman_tomris', sk: { n: 'Kanlı Yemin', t: 'big', v: 4.2 }, d: 'Massaget kraliçesi. En zayıf düşmanı bitirir.' },
-    { k: 'alparslan', n: 'Alparslan', r: 'd', ro: 'on', img: 'kahraman_alparslan', sk: { n: 'Malazgirt Kalkanı', t: 'shield', v: 2.6 }, d: 'Anadolu’nun kapısını açan. Tüm takıma kalkan verir.' },
-    { k: 'fatih', n: 'Fatih Sultan Mehmet', r: 'd', ro: 'ok', img: 'kahraman_fatih', sk: { n: 'Şahi Top', t: 'aoe', v: 2.3 }, d: 'Çağ açan. Şahi top tüm düşmanları sarsar.' },
-    { k: 'karafatma', n: 'Kara Fatma', r: 'd', ro: 'ak', img: 'kahraman_karafatma', sk: { n: 'Milis Hücumu', t: 'big', v: 3.6 }, d: 'Kuva-yi Milliye’nin yiğit kadını.' },
-    { k: 'timur', n: 'Timur', r: 'd', ro: 'ak', img: 'kahraman_timur', sk: { n: 'Demir Yürüyüş', t: 'buff', v: 0.35 }, d: 'Demir irade. Takımın saldırısını artırır.' },
-    { k: 'cengiz', n: 'Cengiz Han', r: 'd', ro: 'ak', img: 'kahraman_cengiz', sk: { n: 'Bozkır Fırtınası', t: 'aoe', v: 1.9 }, d: 'Bozkırı birleştiren. Atlı fırtınası.' },
-    { k: 'oguz', n: 'Oğuz Han', r: 'd', ro: 'on', img: 'kahraman_oguz', sk: { n: 'Gök Börü Çağrısı', t: 'shield', v: 2.2 }, d: 'Gök Börü yol gösterir. Takımı korur.' },
-    { k: 'kubilay', n: 'Kubilay Han', r: 'y', ro: 'kam', img: 'kahraman_kubilay', sk: { n: 'Han Bereketi', t: 'heal', v: 2.4 }, d: 'Bilge han. Tüm takımı iyileştirir.' },
-    { k: 'kultigin', n: 'Kültigin', r: 'y', ro: 'on', img: 'npc_alper', sk: { n: 'Orhun Duruşu', t: 'shield', v: 2.0 }, d: 'Göktürk komutanı. Önde durur, darbeyi karşılar.' },
-    { k: 'koroglu', n: 'Köroğlu', r: 'y', ro: 'ak', img: 'npc_atli', sk: { n: 'Kırat Hamlesi', t: 'big', v: 3.0 }, d: 'Kıratın sahibi, Çamlıbel’in yiğidi.' },
-    { k: 'bamsi', n: 'Bamsı Beyrek', r: 'y', ro: 'ok', img: 'npc_okcu', sk: { n: 'Boz Aygır Oku', t: 'big', v: 2.8 }, d: 'Dede Korkut boylarının okçu beyi.' },
-    { k: 'korkut', n: 'Dede Korkut', r: 'y', ro: 'kam', img: 'npc_kam', sk: { n: 'Kopuz Ezgisi', t: 'heal', v: 2.0 }, d: 'Oğuzların bilgesi. Kopuzu yaraları sarar.' },
-    { k: 'alpamis', n: 'Alpamış', r: 'y', ro: 'ok', img: 'npc_avci', sk: { n: 'Avcı Yağmuru', t: 'aoe', v: 1.3 }, d: 'Özbek ve Kazak destanlarının avcı alpı.' },
-    { k: 'dumrul', n: 'Deli Dumrul', r: 'y', ro: 'on', img: 'npc_demirci', sk: { n: 'Köprü Bekçisi', t: 'big', v: 2.5 }, d: 'Kuru çayın köprüsünü bekleyen deli yiğit.' }
-  ];
+    { k: 'mete', n: 'Mete Han', r: 'd', ro: 'ok', img: 'kahraman_mete', sk: { n: 'Kırk Ok', t: 'aoe', v: 1.7 }, d: 'Hun Tanrıkut’u. Kırk ok yağdırır.', u: 'Hun Bozkırı', s: ['Kırk Ok', 'Hun Yayı', 'Tanrıkut Gözü', 'Islıklı Ok', 'Ok Bulutu'] },
+    { k: 'tomris', n: 'Tomris Hatun', r: 'd', ro: 'ak', img: 'kahraman_tomris', sk: { n: 'Kanlı Yemin', t: 'big', v: 4.2 }, d: 'Massaget kraliçesi. En zayıf düşmanı bitirir.', u: 'Massaget Çölü', s: ['Kanlı Yemin', 'Massaget Kılıcı', 'Kraliçe Öfkesi', 'İntikam Darbesi', 'Bozkır Hükmü'] },
+    { k: 'alparslan', n: 'Alparslan', r: 'd', ro: 'on', img: 'kahraman_alparslan', sk: { n: 'Malazgirt Kalkanı', t: 'shield', v: 2.6 }, d: 'Anadolu’nun kapısını açan. Tüm takıma kalkan verir.', u: 'Malazgirt Ovası', s: ['Malazgirt Kalkanı', 'Selçuklu Topuzu', 'Sultan İradesi', 'Yay Duvarı', 'Anadolu Kapısı'] },
+    { k: 'fatih', n: 'Fatih Sultan Mehmet', r: 'd', ro: 'ok', img: 'kahraman_fatih', sk: { n: 'Şahi Top', t: 'aoe', v: 2.3 }, d: 'Çağ açan. Şahi top tüm düşmanları sarsar.', u: 'Rumeli Kıyısı', s: ['Şahi Top', 'Yeniçeri Atışı', 'Fetih Aklı', 'Gemiler Karadan', 'Kuşatma Ateşi'] },
+    { k: 'karafatma', n: 'Kara Fatma', r: 'd', ro: 'ak', img: 'kahraman_karafatma', sk: { n: 'Milis Hücumu', t: 'big', v: 3.6 }, d: 'Kuva-yi Milliye’nin yiğit kadını.', u: 'Sakarya Cephesi', s: ['Milis Hücumu', 'Süngü Darbesi', 'Kuva-yi Milliye Ruhu', 'Hat Yarma', 'Yurt Savunması'] },
+    { k: 'timur', n: 'Timur', r: 'd', ro: 'ak', img: 'kahraman_timur', sk: { n: 'Demir Yürüyüş', t: 'buff', v: 0.35 }, d: 'Demir irade. Takımın saldırısını artırır.', u: 'Semerkant Yolu', s: ['Demir Yürüyüş', 'Timur Kılıcı', 'Demir İrade', 'Ankara Yarması', 'Semerkant Seferi'] },
+    { k: 'cengiz', n: 'Cengiz Han', r: 'd', ro: 'ak', img: 'kahraman_cengiz', sk: { n: 'Bozkır Fırtınası', t: 'aoe', v: 1.9 }, d: 'Bozkırı birleştiren. Atlı fırtınası.', u: 'Onon Irmağı', s: ['Bozkır Fırtınası', 'Bozkır Kılıcı', 'Büyük Yasa', 'Kanat Kuşatması', 'Tümen Hücumu'] },
+    { k: 'oguz', n: 'Oğuz Han', r: 'd', ro: 'on', img: 'kahraman_oguz', sk: { n: 'Gök Börü Çağrısı', t: 'shield', v: 2.2 }, d: 'Gök Börü yol gösterir. Takımı korur.', u: 'Oğuz Yurdu', s: ['Gök Börü Çağrısı', 'Oğuz Kalkanı', 'Han Soyu', 'Yay ile Ok', 'Yirmi Dört Boy'] },
+    { k: 'kubilay', n: 'Kubilay Han', r: 's', ro: 'kam', img: 'kahraman_kubilay', sk: { n: 'Han Bereketi', t: 'heal', v: 2.4 }, d: 'Bilge han. Tüm takımı iyileştirir.', u: 'Hanbalık', s: ['Han Bereketi', 'Saray Asası', 'Hanbalık Huzuru', 'Elçi Duası', 'Bereket Şöleni'] },
+    { k: 'bilge', n: 'Bilge Kağan', r: 's', ro: 'on', img: 'alp', sk: { n: 'Ötüken Duruşu', t: 'shield', v: 2.3 }, d: 'Göktürk kağanı. Budununu korur.', u: 'Ötüken', s: ['Ötüken Duruşu', 'Kağan Kılıcı', 'Bilge Söz', 'Orhun Kalkanı', 'Türk Budunu'] },
+    { k: 'tonyukuk', n: 'Tonyukuk', r: 's', ro: 'kam', img: 'npc_kam', hue: 200, sk: { n: 'Yazıt Bilgeliği', t: 'heal', v: 2.2 }, d: 'Göktürklerin bilge veziri.', u: 'Orhun Vadisi', s: ['Yazıt Bilgeliği', 'Danışman Asası', 'Uzak Görüş', 'Bilge Öğüt', 'Tonyukuk Yazıtı'] },
+    { k: 'kursad', n: 'Kürşad', r: 's', ro: 'ak', img: 'npc_atli', hue: 320, sk: { n: 'Kırk Yiğit', t: 'big', v: 3.4 }, d: 'Kırk yiğitle saraya baskın yapan Göktürk alpı.', u: 'Çin Seddi', s: ['Kırk Yiğit', 'Göktürk Kılıcı', 'Kürşad Ruhu', 'Gece Baskını', 'Ötüken Andı'] },
+    { k: 'attila', n: 'Attila', r: 's', ro: 'ak', img: 'npc_alper', hue: 30, sk: { n: 'Tanrının Kırbacı', t: 'aoe', v: 1.6 }, d: 'Avrupa’yı titreten Hun hükümdarı.', u: 'Tuna Boyu', s: ['Tanrının Kırbacı', 'Hun Kılıcı', 'Avrupa Korkusu', 'Atlı Yarma', 'Katalaun Ovası'] },
+    { k: 'kultigin', n: 'Kültigin', r: 'n', ro: 'on', img: 'npc_alper', sk: { n: 'Orhun Duruşu', t: 'shield', v: 2.0 }, d: 'Göktürk komutanı. Önde durur, darbeyi karşılar.', u: 'Orhun Kıyısı', s: ['Orhun Duruşu', 'Göktürk Topuzu', 'Kardeş Andı', 'Kalkan Darbesi', 'Ak At Hamlesi'] },
+    { k: 'koroglu', n: 'Köroğlu', r: 'n', ro: 'ak', img: 'npc_atli', sk: { n: 'Kırat Hamlesi', t: 'big', v: 3.0 }, d: 'Kıratın sahibi, Çamlıbel’in yiğidi.', u: 'Çamlıbel', s: ['Kırat Hamlesi', 'Misri Kılıç', 'Çamlıbel Ruhu', 'Kırat Çevikliği', 'Köroğlu Naarası'] },
+    { k: 'nene', n: 'Nene Hatun', r: 'n', ro: 'ok', img: 'npc_koylu_kadin', sk: { n: 'Aziziye Ateşi', t: 'aoe', v: 1.4 }, d: 'Aziziye tabyasını savunan Erzurum kahramanı.', u: 'Aziziye Tabyası', s: ['Aziziye Ateşi', 'Erzurum Tüfeği', 'Nene Yüreği', 'Tabya Savunması', 'Halk Seferberliği'] },
+    { k: 'ertugrul', n: 'Ertuğrul Gazi', r: 'n', ro: 'on', img: 'npc_demirci', hue: 40, sk: { n: 'Söğüt Kalkanı', t: 'shield', v: 2.1 }, d: 'Kayı boyunun uç beyi.', u: 'Söğüt', s: ['Söğüt Kalkanı', 'Kayı Kılıcı', 'Uç Beyi', 'Obayı Koru', 'Kayı Sancağı'] },
+    { k: 'cagri', n: 'Çağrı Bey', r: 'n', ro: 'ok', img: 'npc_okcu', hue: 280, sk: { n: 'Dandanakan Oku', t: 'big', v: 3.0 }, d: 'Selçuklu’nun keşif ustası okçu beyi.', u: 'Horasan', s: ['Dandanakan Oku', 'Selçuklu Yayı', 'Horasan Keşfi', 'Atlı Okçu', 'Akın Yağmuru'] },
+    { k: 'kilicarslan', n: 'Kılıç Arslan', r: 'n', ro: 'ak', img: 'alp', hue: 150, sk: { n: 'Miryokefalon', t: 'aoe', v: 1.5 }, d: 'Haçlıları durduran Anadolu Selçuklu sultanı.', u: 'Konya Ovası', s: ['Miryokefalon', 'Anadolu Kılıcı', 'Sultan Öfkesi', 'Pusu', 'Haçlı Bozgunu'] },
+    { k: 'bamsi', n: 'Bamsı Beyrek', r: 'y', ro: 'ok', img: 'npc_okcu', sk: { n: 'Boz Aygır Oku', t: 'big', v: 2.8 }, d: 'Dede Korkut boylarının okçu beyi.', u: 'Bayburt', s: ['Boz Aygır Oku', 'Beyrek Yayı', 'Bayburt Kalesi', 'Ok Cemresi', 'Banu Çiçek Andı'] },
+    { k: 'korkut', n: 'Dede Korkut', r: 'y', ro: 'kam', img: 'npc_kam', sk: { n: 'Kopuz Ezgisi', t: 'heal', v: 2.0 }, d: 'Oğuzların bilgesi. Kopuzu yaraları sarar.', u: 'Korkut Yaylası', s: ['Kopuz Ezgisi', 'Ozan Asası', 'Dede Öğüdü', 'Boy Boylama', 'Korkut Ata Duası'] },
+    { k: 'alpamis', n: 'Alpamış', r: 'y', ro: 'ok', img: 'npc_avci', sk: { n: 'Avcı Yağmuru', t: 'aoe', v: 1.3 }, d: 'Özbek ve Kazak destanlarının avcı alpı.', u: 'Kongrat Bozkırı', s: ['Avcı Yağmuru', 'Kongrat Yayı', 'Bozkır Gözü', 'İz Sürme', 'Baybörü Oku'] },
+    { k: 'dumrul', n: 'Deli Dumrul', r: 'y', ro: 'on', img: 'npc_demirci', sk: { n: 'Köprü Bekçisi', t: 'big', v: 2.5 }, d: 'Kuru çayın köprüsünü bekleyen deli yiğit.', u: 'Kuru Çay', s: ['Köprü Bekçisi', 'Deli Topuz', 'Azrail’e Meydan', 'Köprü Duvarı', 'Cana Can'] },
+    { k: 'basat', n: 'Basat', r: 'y', ro: 'ak', img: 'npc_oduncu', sk: { n: 'Tepegöz Avcısı', t: 'big', v: 2.7 }, d: 'Tepegözü yenen, aslan sütüyle büyüyen yiğit.', u: 'Tepegöz Mağarası', s: ['Tepegöz Avcısı', 'Basat Kılıcı', 'Aslan Sütü', 'Göz Darbesi', 'Aruz Oğlu'] },
+    { k: 'banucicek', n: 'Banu Çiçek', r: 'y', ro: 'ok', img: 'npc_koylu_kadin', hue: 300, sk: { n: 'Çifte Ok', t: 'aoe', v: 1.2 }, d: 'Okta, atta, güreşte yenilmeyen Oğuz kızı.', u: 'Bayındır Yaylası', s: ['Çifte Ok', 'Ok Yarışı', 'Gelin Yiğitliği', 'Delici Ok', 'Bayındır Atışı'] },
+    { k: 'kazan', n: 'Salur Kazan', r: 'y', ro: 'on', img: 'npc_koylu_erkek', sk: { n: 'Salur Kalkanı', t: 'shield', v: 1.8 }, d: 'İç Oğuz’un beylerbeyi.', u: 'Salur Obası', s: ['Salur Kalkanı', 'Kazan Kılıcı', 'İç Oğuz Beyi', 'Ordu Duvarı', 'Ulaş Oğlu'] },
+    { k: 'battal', n: 'Seyyid Battal Gazi', r: 'y', ro: 'ak', img: 'npc_avci', hue: 20, sk: { n: 'Battal Darbesi', t: 'big', v: 2.6 }, d: 'Malatya’nın efsanevi gazisi.', u: 'Malatya Kalesi', s: ['Battal Darbesi', 'Gazi Kılıcı', 'Malatya Ruhu', 'Kale Baskını', 'Gazi Hücumu'] }
+  ].filter(function (h) { return h.r !== 'x'; });
+  // nadirlik: m güç çarpanı · mile her 25 seviyede Kut eşiği (Yiğit ×1,3 … Destansı ×1,6) · need karttan açılma
+  var RAR = { y: { n: 'Yiğit', m: 1, mile: 1.3, need: 10, w: 4 }, n: { n: 'Nadir', m: 1.1, mile: 1.4, need: 15, w: 3 }, s: { n: 'Seçkin', m: 1.2, mile: 1.5, need: 25, w: 2 }, d: { n: 'Destansı', m: 1.35, mile: 1.6, need: 40, w: 1 } };
+  var RORD = ['y', 'n', 's', 'd'], RGATE = { y: 1, n: 25, s: 60, d: 120 };   // kart düşmesi: rekor bu dalgaya varınca o nadirlik açılır
   var HBY = {}; HEROES.forEach(function (h) { HBY[h.k] = h; });
   var ROLE = {
     on: { n: 'Öncü', hp: 1.9, atk: .65, def: 1.6, spd: 1.1, front: true },
@@ -103,6 +119,9 @@
     st.wave = Math.max(1, Math.floor(st.wave) || 1); st.maxWave = Math.max(st.wave, Math.floor(st.maxWave) || 1);
     if ((st.v || 1) < 2) st.v = 2; // v2 (3.12): offMode eklendi; eski alanlar aynen kalır
     beyNorm(st);
+    if (!st.hs || typeof st.hs !== 'object') st.hs = {};
+    Object.keys(st.hs).forEach(function (k) { var x = st.hs[k]; if (!x || !Array.isArray(x.l) || !Array.isArray(x.b)) { delete st.hs[k]; return; } for (var i = 0; i < 5; i++) { x.l[i] = Math.max(1, Math.floor(fin(x.l[i], 1))); x.b[i] = Math.max(0, Math.floor(fin(x.b[i], 0))); } });
+    if (!st.parca || typeof st.parca !== 'object') st.parca = {};
     sane(st);
     return st;
   }
@@ -126,12 +145,12 @@
 
   /* ---------- güç hesabı ---------- */
   // Kut eşiği: her 25 seviyede güç ×1,5 (Clicker Heroes'taki seviye eşiği gibi)
-  function mileMul(lv) { return Math.pow(P.mile, Math.floor(lv / 25)); }
+  function mileMul(lv, r) { return Math.pow(r ? RAR[r].mile : P.mile, Math.floor(lv / 25)); }
   function heroStats(st, k, b, o) {
     var h = HBY[k], R = ROLE[h.ro];
     o = o || st.heroes[k] || { lv: 1, st: 0 };
     b = b || bonus(st);
-    var m = Math.pow(P.hLv, o.lv - 1) * mileMul(o.lv) * (1 + .3 * o.st) * (h.r === 'd' ? 1.35 : 1) * (b.kut || 1);
+    var m = Math.pow(P.hLv, o.lv - 1) * mileMul(o.lv, h.r) * (1 + .3 * o.st) * RAR[h.r].m * (b.kut || 1);
     var atk = 30 * R.atk * m * (1 + b.atk + (h.ro === 'ok' ? b.okAtk : 0) + (h.ro === 'ak' ? b.akAtk : 0));
     var hp = 300 * R.hp * m * (1 + b.hp + (h.ro === 'on' ? b.onHp : 0));
     var def = 10 * R.def * m * (1 + b.def);
@@ -223,6 +242,7 @@
   var BAG = 30, BPORT = ['npc_alper', 'npc_atli', 'npc_okcu', 'npc_avci', 'npc_kam', 'npc_demirci'];
   var BRANK = [{ n: 'Er', p: 0 }, { n: 'Alp', p: 20 }, { n: 'Batur', p: 60 }, { n: 'Tarhan', p: 130 }, { n: 'Yabgu', p: 230 }, { n: 'Kağan', p: 380 }];
   P.beyK = .04; P.upB = 5; P.upG = 1.22; P.beyUp = .06; P.beyDrop = .01; P.beyBoss = .12; P.beyBig = .5; P.kitBoss = .08; P.kitBig = .35;
+  P.hbFoe = .0015; P.hbBoss = .05; P.hbBig = .25; P.cFoe = .003; P.cBoss = .06; P.cBig = .3; P.skAk = 200; P.skG = 1.12;
   function beyFresh() { return { n: 'Bey', img: 'npc_alper', eq: { silah: { id: 1, s: 'silah', q: 0, lv: 1, up: 0, dm: 0 } }, bag: [], demir: 0, kit: {}, sk: { gokkurt: 1 }, autoEq: true, uid: 1, got: 0, sal: 0, v: 2 }; }
   function beyNorm(st) {
     var f = beyFresh(), b = st.bey;
@@ -306,14 +326,111 @@
     var t = pickTarget(B, foe); if (t) hit(B, a, t, 1);
   }
 
+
+  /* ---------- KAHRAMAN BECERİLERİ (3.12): her kahramana 5 beceri, seviye sınırı yok ----------
+     1 Ana beceri (enerji dolunca) · 2 Vuruş (normal saldırı yüzdesi) · 3 Yetenek (role göre kalıcı) · 4 Tetik (vuruşta şans) · 5 Bekleme becerisi (12 sn).
+     +1 seviye = o beceriye özel 1 kitap + akçe. Akçe yüksek, kahramanın seviyesi arttıkça indirimli. Yıldız beceri gücünü artırır (+%10/yıldız). */
+  var SKT = ['ana', 'vurus', 'yetenek', 'tetik', 'bekleme'];
+  var SKROLE = {   // yetenek / tetik / bekleme etkileri role göre
+    on: { y: 'Can', t: 'Kendine kalkan', b: 'Takıma kalkan', bt: 'shield' },
+    ak: { y: 'Kritik şansı', t: 'İkinci vuruş', b: 'En zayıfa ağır darbe', bt: 'big' },
+    ok: { y: 'Saldırı', t: 'Delici ok (2. hedef)', b: 'Ok yağmuru (tüm düşmanlar)', bt: 'aoe' },
+    kam: { y: 'İyileştirme', t: 'Takıma şifa', b: 'Büyük şifa (tüm takım)', bt: 'heal' }
+  };
+  function hsOf(st, k) { st.hs = st.hs || {}; var x = st.hs[k]; if (!x || typeof x !== 'object') x = st.hs[k] = { l: [1, 1, 1, 1, 1], b: [0, 0, 0, 0, 0] }; return x; }
+  function starM(stars) { return 1 + .1 * (stars || 0); }
+  // beceri değerleri: seviye (l) ve yıldıza göre. Ekranda yüzde olarak gösterilir.
+  function skVal(h, i, l, stars) {
+    var m = starM(stars), L = l - 1, ro = h.ro;
+    if (i === 0) return h.sk.t === 'buff' ? Math.min(1.5, h.sk.v * (1 + .08 * L) * m) : h.sk.v * (1 + .08 * L) * m;
+    if (i === 1) return (1.05 + .05 * L) * m;
+    if (i === 2) return ro === 'ak' ? Math.min(.4, (.04 + .005 * L) * m) : ro === 'kam' ? (.1 + .03 * L) * m : (.08 + .02 * L) * m;
+    if (i === 3) return ro === 'on' ? (.1 + .01 * L) * m : ro === 'ak' ? (.8 + .05 * L) * m : ro === 'ok' ? (.7 + .05 * L) * m : (.6 + .05 * L) * m;
+    return ro === 'on' ? (1.2 + .1 * L) * m : ro === 'ak' ? (2.5 + .15 * L) * m : ro === 'ok' ? (.9 + .08 * L) * m : (1.5 + .12 * L) * m;
+  }
+  function procCh(l) { return Math.min(.5, .15 + .01 * (l - 1)); }
+  function skCost(st, k, i) {
+    var o = st.heroes[k], l = hsOf(st, k).l[i], disc = Math.max(.35, 1 - ((o ? o.lv : 1) - 1) / 300);
+    return Math.floor(goldPerKill(Math.max(1, st.maxWave - 1)) * P.skAk * Math.pow(P.skG, l - 1) * disc);
+  }
+  function skUp(st, k, i) {
+    if (!st.heroes[k]) return false; var x = hsOf(st, k), c = skCost(st, k, i);
+    if ((x.b[i] || 0) < 1 || !isFinite(c) || st.akce < c) return false;
+    x.b[i]--; st.akce -= c; x.l[i]++; dAdd(st, 'sk', 1); return true;
+  }
+  function addBook(st, k, i) { var x = hsOf(st, k); x.b[i] = (x.b[i] || 0) + 1; return { k: k, i: i }; }
+  // savaştaki kahraman birimi (becerileriyle)
+  function heroUnit(st, k, i, R, b, side, o, sl) {
+    var h = HBY[k]; o = o || st.heroes[k]; var s = heroStats(st, k, b, o), L = sl || hsOf(st, k).l, ro = h.ro, stars = o.st;
+    if (ro === 'on') s.hp *= 1 + skVal(h, 2, L[2], stars); if (ro === 'ok') s.atk *= 1 + skVal(h, 2, L[2], stars);
+    var u = unit(side, s, { lv: o.lv, st: stars, k: k, n: h.n, img: h.img, hue: h.hue, ro: ro, slot: i, front: ROLE[ro].front,
+      sk: { n: h.s[0], t: h.sk.t, v: skVal(h, 0, L[0], stars) }, hm: skVal(h, 1, L[1], stars),
+      cr: ro === 'ak' ? skVal(h, 2, L[2], stars) : 0, hb: ro === 'kam' ? skVal(h, 2, L[2], stars) : 0,
+      pc: procCh(L[3]), pv: skVal(h, 3, L[3], stars), pn: h.s[3], c2: { n: h.s[4], t: SKROLE[ro].bt, v: skVal(h, 4, L[4], stars) } }, R);
+    u.c2t = 5 + R() * 5; return u;
+  }
+  function cast2(B, a) {
+    var c = a.c2, foe = 1 - a.side, F = alive(B, foe), M = alive(B, a.side); if (!F.length) return;
+    B.ev.push({ t: 'sk', a: a, n: c.n, aoe: c.t === 'aoe' });
+    if (c.t === 'aoe') F.forEach(function (t) { hit(B, a, t, c.v); });
+    else if (c.t === 'big') { var L = F.slice().sort(function (x, y) { return x.hp - y.hp; })[0]; hit(B, a, L, c.v); }
+    else if (c.t === 'shield') M.forEach(function (t) { t.sh += a.atk * c.v; B.ev.push({ t: 'shield', b: t }); });
+    else if (c.t === 'heal') M.forEach(function (t) { heal(B, a, t, a.atk * c.v * (1 + (a.side === 0 ? B.b.heal : 0) + (a.hb || 0))); });
+  }
+  function proc(B, a, t) {
+    if (!a.pc || B.R() >= a.pc) return; var ro = a.ro;
+    if (ro === 'on') { a.sh += a.max * a.pv; B.ev.push({ t: 'shield', b: a }); }
+    else if (ro === 'ak') { if (t.alive) hit(B, a, t, a.pv); }
+    else if (ro === 'ok') { var o = alive(B, 1 - a.side).filter(function (x) { return x !== t; }); if (o.length) hit(B, a, o[Math.floor(B.R() * o.length)], a.pv); }
+    else alive(B, a.side).forEach(function (x) { heal(B, a, x, a.atk * a.pv * .5); });
+  }
+  // kitap ve kart düşmesi (canavar kesince, düşük oran)
+  function ownedKeys(st) { return Object.keys(st.heroes).filter(function (k) { return HBY[k]; }); }
+  function rollBookFor(st, R) { var tm = st.team, own = ownedKeys(st), k = R() < .6 && tm.length ? tm[Math.floor(R() * tm.length)] : own[Math.floor(R() * own.length)]; return addBook(st, k, Math.floor(R() * 5)); }
+  function cardTiers(st) { var w = (st.maxWave || 1) - 1; return RORD.filter(function (r) { return w >= RGATE[r] || r === 'y'; }); }
+  function giveCard(st, k) {
+    var h = HBY[k], o = st.heroes[k];
+    if (o) { o.kart++; return { k: k }; }
+    st.parca = st.parca || {}; st.parca[k] = (st.parca[k] || 0) + 1;
+    if (st.parca[k] >= RAR[h.r].need) { st.parca[k] -= RAR[h.r].need; st.heroes[k] = { lv: 1, st: 0, kart: 0 }; return { k: k, isNew: true }; }
+    return { k: k, parca: st.parca[k], need: RAR[h.r].need };
+  }
+  function rollCard(st, R) {
+    var T = cardTiers(st), tw = T.reduce(function (a, r) { return a + RAR[r].w; }, 0), x = R() * tw, r = T[0];
+    for (var i = 0; i < T.length; i++) { x -= RAR[T[i]].w; if (x < 0) { r = T[i]; break; } }
+    var pool = HEROES.filter(function (h) { return h.r === r; }); return giveCard(st, pool[Math.floor(R() * pool.length)].k);
+  }
+
+  /* ---------- YURTLAR (3.12): her kahramanın kendi haritası. Günde 3 sefer (ortak), 10 canavar, zaferde o kahramana 3 rastgele beceri kitabı ----------
+     Ek: seçilen kahraman takımdaysa "Yurt bereketi" +%30 güç; %15 şansla o kahramanın kartı; akçe. */
+  var YURT_DAILY = 3;
+  var THEMES = { on: 'kis', ak: 'bozkir', ok: 'orman', kam: 'dag' };
+  function ytState(st, now) { var d = dayNo(now); if (!st.yt || st.yt.day !== d) st.yt = { day: d, left: YURT_DAILY }; return st.yt; }
+  function yurtWave(st) { return Math.max(3, (st.maxWave || 1) - 5); }
+  function yurtBattle(st, k, seed) {
+    var y = ytState(st); if (y.left <= 0 || !st.heroes[k]) return null;
+    var h = HBY[k], w = yurtWave(st), R = rng(seed || (Date.now() & 0xffffffff)), ro = h.ro === 'kam' ? 'ok' : h.ro;
+    var pool = foePool(w).filter(function (f) { return f.ro === ro; }); if (!pool.length) pool = foePool(w);
+    var foes = []; for (var i = 0; i < 10; i++) foes.push(mkFoe(pool[Math.floor(R() * pool.length)], w, { hp: .55, atk: .7 }, false));
+    var B = challengeBattle(st, foes, 60, { mode: 'yurt', hk: k, wave: w, theme: THEMES[h.ro], seed: seed });
+    B.u.forEach(function (u) { if (u.k === k && u.side === 0) { u.hp *= 1.3; u.max *= 1.3; u.atk *= 1.3; u.ev = 1; } });
+    return B;
+  }
+  function yurtEnd(st, B) {
+    if (B.done !== 1) return { won: false, hk: B.hk };
+    var y = ytState(st); y.left--; dAdd(st, 'yurt', 1);
+    var R = rng((Date.now() & 0xffff) + 7), bk = [], r = { won: true, hk: B.hk, akce: Math.floor(goldPerKill(B.wave, bonus(st)) * 40) };
+    for (var i = 0; i < 3; i++) bk.push(addBook(st, B.hk, Math.floor(R() * 5)));
+    r.books = bk; st.akce = fin(st.akce + r.akce, st.akce);
+    if (R() < .15) r.card = giveCard(st, B.hk);
+    return r;
+  }
+
   /* ---------- savaş ---------- */
   function unit(side, base, extra, Rn) { var u = { side: side, alive: true, en: 0, sh: 0, bA: 0, bT: 0, tm: 0.3 + (Rn || Math.random)() * 0.5 }; /* Rn: savaşın tohumlu rastgelesi (aynı tohum = aynı savaş) */ for (var k in base) u[k] = base[k]; for (var e in extra) u[e] = extra[e]; u.max = u.hp; return u; }
   function newBattle(st, seed) {
     var R = rng(seed || (Date.now() & 0xffffffff)), b = bonus(st), us = [];
-    st.team.forEach(function (k, i) {
-      var h = HBY[k], s = heroStats(st, k, b);
-      us.push(unit(0, s, { lv: st.heroes[k].lv, st: st.heroes[k].st, k: k, n: h.n, img: h.img, ro: h.ro, sk: h.sk, slot: i, front: ROLE[h.ro].front }, R));
-    });
+    st.team.forEach(function (k, i) { us.push(heroUnit(st, k, i, R, b, 0)); });
     waveFoes(st.wave, R).forEach(function (f, i) { us.push(unit(1, f, { slot: i, front: ROLE[f.ro].front || f.boss, sk: f.boss ? { n: 'Kükreme', t: 'aoe', v: 1.2 } : null }, R)); });
     var by = beyUnit(st, 0, R); if (by) us.push(by);
     return { R: R, u: us, t: 0, ev: [], done: 0, wave: st.wave, b: b, boss: isBoss(st.wave), big: isBig(st.wave), lim: isBig(st.wave) ? P.bigTime : isBoss(st.wave) ? P.bossTime : P.waveTime };
@@ -324,7 +441,7 @@
     var pool = fr.length ? fr : foes; return pool[Math.floor(B.R() * pool.length)];
   }
   function hit(B, a, t, mul) {
-    var atk = a.atk * (1 + (a.bT > 0 ? a.bA : 0)) * mul, crit = B.R() < (a.side === 0 ? .05 + B.b.crit : .05 + (B.ob ? B.ob.crit : 0));
+    var atk = a.atk * (1 + (a.bT > 0 ? a.bA : 0)) * mul, crit = B.R() < (a.side === 0 ? .05 + B.b.crit : .05 + (B.ob ? B.ob.crit : 0)) + (a.cr || 0);
     var d = atk * atk / (atk + t.def) * (crit ? 1.6 : 1) * (0.92 + B.R() * 0.16);
     if (t.sh > 0) { var ab = Math.min(t.sh, d); t.sh -= ab; d -= ab; }
     if (t.inf) { t.dmg = (t.dmg || 0) + d; t.hp = t.max - t.dmg % t.max; } else t.hp -= d; t.en = Math.min(100, t.en + 8);
@@ -336,7 +453,7 @@
     var s = a.sk, foe = 1 - a.side; a.en = 0; B.ev.push({ t: 'sk', a: a, n: s.n });
     if (s.t === 'aoe') alive(B, foe).forEach(function (t) { hit(B, a, t, s.v); });
     else if (s.t === 'big') { var L = alive(B, foe).sort(function (x, y) { return x.hp - y.hp; })[0]; if (L) hit(B, a, L, s.v); }
-    else if (s.t === 'heal') alive(B, a.side).forEach(function (t) { heal(B, a, t, a.atk * s.v * (1 + B.b.heal)); });
+    else if (s.t === 'heal') alive(B, a.side).forEach(function (t) { heal(B, a, t, a.atk * s.v * (1 + B.b.heal + (a.hb || 0))); });
     else if (s.t === 'shield') alive(B, a.side).forEach(function (t) { t.sh += a.atk * s.v; B.ev.push({ t: 'shield', b: t }); });
     else if (s.t === 'buff') alive(B, a.side).forEach(function (t) { t.bA = s.v; t.bT = 6; B.ev.push({ t: 'buff', b: t }); });
   }
@@ -347,6 +464,7 @@
       var a = B.u[i]; if (!a.alive) continue;
       if (a.bey) { beyAct(B, a, dt); if (!alive(B, 1).length) { B.done = 1; break; } continue; }
       if (a.bT > 0) a.bT -= dt;
+      if (a.c2 && a.atk > 0) { a.c2t -= dt; if (a.c2t <= 0) { a.c2t = 12; cast2(B, a); if (!alive(B, 1).length) { B.done = 1; break; } if (!alive(B, 0).length) { B.done = 2; break; } } }
       a.tm -= dt; if (a.tm > 0) continue;
       a.tm = a.spd;
       if (a.atk <= 0) continue;
@@ -354,11 +472,11 @@
       if (a.sk && a.en >= 100) { cast(B, a); }
       else if (a.ro === 'kam' && a.k) {
         var low = alive(B, a.side).filter(function (x) { return x.hp < x.max * .8; }).sort(function (x, y) { return x.hp / x.max - y.hp / y.max; })[0];
-        if (low) heal(B, a, low, a.atk * 1.7 * (a.side === 0 ? 1 + B.b.heal : 1)); else { var t0 = pickTarget(B, 1 - a.side); if (t0) hit(B, a, t0, 1); }
+        if (low) { heal(B, a, low, a.atk * 1.7 * (a.side === 0 ? 1 + B.b.heal : 1) * (1 + (a.hb || 0))); proc(B, a, low); } else { var t0 = pickTarget(B, 1 - a.side); if (t0) { hit(B, a, t0, a.hm || 1); proc(B, a, t0); } }
         a.en = Math.min(100, a.en + eg);
       } else {
         var t = pickTarget(B, 1 - a.side); if (!t) break;
-        hit(B, a, t, 1); a.en = Math.min(100, a.en + eg);
+        hit(B, a, t, a.hm || 1); if (a.k) proc(B, a, t); a.en = Math.min(100, a.en + eg);
       }
       if (!alive(B, 1).length) { B.done = 1; break; }
       if (!alive(B, 0).length) { B.done = 2; break; }
@@ -374,7 +492,10 @@
     var bey = [], kit = [];
     if (!foe.kervan && B.R() < (foe.big ? P.beyBig : foe.boss ? P.beyBoss : P.beyDrop * (1 + b.loot))) bey.push(beyGain(st, mkBeyItem(B.R, B.wave, foe.big ? BDROP.big : foe.boss ? BDROP.boss : BDROP.foe)));
     if (foe.boss && B.R() < (foe.big ? P.kitBig : P.kitBoss)) { var bk = rollBook(B.R); st.bey.kit[bk] = (st.bey.kit[bk] || 0) + 1; kit.push(bk); }
-    return { g: g, drops: drops, ups: ups, bey: bey, kit: kit };
+    var hb = [], cards = [];
+    if (B.R() < (foe.big ? P.hbBig : foe.boss ? P.hbBoss : P.hbFoe)) hb.push(rollBookFor(st, B.R));
+    if (!foe.kervan && B.R() < (foe.big ? P.cBig : foe.boss ? P.cBoss : P.cFoe)) cards.push(rollCard(st, B.R));
+    return { g: g, drops: drops, ups: ups, bey: bey, kit: kit, hb: hb, cards: cards };
   }
   // Dalga bitti: zaferde ilerle, yenilgide bir geri çekil
   function waveEnd(st, won) {
@@ -396,7 +517,7 @@
     secs = Math.max(0, Math.min(offCap(st), +secs || 0)); if (secs < 5) return null;
     mode = mode || st.offMode || 'akin';
     var R = rng(seed || 7), auto0 = st.auto, T = 0, n = 0, win = [];
-    var rep = { secs: secs, mode: mode, kills: 0, g: 0, items: {}, ups: 0, tug: 0, waves: 0, lost: 0, w0: st.wave, mx0: st.maxWave, bosses: 0, ext: 0, bey: 0, beyQ: 0, kit: 0 };
+    var rep = { secs: secs, mode: mode, kills: 0, g: 0, items: {}, ups: 0, tug: 0, waves: 0, lost: 0, w0: st.wave, mx0: st.maxWave, bosses: 0, ext: 0, bey: 0, beyQ: 0, kit: 0, hb: 0, cards: 0 };
     if (mode === 'ciftlik') st.auto = false;
     while (T < secs && n < OFF_WAVES) {
       n++;
@@ -404,7 +525,7 @@
       Object.keys(rep.items).forEach(function (k) { it0[k] = rep.items[k]; });
       while (!B.done && guard++ < 20000) {
         step(B, OFF_DT);
-        for (var i = 0; i < B.ev.length; i++) { var e = B.ev[i]; if (e.t === 'die' && e.b.side === 1) { var L = lootFor(st, B, e.b); rep.kills++; rep.g += L.g; if (e.b.boss) rep.bosses++; rep.ups += L.ups.length; rep.bey += L.bey.length; rep.kit += L.kit.length; L.bey.forEach(function (x) { rep.beyQ = Math.max(rep.beyQ, x.q); }); L.drops.forEach(function (d) { rep.items[d.k] = (rep.items[d.k] || 0) + d.p; }); } }
+        for (var i = 0; i < B.ev.length; i++) { var e = B.ev[i]; if (e.t === 'die' && e.b.side === 1) { var L = lootFor(st, B, e.b); rep.kills++; rep.g += L.g; if (e.b.boss) rep.bosses++; rep.ups += L.ups.length; rep.bey += L.bey.length; rep.kit += L.kit.length; rep.hb += L.hb.length; rep.cards += L.cards.length; L.bey.forEach(function (x) { rep.beyQ = Math.max(rep.beyQ, x.q); }); L.drops.forEach(function (d) { rep.items[d.k] = (rep.items[d.k] || 0) + d.p; }); } }
         B.ev.length = 0;
       }
       var won = B.done === 1, dt = B.t + OFF_GAP; T += dt; rep.waves++;
@@ -423,6 +544,7 @@
       Object.keys(wi).forEach(function (k) { var p = Math.round(wi[k] * f); if (p > 0) { rep.items[k] = (rep.items[k] || 0) + p; rep.ups += addItem(st, k, p); nd += p; } });
       st.drops += Math.round(nd / 2); dAdd(st, 'drop', Math.round(nd / 2)); rep.ext = secs - T;
       var nb = Math.min(300, Math.round(kk * P.beyDrop)), fw = win[win.length - 1].w;
+      var nh = Math.min(200, Math.round(kk * P.hbFoe)), nc = Math.min(200, Math.round(kk * P.cFoe)); for (var j2 = 0; j2 < nh; j2++) { rollBookFor(st, R); rep.hb++; } for (j2 = 0; j2 < nc; j2++) { rollCard(st, R); rep.cards++; }
       for (var j = 0; j < nb; j++) { var bi = beyGain(st, mkBeyItem(R, fw, BDROP.foe)); rep.bey++; rep.beyQ = Math.max(rep.beyQ, bi.q); }
     }
     Object.keys(rep.items).forEach(function (k) { rep.items[k] = Math.round(rep.items[k]); });
@@ -449,7 +571,8 @@
       var lo = 1, hi = 4000; while (lo < hi) { var mid = (lo + hi) >> 1; if (pw(mid) < target) lo = mid + 1; else hi = mid; }
       var bn; do { bn = BOYS[Math.floor(R() * BOYS.length)]; } while (used[bn]); used[bn] = 1;
       var its = {}; unlocked(st.maxWave).forEach(function (it) { var x = st.items[it.k]; its[it.k] = Math.max(0, Math.round((x ? x.lv : 0) * f * (.75 + R() * .5))); });
-      out.push({ bf: f * (.9 + R() * .2), items: its, n: bn + ' Gölgesi', pts: Math.max(0, Math.round(ar.pts + (j - 1) * 60 + (R() - .5) * 40)), heroes: keys.map(function (k, i) { return { k: k, lv: lo, st: sts[i] }; }), pow: Math.round(pw(lo)) });
+      var asl = 0, an = 0; st.team.forEach(function (k) { hsOf(st, k).l.forEach(function (v) { asl += v; an++; }); }); asl = Math.max(1, Math.round((an ? asl / an : 1) * f));
+      out.push({ bf: f * (.9 + R() * .2), items: its, n: bn + ' Gölgesi', pts: Math.max(0, Math.round(ar.pts + (j - 1) * 60 + (R() - .5) * 40)), heroes: keys.map(function (k, i) { return { k: k, lv: lo, st: sts[i], sl: asl }; }), pow: Math.round(pw(lo)) });
     });
     return out;
   }
@@ -472,8 +595,8 @@
     arenaTick(st); var ar = st.ar, o = ar.opp && ar.opp[idx]; if (!o || ar.left <= 0) return null;
     ar.left--;
     var R = rng(seed || (Date.now() & 0xffffffff)), b = bonus(st), us = [];
-    st.team.forEach(function (k, i) { var h = HBY[k]; us.push(unit(0, heroStats(st, k, b), { lv: st.heroes[k].lv, st: st.heroes[k].st, k: k, n: h.n, img: h.img, ro: h.ro, sk: h.sk, slot: i, front: ROLE[h.ro].front }, R)); });
-    o.heroes.forEach(function (x, i) { var h = HBY[x.k]; us.push(unit(1, heroStats(st, x.k, b, x), { lv: x.lv, st: x.st, k: x.k, n: h.n, img: h.img, ro: h.ro, sk: h.sk, slot: i, front: ROLE[h.ro].front }, R)); });
+    st.team.forEach(function (k, i) { us.push(heroUnit(st, k, i, R, b, 0)); });
+    o.heroes.forEach(function (x, i) { var q = x.sl || 1; us.push(heroUnit(st, x.k, i, R, b, 1, x, [q, q, q, q, q])); });
     var b0 = beyUnit(st, 0, R), b1 = beyUnit(st, 1, R, o.bf || 1); if (b0) us.push(b0); if (b1) { b1.n = o.n.replace(' Gölgesi', '') + ' Beyi'; b1.img = BPORT[(o.n.length) % BPORT.length]; us.push(b1); }
     return { R: R, u: us, t: 0, ev: [], done: 0, wave: st.wave, b: b, ob: b, arena: idx, opp: o, lim: 45, mode: 'arena' };
   }
@@ -571,7 +694,7 @@
   /* ---------- meydan okumaları: ortak savaş kurucu ---------- */
   function challengeBattle(st, foes, lim, extra) {
     var R = rng((extra && extra.seed) || (Date.now() & 0xffffffff)), b = bonus(st), us = [];
-    st.team.forEach(function (k, i) { var h = HBY[k]; us.push(unit(0, heroStats(st, k, b), { lv: st.heroes[k].lv, st: st.heroes[k].st, k: k, n: h.n, img: h.img, ro: h.ro, sk: h.sk, slot: i, front: ROLE[h.ro].front }, R)); });
+    st.team.forEach(function (k, i) { us.push(heroUnit(st, k, i, R, b, 0)); });
     foes.forEach(function (f, i) { us.push(unit(1, f, { slot: i, front: ROLE[f.ro].front || f.boss, sk: f.boss ? { n: 'Kükreme', t: 'aoe', v: 1.2 } : null }, R)); });
     var by = beyUnit(st, 0, R); if (by) us.push(by);
     var B = { R: R, u: us, t: 0, ev: [], done: 0, wave: st.wave, b: b, lim: lim };
@@ -697,12 +820,13 @@
   // Kurultay çağrısı: 1 tuğ = 1 çağrı. Destansı %5, 50 çağrıda bir kesin (3.12: önce %10 / 30). İlk 10'luk çağrıda bir destansı kesin.
   function summon(st, n, seed) {
     if (st.tug < n) return null;
-    var R = rng(seed || (Date.now() & 0xffffffff)), D = HEROES.filter(function (h) { return h.r === 'd'; }), Y = HEROES.filter(function (h) { return h.r === 'y'; }), out = [], gotD = false;
+    var R = rng(seed || (Date.now() & 0xffffffff)), POOL = {}, out = [], gotD = false;
+    RORD.forEach(function (r) { POOL[r] = HEROES.filter(function (h) { return h.r === r; }); });
     st.tug -= n;
     for (var i = 0; i < n; i++) {
       st.pity++; st.pulls++;
       var forceD = st.pity >= P.pity || (n >= 10 && !st.first10 && i === n - 1 && !gotD);
-      var d = forceD || R() < P.dRate, pool = d ? D : Y, h = pool[Math.floor(R() * pool.length)];
+      var d = forceD || R() < P.dRate, x = R(), pool = d ? POOL.d : x < P.sRate ? POOL.s : x < P.sRate + P.nRate ? POOL.n : POOL.y, h = pool[Math.floor(R() * pool.length)];
       if (d) { st.pity = 0; gotD = true; }
       var isNew = !st.heroes[h.k];
       var o = { k: h.k, isNew: isNew };
@@ -723,6 +847,7 @@
   KY.arenaTick = arenaTick; KY.arenaClaim = arenaClaim; KY.arenaRefresh = arenaRefresh; KY.arenaBattle = arenaBattle; KY.arenaEnd = arenaEnd; KY.kutFor = kutFor; KY.kutGain = kutGain; KY.rebirth = rebirth; KY.canStar = canStar; KY.starUp = starUp; KY.toggleTeam = toggleTeam; KY.summon = summon; KY.rng = rng;
   KY.BSLOT = BSLOT; KY.BSBY = BSBY; KY.BQ = BQ; KY.BSK = BSK; KY.BSKBY = BSKBY; KY.BAG = BAG; KY.BPORT = BPORT; KY.BRANK = BRANK; KY.BDROP = BDROP;
   KY.beyFresh = beyFresh; KY.beyNorm = beyNorm; KY.biAtk = biAtk; KY.biGear = biGear; KY.teamAvgAtk = teamAvgAtk; KY.biAura = biAura; KY.biScore = biScore; KY.beyAtk = beyAtk; KY.beyPower = beyPower; KY.beyRank = beyRank; KY.biSalv = biSalv; KY.beyGain = beyGain; KY.beyEquip = beyEquip; KY.beyFind = beyFind; KY.beySell = beySell; KY.beySellAll = beySellAll; KY.upCost = upCost; KY.beyUpgrade = beyUpgrade; KY.mkBeyItem = mkBeyItem; KY.skNeed = skNeed; KY.beyBook = beyBook; KY.skPow = skPow; KY.beyUnit = beyUnit;
+  KY.RAR = RAR; KY.RORD = RORD; KY.RGATE = RGATE; KY.SKT = SKT; KY.SKROLE = SKROLE; KY.hsOf = hsOf; KY.skVal = skVal; KY.procCh = procCh; KY.skCost = skCost; KY.skUp = skUp; KY.addBook = addBook; KY.heroUnit = heroUnit; KY.rollCard = rollCard; KY.giveCard = giveCard; KY.cardTiers = cardTiers; KY.YURT_DAILY = YURT_DAILY; KY.ytState = ytState; KY.yurtWave = yurtWave; KY.yurtBattle = yurtBattle; KY.yurtEnd = yurtEnd; KY.starM = starM;
   G.KY = KY;
   if (typeof module !== 'undefined' && module.exports) module.exports = KY;
 })(typeof window !== 'undefined' ? window : globalThis);

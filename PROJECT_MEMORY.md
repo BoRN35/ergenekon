@@ -528,3 +528,10 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 ### 4.12 Görevler: "Tümünü al"
 - Görevler penceresinin en üstünde "Tümünü al · N ödül" düğmesi: `KY.claimAll` rehber zincirindeki biten görevleri, günlükleri, günlük sandığı ve başarımların birikmiş bütün kademelerini tek seferde verir; `KY.claimable` sayar (başarımda birden çok kademe dahil). Alınacak yoksa düğme kapalı.
 - Testlerde Er Meydanı ve günlük görev testleri 3.12'ye sabit tarih kullanıyordu, tarih değişince bozuldu; artık bugünün öğlesini kullanıyor.
+
+## 4.12.2026 Kurt Yolu: kahraman becerileri, 4 nadirlik, yurtlar, kartlar
+- 27 kahraman, 4 nadirlik `RAR`: Yiğit (kut eşiği ×1,3), Nadir ×1,4, Seçkin ×1,5, Destansı ×1,6. Kademe kartları rekorla açılır (`RGATE` y1/n25/s60/d120). Yeni nadir/seçkin kahramanlar Türk tarihinden (Bilge Kağan, Tonyukuk, Kürşad, Attila, Ertuğrul, Çağrı Bey, Kılıçarslan, Nene Hatun…); resimleri mevcut görsellerin renk (hue) varyasyonu.
+- Her kahramana 5 beceri (ana/vuruş/yetenek/tetik/bekleme), role göre (`SKT`). Her +1: o beceriye özel 1 kitap + akçe (`skCost`, kahraman seviyesiyle %65'e kadar ucuzlar), seviye sınırı yok. Yıldız her beceriyi +%10 artırır (`starM`). Durum `st.hs[k]={l,b}`.
+- Kitaplar/kartlar canavardan nadir düşer (`P.hbFoe` .0015, kart `P.cFoe` .003; boss/büyük boss daha çok). Sahip olunmayan kahraman kartı `st.parca`'ya gider, `RAR.need` dolunca katılır.
+- Meydan › Yurt: her kahramanın kendi haritası (rolüne göre kış/bozkır/orman/dağ), 10 canavar, günde 3 sefer (`YURT_DAILY`), kazanınca 3 rastgele kitap + akçe + %15 kart.
+- Denge: `P.foe` 1.095→1.105 (sim 1s 57, 1g 170, 1h 310).

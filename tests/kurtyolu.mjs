@@ -213,4 +213,39 @@ KY.dailies(dg, T0 + 864e5); assert.equal(KY.dailies(dg, T0 + 864e5).find(x => x.
   const s7 = güçlü(); const r7 = KY.offline(s7, 43200, 4, 'ciftlik'); assert.ok(r7.bey > 0 && s7.bey.got === r7.bey);
 }
 
+// === Kahraman becerileri / nadirlik / yurt / kartlar (4.12) ===
+{
+  assert.equal(Object.keys(KY.RAR).join(''), 'ynsd');
+  assert.ok(KY.RAR.y.mile === 1.3 && KY.RAR.d.mile === 1.6, 'kut eşiği farkı');
+  const cnt = {}; for (const h of KY.HEROES) { cnt[h.r] = (cnt[h.r] || 0) + 1; assert.equal(h.s.length, 5, h.k + ' 5 beceri'); assert.ok(h.u); }
+  assert.ok(cnt.n >= 5 && cnt.s >= 5, 'aralara nadir/seçkin');
+  // beceri: kitap + akçe ister, seviye sınırı yok, değer artar
+  const s = KY.fresh(); const k = s.team[0]; const hs = KY.hsOf(s, k); s.akce = 1e12;
+  assert.ok(!KY.skUp(s, k, 1), 'kitapsız olmaz');
+  hs.b[1] = 1; const c1 = KY.skCost(s, k, 1); const a0 = s.akce; assert.ok(KY.skUp(s, k, 1)); assert.equal(hs.l[1], 2); assert.equal(hs.b[1], 0); assert.ok(Math.abs(a0 - s.akce - c1) < 1e-6);
+  const h = KY.HEROES.find(x => x.k === k); assert.ok(KY.skVal(h, 1, 2, 0) > KY.skVal(h, 1, 1, 0));
+  hs.l[0] = 300; hs.b[0] = 1; s.akce = 1e80; assert.ok(KY.skUp(s, k, 0), 'seviye sınırı yok');
+  // akçe: kahraman seviyesi yükseldikçe ucuzlar
+  const s2 = KY.fresh(); const k2 = s2.team[0]; const c0 = KY.skCost(s2, k2, 2); s2.heroes[k2].lv = 150; assert.ok(KY.skCost(s2, k2, 2) < c0 * .6);
+  s2.akce = 0; KY.hsOf(s2, k2).b[2] = 1; assert.ok(!KY.skUp(s2, k2, 2), 'akçesiz olmaz');
+  // yıldız teknik özellikleri yükseltir
+  assert.ok(KY.skVal(h, 3, 1, 3) > KY.skVal(h, 3, 1, 0));
+  // yurt: günde 3, kazanınca 3 kitap
+  const y = KY.fresh(); y.maxWave = 30; for (const x of y.team) y.heroes[x].lv = 80; const yk = y.team[0];
+  assert.equal(KY.ytState(y).left, KY.YURT_DAILY);
+  const YB = KY.yurtBattle(y, yk, 7); assert.equal(YB.u.filter(u => u.side === 1).length, 10);
+  let g = 0; while (!YB.done && g++ < 2e5) { KY.step(YB, .05); YB.ev.length = 0; }
+  const bb = KY.hsOf(y, yk).b.reduce((a, x) => a + x, 0); const r = KY.yurtEnd(y, YB);
+  if (YB.done === 1) { assert.equal(KY.hsOf(y, yk).b.reduce((a, x) => a + x, 0) - bb, 3); assert.equal(KY.ytState(y).left, 2); }
+  // kart: sahip olunmayan kahraman parçayla katılır; kademeler rekorla açılır
+  const c = KY.fresh(); c.maxWave = 1; assert.deepEqual(KY.cardTiers(c), ['y']); c.maxWave = 200; assert.equal(KY.cardTiers(c).length, 4);
+  const nk = KY.HEROES.find(x => x.r === 'y' && !c.heroes[x.k]).k; for (let i = 0; i < KY.RAR.y.need; i++) KY.giveCard(c, nk); assert.ok(c.heroes[nk], 'parça tamam: kahraman katıldı');
+  // canavardan kitap/kart nadir
+  const d = KY.fresh(); d.wave = 20; d.maxWave = 20; let hb = 0, cards = 0; for (let i = 0; i < 4000; i++) { const Bx = KY.newBattle(d, i + 1); const f = Bx.u.find(u => u.side === 1 && !u.kervan && !u.boss && !u.big); const L = KY.lootFor(d, Bx, f); hb += (L.hb || []).length; cards += (L.cards || []).length; }
+  assert.ok(hb > 0 && hb < 30 && cards < 40, 'nadir: ' + hb + '/' + cards);
+  // kayıt: hs/parca korunur, bozuk değer temizlenir
+  const n2 = KY.normalize(JSON.parse(JSON.stringify(Object.assign(KY.fresh(), { hs: { mete: { l: [3, 'x', 1, 1, 1], b: [1, 0, 0, 0, -5] } }, parca: { tomris: 4 } }))));
+  assert.ok(n2.hs.mete.l[0] === 3 && n2.hs.mete.l[1] >= 1 && n2.hs.mete.b[4] >= 0 && n2.parca.tomris === 4);
+}
+
 console.log('kurtyolu: tamam');
