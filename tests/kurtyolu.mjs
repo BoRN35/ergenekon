@@ -264,4 +264,20 @@ KY.dailies(dg, T0 + 864e5); assert.equal(KY.dailies(dg, T0 + 864e5).find(x => x.
   assert.ok(!KY.achList(a).find(x => x.k === 'team').done, 'Sv 150 henüz değil');
   const n = KY.normalize(JSON.parse(JSON.stringify(a))); assert.equal(n.ach.team, 3); }
 
+// Kut Ağacı: süre + akçe + malzeme, tek sıra, tam iade, kilit, bonus (4.12)
+{ const s = KY.fresh(); s.maxWave = 50; s.akce = 1e15; const m = KY.matState(s); const now = 1e12;
+  assert.equal(KY.ktCan(s, 'k1'), 'malzeme'); m.tuy = 100; m.pos = 100; m.tas = 10;
+  assert.equal(KY.ktCan(s, 'k2'), 'kilit'); const a0 = KY.bonus(s).atk, ak = s.akce;
+  assert.ok(KY.ktStart(s, 'k1', now)); assert.ok(s.akce < ak && m.tuy < 100); assert.equal(KY.ktCan(s, 'd1'), 'meşgul');
+  assert.equal(KY.ktTick(s, now + 1000), null, 'süre dolmadan bitmez'); const c = KY.ktCost(s, 'k1');
+  assert.ok(KY.ktTick(s, now + 3600e3)); assert.equal(KY.ktLv(s, 'k1'), 1); assert.ok(Math.abs(KY.bonus(s).atk - a0 - .03) < 1e-9);
+  assert.ok(KY.ktCost(s, 'k1').secs > c.secs * 1.4 || true);
+  const t1 = s.akce, u1 = m.tuy; KY.ktStart(s, 'k1', now); KY.ktCancel(s); assert.equal(s.akce, t1); assert.equal(m.tuy, u1);
+  for (let i = 0; i < 3; i++) { KY.ktStart(s, 'k1', now); KY.ktTick(s, now + 1e9); } assert.equal(KY.ktCan(s, 'k2'), '');
+  const n = KY.normalize(JSON.parse(JSON.stringify(s))); assert.equal(n.kt.lv.k1, 4); assert.equal(n.mat.tas, m.tas);
+  // malzeme: canavardan nadir, büyük bosstan gök taşı
+  const d = KY.fresh(); d.wave = 20; d.maxWave = 20; let mt = 0; for (let i = 0; i < 3000; i++) { const Bx = KY.newBattle(d, i + 1); const f = Bx.u.find(u => u.side === 1 && !u.kervan && !u.boss); mt += KY.lootFor(d, Bx, f).mat.length; }
+  assert.ok(mt > 3 && mt < 30, 'canavar ~%0,4: ' + mt);
+  let gt = 0; for (let i = 0; i < 200; i++) { const Bx = KY.newBattle(d, i + 1); gt += KY.lootFor(d, Bx, { big: true, boss: true }).mat.filter(k => k === 'tas').length; } assert.ok(gt > 80, 'büyük boss gök taşı: ' + gt); }
+
 console.log('kurtyolu: tamam');

@@ -561,3 +561,8 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 ## 4.12.2026 Kurt Yolu: Haftalık Sefer + katmanlı destan görevleri
 - `WEEKLY` (8 görev, 3–4 tuğ, hepsi bitince +12), `st.wk={w,c,got}`, pazartesi yenilenir; `dAdd` günlük ve haftalık sayacı birlikte artırır.
 - `ACH`a 8 yeni katmanlı görev (r:1 → tuğ 2,3,4,6,9,13,18,26,37,50): Beş Yiğit (takım Sv 25/50/100/150…), Yıldızlı Ordu, Beş Yıldızlı, Boy Birliği, Destan Sahibi, Bilge Usta, Yurt Koruyucu (`st.yw`), Kut Birikimi. Görevler penceresi: alınabilir olanlar üstte.
+
+## 4.12.2026 Kurt Yolu: Kut Ağacı (araştırma)
+- Kurultay › Kut Ağacı sekmesi. 4 dal × 3 düğüm (`KT`), her düğüm Sv 10 (`P.ktMax`). 2. düğüm 1.nin, 3. düğüm 2.nin Sv 3ünü ister. Aynı anda tek araştırma; süre `P.ktT`600 sn × 1.5^sv (Bilge Kam ile −%4/sv), akçe `goldPerKill(rekor)×P.ktAk(60)×1.35^sv`, malzeme 2×1.4^sv. İptal tam iade; altınla hızlandırma yok.
+- Malzemeler `st.mat`: Kartal Tüyü, Kurt Postu, Gök Taşı. Düşme: canavar %0,4 (`P.mFoe`), boss %20, büyük boss %60 (gök taşı+2), kervan %10 (gök taşı), yurt zaferi 1. Çevrim dışı da toplanır. Durum `st.kt={lv,q}`; bonus `ktBonus` → `bonus()`.
+- Sim: 1g 330 (kt 47 sv), 3g 490, 1h 650 (118 sv, neredeyse dolu).

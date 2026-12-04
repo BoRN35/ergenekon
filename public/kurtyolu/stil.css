@@ -266,3 +266,18 @@ body { background: radial-gradient(120% 60% at 50% 0%, #1d2133 0%, #14161f 55%, 
 .hsk .kb { min-width: 70px; padding: 4px 5px; font-size: 13px; } .hsk .kb span { display: flex; align-items: center; justify-content: center; gap: 2px; }
 .hd2 ~ .stats { grid-template-columns: repeat(4, 1fr); }
 .dq small.mut { display: block; font-size: 11.5px; margin-top: 1px; }
+/* Kut Ağacı (4.12) */
+.mats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.mats span { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 12px; background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0) 50%), var(--pn); border: 1px solid rgba(120,126,160,.32); }
+.mats b { font-size: 16px; } .mats small { color: var(--mut); font-size: 11px; }
+.ktq { display: grid; grid-template-columns: minmax(0,1fr) 84px; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(232,198,106,.6); background: radial-gradient(ellipse at 30% 0%, rgba(232,198,106,.14), var(--pn) 70%); margin-bottom: 4px; }
+.ktq small { display: block; color: var(--mut); font-size: 11.5px; } .ktq b { display: block; margin: 2px 0 4px; } .ktq small.gold { color: var(--gold); font-weight: 700; font-size: 13px; }
+.ktq u, .ktn u { display: block; height: 7px; border-radius: 4px; background: #0c0d14; overflow: hidden; } .ktq u i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b8862e, var(--gold)); transition: width 1s linear; }
+.ktq .big small { font-size: 10.5px; font-weight: 600; }
+.ktb { display: flex; flex-direction: column; gap: 5px; }
+.ktn { display: grid; grid-template-columns: minmax(0,1fr) 78px; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 12px; background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 45%), var(--pn); border: 1px solid rgba(120,126,160,.32); }
+.ktn b { font-size: 14px; } .ktn b i { font-style: normal; color: var(--gold); font-size: 12px; } .ktn > div > small { display: block; font-size: 11.5px; }
+.ktn.lk { opacity: .55; } .ktn.run { border-color: var(--gold); }
+.ktcs { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 3px; } .ktc { display: inline-flex; align-items: center; gap: 2px; font-size: 11.5px; color: var(--tx); } .ktc.no { color: #e07a6a; }
+.ktc .ic-akce { width: 13px; height: 13px; vertical-align: -2px; box-shadow: inset 0 0 0 1px #b8862e, inset 0 0 0 3px #e8c66a, inset 0 0 0 4px #9a6b22; }
+.mic { vertical-align: middle; flex: none; }

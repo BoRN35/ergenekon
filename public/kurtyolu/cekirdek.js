@@ -77,10 +77,10 @@
     return up;
   }
   function bonus(st) {
-    var b = { atk: 0, def: 0, hp: 0, gold: 0, okAtk: 0, akAtk: 0, onHp: 0, heal: 0, crit: 0, energy: 0, speed: 0, loot: 0 };
+    var b = { atk: 0, def: 0, hp: 0, gold: 0, okAtk: 0, akAtk: 0, onHp: 0, heal: 0, crit: 0, energy: 0, speed: 0, loot: 0, mat: 0, rtime: 0 };
     ITEMS.forEach(function (it) { var x = st.items[it.k]; if (x) b[it.s] += x.lv * it.v; });
     SETS.forEach(function (S) { var L = setLv(st, S); if (L) S.b.forEach(function (x) { b[x[0]] += x[1] * L; }); });
-    b.bsk = 0; beyAura(st, b);
+    b.bsk = 0; beyAura(st, b); ktBonus(st, b);
     b.crit = Math.min(.5, b.crit); b.speed = Math.min(1, b.speed);
     b.kut = 1 + (st.kut || 0) * P.kutV; b.gold = (1 + b.gold) * b.kut - 1;
     return b;
@@ -122,6 +122,7 @@
     if (!st.hs || typeof st.hs !== 'object') st.hs = {};
     Object.keys(st.hs).forEach(function (k) { var x = st.hs[k]; if (!x || !Array.isArray(x.l) || !Array.isArray(x.b)) { delete st.hs[k]; return; } for (var i = 0; i < 5; i++) { x.l[i] = Math.max(1, Math.floor(fin(x.l[i], 1))); x.b[i] = Math.max(0, Math.floor(fin(x.b[i], 0))); } });
     if (!st.parca || typeof st.parca !== 'object') st.parca = {};
+    matState(st); var kt = ktState(st); Object.keys(kt.lv).forEach(function (k) { if (!KTN[k]) return; kt.lv[k] = Math.max(0, Math.min(P.ktMax, Math.floor(+kt.lv[k] || 0))); }); if (kt.q && (!KTN[kt.q.k] || !isFinite(kt.q.end))) kt.q = null;
     sane(st);
     return st;
   }
@@ -424,6 +425,7 @@
     for (var i = 0; i < 3; i++) bk.push(addBook(st, B.hk, Math.floor(R() * 5)));
     r.books = bk; st.akce = fin(st.akce + r.akce, st.akce);
     if (R() < .15) r.card = giveCard(st, B.hk);
+    var mk = R() < .5 ? 'tuy' : 'pos'; matState(st)[mk]++; r.mat = mk;
     return r;
   }
 
@@ -485,6 +487,62 @@
     if (!B.done && B.t > B.lim) B.done = 2;   // süre doldu: yenilgi (boss 30 sn)
   }
   // Ölen düşman için ganimet (arayüz her 'die' olayında çağırır)
+  /* ---------- Kut Ağacı (4.12): araştırma = süre + akçe + malzeme; malzemeler canavardan düşer ----------
+     Aynı anda tek araştırma. Bitince kalıcı bonus. Anında bitirme yok (kural: altınla hızlandırma yok). */
+  var MAT = [{ k: 'tuy', n: 'Kartal Tüyü' }, { k: 'pos', n: 'Kurt Postu' }, { k: 'tas', n: 'Gök Taşı' }], MBY = {}; MAT.forEach(function (m) { MBY[m.k] = m; });
+  P.mFoe = .004; P.mBoss = .2; P.mBig = .6; P.mKv = .1; P.ktAk = 60; P.ktG = 1.35; P.ktT = 600; P.ktTG = 1.5; P.ktMax = 10;
+  // dal: 3 düğüm; 2. düğüm 1.'nin Sv 3'ünü, 3. düğüm 2.'nin Sv 3'ünü ister. m: [tüy, post, gök taşı] çarpanları
+  var KT = [
+    { k: 'kilic', n: 'Kılıç Kolu', nd: [
+      { k: 'k1', n: 'Keskin Kılıç', s: 'atk', v: .03, t: 'Saldırı', m: [1, 0, 0] },
+      { k: 'k2', n: 'Kartal Gözü', s: 'crit', v: .01, t: 'Kritik şansı', m: [0, 1, 0] },
+      { k: 'k3', n: 'Akın Ruhu', s: 'okak', v: .05, t: 'Okçu ve akıncı saldırısı', m: [1, 1, 1] }] },
+    { k: 'kalkan', n: 'Kalkan Kolu', nd: [
+      { k: 'd1', n: 'Demir Deri', s: 'hp', v: .03, t: 'Can', m: [0, 1, 0] },
+      { k: 'd2', n: 'Kalkan Duvarı', s: 'def', v: .03, t: 'Savunma', m: [1, 0, 0] },
+      { k: 'd3', n: 'Kam Bilgisi', s: 'heal', v: .05, t: 'İyileştirme', m: [1, 1, 1] }] },
+    { k: 'bereket', n: 'Bereket Kolu', nd: [
+      { k: 'g1', n: 'Akçe Bereketi', s: 'gold', v: .04, t: 'Akçe', m: [1, 0, 0] },
+      { k: 'g2', n: 'Ganimet Gözü', s: 'loot', v: .02, t: 'Eşya şansı', m: [0, 1, 0] },
+      { k: 'g3', n: 'Avcı Bilgisi', s: 'mat', v: .06, t: 'Malzeme şansı', m: [1, 1, 1] }] },
+    { k: 'ruzgar', n: 'Rüzgâr Kolu', nd: [
+      { k: 's1', n: 'Davul Ritmi', s: 'energy', v: .02, t: 'Beceri dolumu', m: [1, 0, 0] },
+      { k: 's2', n: 'Rüzgâr Atlar', s: 'speed', v: .02, t: 'Saldırı hızı', m: [0, 1, 0] },
+      { k: 's3', n: 'Bilge Kam', s: 'rtime', v: .04, t: 'Araştırma süresi −', m: [1, 1, 1] }] }
+  ], KTN = {}; KT.forEach(function (br) { br.nd.forEach(function (n, i) { n.br = br.k; n.i = i; n.prev = i ? br.nd[i - 1].k : null; KTN[n.k] = n; }); });
+  function ktState(st) { var t = st.kt; if (!t || typeof t !== 'object') t = st.kt = { lv: {}, q: null }; if (!t.lv) t.lv = {}; return t; }
+  function matState(st) { if (!st.mat || typeof st.mat !== 'object') st.mat = {}; MAT.forEach(function (m) { st.mat[m.k] = Math.max(0, Math.floor(+st.mat[m.k] || 0)); }); return st.mat; }
+  function ktLv(st, k) { return (ktState(st).lv[k] || 0); }
+  function ktBonus(st, b) { var t = ktState(st); Object.keys(KTN).forEach(function (k) { var n = KTN[k], l = t.lv[k] || 0; if (!l) return; if (n.s === 'okak') { b.okAtk += l * n.v; b.akAtk += l * n.v; } else b[n.s] = (b[n.s] || 0) + l * n.v; }); }
+  function ktCost(st, k) {
+    var n = KTN[k], l = ktLv(st, k), b = bonus(st), mm = Math.pow(1.4, l);
+    return { akce: Math.floor(goldPerKill(Math.max(1, (st.maxWave || 1) - 1)) * P.ktAk * Math.pow(P.ktG, l)),
+      tuy: n.m[0] ? Math.ceil(2 * mm * n.m[0]) : 0, pos: n.m[1] ? Math.ceil(2 * mm * n.m[1]) : 0, tas: n.m[2] ? Math.ceil((l + 1) / 2) : 0,
+      secs: Math.round(P.ktT * Math.pow(P.ktTG, l) * Math.max(.4, 1 - (b.rtime || 0))) };
+  }
+  function ktCan(st, k) {
+    var n = KTN[k]; if (!n) return 'yok'; var t = ktState(st), m = matState(st), l = ktLv(st, k);
+    if (l >= P.ktMax) return 'en üst'; if (n.prev && ktLv(st, n.prev) < 3) return 'kilit'; if (t.q) return 'meşgul';
+    var c = ktCost(st, k); if (st.akce < c.akce) return 'akçe'; if (m.tuy < c.tuy || m.pos < c.pos || m.tas < c.tas) return 'malzeme'; return '';
+  }
+  function ktStart(st, k, now) {
+    if (ktCan(st, k)) return false; var c = ktCost(st, k), m = matState(st); now = now || Date.now();
+    st.akce -= c.akce; m.tuy -= c.tuy; m.pos -= c.pos; m.tas -= c.tas;
+    ktState(st).q = { k: k, st: now, end: now + c.secs * 1000, c: { akce: c.akce, tuy: c.tuy, pos: c.pos, tas: c.tas } }; dAdd(st, 'kt', 1); return true;
+  }
+  function ktCancel(st) { var t = ktState(st), q = t.q; if (!q) return false; var m = matState(st); st.akce += q.c.akce || 0; m.tuy += q.c.tuy || 0; m.pos += q.c.pos || 0; m.tas += q.c.tas || 0; t.q = null; return true; } // tam iade
+  function ktTick(st, now) { var t = ktState(st), q = t.q; if (!q || (now || Date.now()) < q.end) return null; t.lv[q.k] = (t.lv[q.k] || 0) + 1; t.q = null; return { k: q.k, lv: t.lv[q.k] }; }
+  function rollMat(st, R, foe, b) {
+    var ch = foe.big ? P.mBig : foe.boss ? P.mBoss : foe.kervan ? P.mKv : P.mFoe; ch *= 1 + (b.mat || 0); if (R() >= ch) return [];
+    var m = matState(st), out = [];
+    if (foe.big) { out = ['tas', R() < .5 ? 'tuy' : 'pos', R() < .5 ? 'tuy' : 'pos']; }
+    else if (foe.kervan) out = ['tas'];
+    else if (foe.boss) { out = [R() < .5 ? 'tuy' : 'pos']; if (R() < .25) out.push('tas'); }
+    else out = [R() < .5 ? 'tuy' : 'pos'];
+    out.forEach(function (k) { m[k]++; }); return out;
+  }
+  KY.MAT = MAT; KY.MBY = MBY; KY.KT = KT; KY.KTN = KTN; KY.ktState = ktState; KY.matState = matState; KY.ktLv = ktLv; KY.ktCost = ktCost; KY.ktCan = ktCan; KY.ktStart = ktStart; KY.ktCancel = ktCancel; KY.ktTick = ktTick; KY.rollMat = rollMat;
+
   function lootFor(st, B, foe) {
     var b = B.b, g = goldPerKill(B.wave, b) * (foe.big ? 30 : foe.boss ? 12 : foe.kervan ? 10 : 1), drops = rollDrops(B.R, B.wave, foe, b, st.maxWave), ups = [];
     st.akce = fin(st.akce + g, st.akce); st.kills++;
@@ -496,7 +554,8 @@
     var hb = [], cards = [];
     if (B.R() < (foe.big ? P.hbBig : foe.boss ? P.hbBoss : P.hbFoe)) hb.push(rollBookFor(st, B.R));
     if (!foe.kervan && B.R() < (foe.big ? P.cBig : foe.boss ? P.cBoss : P.cFoe)) cards.push(rollCard(st, B.R));
-    return { g: g, drops: drops, ups: ups, bey: bey, kit: kit, hb: hb, cards: cards };
+    var mat = rollMat(st, B.R, foe, b);
+    return { g: g, drops: drops, ups: ups, bey: bey, kit: kit, hb: hb, cards: cards, mat: mat };
   }
   // Dalga bitti: zaferde ilerle, yenilgide bir geri çekil
   function waveEnd(st, won) {
@@ -526,7 +585,7 @@
       Object.keys(rep.items).forEach(function (k) { it0[k] = rep.items[k]; });
       while (!B.done && guard++ < 20000) {
         step(B, OFF_DT);
-        for (var i = 0; i < B.ev.length; i++) { var e = B.ev[i]; if (e.t === 'die' && e.b.side === 1) { var L = lootFor(st, B, e.b); rep.kills++; rep.g += L.g; if (e.b.boss) rep.bosses++; rep.ups += L.ups.length; rep.bey += L.bey.length; rep.kit += L.kit.length; rep.hb += L.hb.length; rep.cards += L.cards.length; L.bey.forEach(function (x) { rep.beyQ = Math.max(rep.beyQ, x.q); }); L.drops.forEach(function (d) { rep.items[d.k] = (rep.items[d.k] || 0) + d.p; }); } }
+        for (var i = 0; i < B.ev.length; i++) { var e = B.ev[i]; if (e.t === 'die' && e.b.side === 1) { var L = lootFor(st, B, e.b); rep.kills++; rep.g += L.g; if (e.b.boss) rep.bosses++; rep.ups += L.ups.length; rep.bey += L.bey.length; rep.kit += L.kit.length; rep.hb += L.hb.length; rep.cards += L.cards.length; rep.mat = (rep.mat || 0) + L.mat.length; L.bey.forEach(function (x) { rep.beyQ = Math.max(rep.beyQ, x.q); }); L.drops.forEach(function (d) { rep.items[d.k] = (rep.items[d.k] || 0) + d.p; }); } }
         B.ev.length = 0;
       }
       var won = B.done === 1, dt = B.t + OFF_GAP; T += dt; rep.waves++;
@@ -545,6 +604,7 @@
       Object.keys(wi).forEach(function (k) { var p = Math.round(wi[k] * f); if (p > 0) { rep.items[k] = (rep.items[k] || 0) + p; rep.ups += addItem(st, k, p); nd += p; } });
       st.drops += Math.round(nd / 2); dAdd(st, 'drop', Math.round(nd / 2)); rep.ext = secs - T;
       var nb = Math.min(300, Math.round(kk * P.beyDrop)), fw = win[win.length - 1].w;
+      var nm = Math.min(400, Math.round(kk * P.mFoe * (1 + (bonus(st).mat || 0)))), mm = matState(st); for (var j3 = 0; j3 < nm; j3++) { mm[R() < .5 ? 'tuy' : 'pos']++; } rep.mat = (rep.mat || 0) + nm;
       var nh = Math.min(200, Math.round(kk * P.hbFoe)), nc = Math.min(200, Math.round(kk * P.cFoe)); for (var j2 = 0; j2 < nh; j2++) { rollBookFor(st, R); rep.hb++; } for (j2 = 0; j2 < nc; j2++) { rollCard(st, R); rep.cards++; }
       for (var j = 0; j < nb; j++) { var bi = beyGain(st, mkBeyItem(R, fw, BDROP.foe)); rep.bey++; rep.beyQ = Math.max(rep.beyQ, bi.q); }
     }

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var KY = window.KY, D = document, W = window;
-  var st, B = null, gap = 0, view = 'akin', hazNew = 0, killT = [], sess0 = Date.now(), lastHidden = 0, curSpd = 1, spdT = 0, simK = 0, simT = 0, meyTab = 'ar';
+  var st, B = null, gap = 0, view = 'akin', hazNew = 0, killT = [], sess0 = Date.now(), lastHidden = 0, curSpd = 1, spdT = 0, simK = 0, simT = 0, meyTab = 'ar', kurTab = 'cagri';
 
   /* ---------- yardımcılar ---------- */
   var SUF = ['', 'B', 'Mn', 'Mr', 'Tn', 'Ka', 'Kn'];
@@ -82,7 +82,7 @@
       '<div class="away"><div><b>' + nf(r.kills) + '</b><small>canavar kesildi</small></div><div><b><i class="ic-akce"></i>' + nf(r.g) + '</b><small>akçe</small></div>' +
       '<div><b>' + (r.mx1 > r.mx0 ? 'Dalga ' + (r.mx0 - 1) + ' → ' + (r.mx1 - 1) : 'Dalga ' + r.w1) + '</b><small>' + (r.mx1 > r.mx0 ? 'yeni rekor' : 'çiftlik dalgası') + '</small></div>' + (r.tug ? '<div><b>+' + r.tug + '</b><small>tuğ</small></div>' : '') + '</div>' +
       (r.lost ? '<p class="mut sm">' + r.lost + ' dalga kaybedildi; takım güvenli dalgaya çekildi.</p>' : '') +
-      (it ? '<div class="chips">' + it + '</div>' : '') + (r.hb || r.cards ? '<p class="sm">Kahraman: <b>' + r.hb + '</b> beceri kitabı · <b>' + r.cards + '</b> kart</p>' : '') + (r.bey || r.kit ? '<p class="sm">Bey: <b>' + r.bey + '</b> eşya' + (r.bey ? ' (en iyisi <b style="color:' + BQC[r.beyQ] + '">' + KY.BQ[r.beyQ].n + '</b>)' : '') + (r.kit ? ' · <b class="gold">' + r.kit + ' kitap</b>' : '') + '</p>' : '') + (r.ups ? '<p class="gold">Eşyalar ' + r.ups + ' kez seviye atladı</p>' : '') +
+      (it ? '<div class="chips">' + it + '</div>' : '') + (r.mat ? '<p class="sm">Kut Ağacı: <b>' + r.mat + '</b> malzeme</p>' : '') + (r.hb || r.cards ? '<p class="sm">Kahraman: <b>' + r.hb + '</b> beceri kitabı · <b>' + r.cards + '</b> kart</p>' : '') + (r.bey || r.kit ? '<p class="sm">Bey: <b>' + r.bey + '</b> eşya' + (r.bey ? ' (en iyisi <b style="color:' + BQC[r.beyQ] + '">' + KY.BQ[r.beyQ].n + '</b>)' : '') + (r.kit ? ' · <b class="gold">' + r.kit + ' kitap</b>' : '') + '</p>' : '') + (r.ups ? '<p class="gold">Eşyalar ' + r.ups + ' kez seviye atladı</p>' : '') +
       '<button type="button" class="big" data-close>Topla</button>');
     if (r.ups) hazNew += r.ups;
   }
@@ -258,6 +258,7 @@
         SES.akce += L.g;
         L.drops.forEach(function (d, i) { SES.log.unshift(d); if (SES.log.length > 60) SES.log.pop(); SES.n++; var o = SES.by[d.k] || (SES.by[d.k] = [0, 0, 0]); o[d.q]++; hazDrops++; ground(d, e.b, i, L.drops.length); feedDrop(d); });
         beyFeed(L);
+        L.mat.forEach(function (k) { feed('<span class="up">' + micon(k, 20) + '<b>' + KY.MBY[k].n + '</b></span>', 3000); });
         L.hb.forEach(function (x) { var hh = KY.HBY[x.k]; feed('<span class="up lvup">' + ssvg('kitap', 22) + '<b>' + esc(hh.s[x.i]) + '</b><small>' + esc(hh.n) + ' kitabı</small></span>', 3500); });
         L.cards.forEach(function (x) { var hh = KY.HBY[x.k]; feed('<span class="up q' + (hh.r === 'd' ? 2 : hh.r === 'y' ? 0 : 1) + '">' + hpic(x.k, 22) + '<b>' + esc(hh.n) + '</b><small>' + (x.isNew ? 'katıldı!' : x.parca ? 'kart ' + x.parca + '/' + x.need : '+1 kart') + '</small></span>', x.isNew ? 5000 : 3000); if (x.isNew) toast(esc(hh.n) + ' kartlarını topladın, takıma katıldı!'); });
         L.ups.forEach(function (u) { hazNew++; feed('<span class="up lvup">' + isvg(u.k, 24) + '<b>' + KY.IBY[u.k].n + ' Sv ' + u.lv + '</b><small>seviye atladı</small></span>', 3500); buzz(12); });
@@ -306,7 +307,7 @@
     if (m === 'arena') { var ar = KY.arenaEnd(st, Bx); arResult(ar, Bx.opp); }
     else if (m === 'kule') { var k = KY.kuleEnd(st, Bx); resSheet(k.won ? 'Kat ' + k.floor + ' geçildi' : 'Kat ' + k.floor + ' geçilemedi', k.won ? prizeHtml({ akce: k.prize.akce, tug: k.prize.tug, items: k.items }) : '<p class="mut">Güçlen, sonra tekrar dene. Kule hakkı sınırsızdır.</p>', 'kule', k.won); }
     else if (m === 'zd') { var z = KY.zdEnd(st, Bx), zn = KY.ZINDAN.filter(function (x) { return x.k === z.zk; })[0].n; resSheet(z.won ? zn + ' temizlendi' : zn + ' geçilemedi', z.won ? prizeHtml({ akce: z.akce, items: z.items, cards: z.cards }) : '<p class="mut">Anahtar harcanmadı. Güçlenip tekrar dene.</p>', 'zd', z.won); }
-    else if (m === 'yurt') { var yr = KY.yurtEnd(st, Bx), yh = KY.HBY[yr.hk]; resSheet(yr.won ? yh.u + ' temizlendi' : yh.u + ' geçilemedi', yr.won ? '<div class="prz">' + yr.books.map(function (x) { return '<span class="chip">' + ssvg('kitap', 20) + '<b>' + esc(yh.s[x.i]) + '</b></span>'; }).join('') + '<span class="chip"><i class="ic-akce"></i><b>+' + nf(yr.akce) + '</b></span>' + (yr.card ? '<span class="chip">' + hpic(yr.hk, 20) + '<b>+1 kart</b></span>' : '') + '</div><p class="mut sm">Kitapları ' + esc(yh.n) + ' › Beceriler’de kullan.</p>' : '<p class="mut">Sefer harcanmadı. Güçlenip tekrar dene.</p>', 'yurt', yr.won); }
+    else if (m === 'yurt') { var yr = KY.yurtEnd(st, Bx), yh = KY.HBY[yr.hk]; resSheet(yr.won ? yh.u + ' temizlendi' : yh.u + ' geçilemedi', yr.won ? '<div class="prz">' + yr.books.map(function (x) { return '<span class="chip">' + ssvg('kitap', 20) + '<b>' + esc(yh.s[x.i]) + '</b></span>'; }).join('') + '<span class="chip"><i class="ic-akce"></i><b>+' + nf(yr.akce) + '</b></span>' + (yr.card ? '<span class="chip">' + hpic(yr.hk, 20) + '<b>+1 kart</b></span>' : '') + (yr.mat ? '<span class="chip">' + micon(yr.mat, 20) + '<b>' + KY.MBY[yr.mat].n + '</b></span>' : '') + '</div><p class="mut sm">Kitapları ' + esc(yh.n) + ' › Beceriler’de kullan.</p>' : '<p class="mut">Sefer harcanmadı. Güçlenip tekrar dene.</p>', 'yurt', yr.won); }
     else if (m === 'eb') { var e = KY.ebEnd(st, Bx); resSheet(KY.ebBoss().n + ': ' + nf(e.dmg) + ' hasar', '<div class="away"><div><b>' + nf(e.dmg) + '</b><small>bu saldırı</small></div><div><b>' + nf(e.tot) + '</b><small>haftalık toplam</small></div></div>' + (e.got.length ? '<p class="gold c">' + e.got.length + ' ödül kademesi açıldı: +' + e.got.reduce(function (a, p) { return a + p.tug; }, 0) + ' tuğ, ' + e.got.reduce(function (a, p) { return a + p.epic; }, 0) + ' destansı eşya</p>' : ''), 'eb', true); }
     save(); startWave(); refresh();
   }
@@ -392,7 +393,7 @@
     $('b-auto').classList.toggle('on', !!st.auto);
     var sm = st.spd == null ? 'oto' : st.spd; setT($('b-hiz'), sm === 'oto' ? '<small>Oto</small>' + curSpd + '×' : curSpd + '×'); $('b-hiz').classList.toggle('on', sm === 'oto');
     var star = Object.keys(st.heroes).some(function (k) { return KY.canStar(st, k) || (st.team.indexOf(k) >= 0 && skReady(k)); });
-    badge('kah', star ? '★' : ''); var bkOk = KY.BSK.some(function (s) { return (st.bey.kit[s.k] || 0) >= KY.skNeed(st.bey.sk[s.k] || 0); }); badge('bey', bkOk ? '★' : beyNew ? String(Math.min(99, beyNew)) : ''); var bnp = D.querySelector('#nav [data-v="bey"] img'); if (bnp && bnp.__s !== st.bey.img) { bnp.__s = st.bey.img; bnp.src = imgSrc(st.bey.img); } badge('haz', hazDrops ? (hazDrops > 99 ? '99+' : String(hazDrops)) : ''); badge('kur', st.tug >= 10 ? '10' : KY.kutGain(st) > 0 ? '☽' : ''); var ar = st.ar; badge('mey', (ar && (ar.left > 0 || ar.claimed !== KY.dayNo())) || KY.ebState(st).left > 0 || KY.ytState(st).left > 0 || KY.ZINDAN.some(function (z) { return KY.zdLeft(st, z.k) > 0; }) ? '★' : '');
+    badge('kah', star ? '★' : ''); var bkOk = KY.BSK.some(function (s) { return (st.bey.kit[s.k] || 0) >= KY.skNeed(st.bey.sk[s.k] || 0); }); badge('bey', bkOk ? '★' : beyNew ? String(Math.min(99, beyNew)) : ''); var bnp = D.querySelector('#nav [data-v="bey"] img'); if (bnp && bnp.__s !== st.bey.img) { bnp.__s = st.bey.img; bnp.src = imgSrc(st.bey.img); } badge('haz', hazDrops ? (hazDrops > 99 ? '99+' : String(hazDrops)) : ''); var ktIdle = !KY.ktState(st).q && Object.keys(KY.KTN).some(function (k) { return !KY.ktCan(st, k); }); badge('kur', st.tug >= 10 ? '10' : KY.kutGain(st) > 0 ? '☽' : ktIdle ? '★' : ''); var ar = st.ar; badge('mey', (ar && (ar.left > 0 || ar.claimed !== KY.dayNo())) || KY.ebState(st).left > 0 || KY.ytState(st).left > 0 || KY.ZINDAN.some(function (z) { return KY.zdLeft(st, z.k) > 0; }) ? '★' : '');
   }
   function badge(v, t) { var e = D.querySelector('#nav [data-v="' + v + '"] em'); if (!e) return; e.hidden = !t; setT(e, t); }
 
@@ -554,9 +555,38 @@
 
   /* ---------- Kurultay ---------- */
   var lastSum = null;
+  var MATC = { tuy: ['#e8e2d0', '#8a7a5a'], pos: ['#9c8a76', '#4a3b2e'], tas: ['#7fd7e8', '#2b5d74'] };
+  function micon(k, s) { var c = MATC[k], g = k === 'tuy' ? '<path d="M22 4C12 6 7 14 8 25l2 2c2-9 6-15 12-19-5 5-8 10-9 17 8-2 12-11 9-21z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.4"/>' :
+      k === 'pos' ? '<path d="M6 9l5-4 5 3 5-3 5 4-2 6 2 8-5 5h-10l-5-5 2-8z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.5"/>' :
+      '<path d="M16 3l9 7-3 13-6 6-6-6-3-13z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.5"/><path d="M16 3v26M7 10h18" stroke="' + c[1] + '" stroke-width="1" opacity=".6"/>';
+    return '<svg class="mic" viewBox="0 0 32 32" width="' + (s || 18) + '" height="' + (s || 18) + '" aria-hidden="true">' + g + '</svg>'; }
+  function fmtT(sec) { sec = Math.max(0, Math.ceil(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return h ? h + 's ' + m + 'dk' : m ? m + 'dk ' + x + 'sn' : x + 'sn'; }
+  function pctV(v) { return String(Math.round(v * 1000) / 10).replace('.', ','); }
+  function ktHtml() {
+    var m = KY.matState(st), t = KY.ktState(st), q = t.q, now = Date.now();
+    var h = '<div class="vh"><h2>Kut Ağacı</h2><span>Araştırma: süre + akçe + malzeme · kalıcı güç</span></div>' +
+      '<div class="mats">' + KY.MAT.map(function (x) { return '<span>' + micon(x.k, 26) + '<b>' + nf(m[x.k]) + '</b><small>' + x.n + '</small></span>'; }).join('') + '</div>';
+    if (q) { var n = KY.KTN[q.k]; h += '<div class="ktq"><div><small>Araştırılıyor</small><b>' + n.n + ' → Sv ' + (KY.ktLv(st, q.k) + 1) + '</b><u><i data-kbar="' + q.end + '" data-kdur="' + (q.end - (q.st || now)) + '"></i></u><small class="gold" data-kend="' + q.end + '">' + fmtT((q.end - now) / 1000) + '</small></div><button type="button" class="big ghost sm2" data-ktx>İptal<br><small>tam iade</small></button></div>'; }
+    else h += '<p class="mut sm c">Şu an araştırma yok.</p>';
+    KY.KT.forEach(function (br) {
+      h += '<h3 class="sub">' + br.n + '</h3><div class="ktb">';
+      br.nd.forEach(function (n) {
+        var l = KY.ktLv(st, n.k), c = KY.ktCost(st, n.k), why = KY.ktCan(st, n.k), mx = l >= KY.P.ktMax, lock = why === 'kilit', run = q && q.k === n.k;
+        var cost = mx ? '' : '<span class="ktc' + (st.akce < c.akce ? ' no' : '') + '"><i class="ic-akce"></i>' + nf(c.akce) + '</span>' +
+          ['tuy', 'pos', 'tas'].filter(function (k) { return c[k]; }).map(function (k) { return '<span class="ktc' + (m[k] < c[k] ? ' no' : '') + '">' + micon(k, 14) + c[k] + '</span>'; }).join('') + '<span class="ktc">⧗ ' + fmtT(c.secs) + '</span>';
+        h += '<div class="ktn' + (lock ? ' lk' : '') + (run ? ' run' : '') + '"><div><b>' + n.n + ' <i>Sv ' + l + '/' + KY.P.ktMax + '</i></b><small>' + n.t + ' +%' + pctV(n.v) + ' / sv' + (l ? ' · şimdi +%' + pctV(n.v * l) : '') + '</small>' +
+          (lock ? '<small class="mut">' + KY.KTN[n.prev].n + ' Sv 3 gerekir</small>' : '<div class="ktcs">' + cost + '</div>') + '</div>' +
+          '<button type="button" class="big sm2' + (why ? ' ghost' : '') + '" data-kt="' + n.k + '"' + (why ? ' disabled' : '') + '>' + (mx ? 'Tamam' : run ? 'Sürüyor' : 'Araştır') + '</button></div>';
+      });
+      h += '</div>';
+    });
+    return h + '<p class="mut sm c">Malzeme: canavar, boss, kervan ve yurtlardan düşer.</p>';
+  }
   function renderKur() {
+    var kt = '<div class="tabs">' + [['cagri', 'Çağrı'], ['agac', 'Kut Ağacı']].map(function (x) { return '<button type="button" data-ktab="' + x[0] + '"' + (kurTab === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
+    if (kurTab === 'agac') return setT($('v-kur'), kt + ktHtml());
     var res = lastSum ? '<div class="sumres">' + lastSum.map(function (r) { var h = KY.HBY[r.k]; return '<span class="sr r' + h.r + '">' + hpic(r.k, 58) + '<small>' + (r.isNew ? 'Yeni!' : r.kart ? '+1 kart' : '<i class="ic-akce"></i>' + nf(r.akce)) + '</small></span>'; }).join('') + '</div>' : '';
-    setT($('v-kur'), '<div class="vh"><h2>Kurultay</h2></div>' +
+    setT($('v-kur'), kt + '<div class="vh"><h2>Kurultay</h2></div>' +
       '<div class="kur"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>' + nf(st.tug) + ' tuğ</b><small>Dalga ve bosslardan gelir</small></div>' +
       '<div class="row2"><button type="button" class="big alt" data-sum="1"' + (st.tug >= 1 ? '' : ' disabled') + '>1 çağrı · 1 tuğ</button><button type="button" class="big" data-sum="10"' + (st.tug >= 10 ? '' : ' disabled') + '>10 çağrı · 10 tuğ</button></div>' +
       '<p class="mut sm c">Destansı %' + Math.round(KY.P.dRate * 100) + ' · Seçkin %' + Math.round(KY.P.sRate * 100) + ' · Nadir %' + Math.round(KY.P.nRate * 100) + ' · Yiğit %' + Math.round((1 - KY.P.dRate - KY.P.sRate - KY.P.nRate) * 100) + '<br>' + (KY.P.pity - st.pity) + ' çağrıda kesin destansı' + '</p>' + res + reborn());
@@ -700,6 +730,9 @@
     if ((b = t.closest('#b-auto'))) { st.auto = !st.auto; buzz(); save(); renderTop(); return; }
     if ((b = t.closest('#b-hiz'))) { st.spd = nextSpd(); spdT = 0; curSpd = effSpd(); buzz(); save(); renderTop(); if (st.spd === 'oto') toast('Oto hız: sen çok güçlüysen 3×’e kadar hızlanır, denk savaşta yavaşlar.'); return; }
     if ((b = t.closest('#vs'))) { buzz(); vsSheet(); return; }
+    if ((b = t.closest('[data-ktab]'))) { kurTab = b.dataset.ktab; buzz(); renderKur(); return; }
+    if ((b = t.closest('[data-kt]')) && !b.disabled) { if (KY.ktStart(st, b.dataset.kt)) { buzz([15, 30]); toast('Araştırma başladı: ' + KY.KTN[b.dataset.kt].n); save(); refresh(); } return; }
+    if ((b = t.closest('[data-ktx]'))) { if (KY.ktCancel(st)) { toast('Araştırma iptal edildi, her şey iade'); save(); refresh(); } return; }
     if ((b = t.closest('[data-mtab]'))) { meyTab = b.dataset.mtab; buzz(); renderMey(); return; }
     if ((b = t.closest('[data-mt]'))) { closeSheet(); meyTab = b.dataset.mt; go('mey'); return; }
     if ((b = t.closest('[data-kule]')) && !b.disabled) { startMode(KY.kuleBattle(st)); return; }
@@ -767,6 +800,11 @@
   });
   W.addEventListener('pagehide', function () { if (!passive) { save(); cloudSave(); } });
   W.addEventListener('resize', function () { setTimeout(resize, 50); });
+  setInterval(function () {
+    if (!st) return; var done = KY.ktTick(st); if (done) { buzz([20, 40, 20]); toast('Kut Ağacı: ' + KY.KTN[done.k].n + ' Sv ' + done.lv); save(); refresh(); return; }
+    var now = Date.now(); D.querySelectorAll('[data-kend]').forEach(function (e) { e.textContent = fmtT((+e.dataset.kend - now) / 1000); });
+    D.querySelectorAll('[data-kbar]').forEach(function (e) { var d = +e.dataset.kdur || 1; e.style.width = Math.min(100, Math.max(0, 100 - (+e.dataset.kbar - now) / d * 100)).toFixed(1) + '%'; });
+  }, 1000);
   setInterval(function () { if (!passive && !D.hidden) lockTake(); save(); }, 5000); setInterval(cloudSave, 30000);
 
   load(); resize(); startWave(); refresh(); requestAnimationFrame(frame); cloudInit();
