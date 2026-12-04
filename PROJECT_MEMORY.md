@@ -540,3 +540,6 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 - `rebirth`: kahraman seviyesi 1'e değil 50'nin katına iner (137→100, 49→1). Sim: 1s 57, 1g 177, 1h 320.
 - Uzun açıklama metinleri tek satıra indirildi (Yurt, Kule, Zindan, Etkinlik, Er Meydanı, Hazine, Kurultay, Bey, kahraman becerileri).
 - stil.css sonuna cila: yumuşak panel gradyanları ve gölgeler, başlıklarda altın çizgi, seçili alt menüde altın çizgi, sekmeler tek satır; savaş akışı en fazla 3 kısa çip.
+
+## 4.12.2026 Kurt Yolu: düşman güç artışı yavaşlatıldı
+- Kullanıcı: "oyun tıkandı, karşı tarafın güç artışını %60 düşür". Düz %60 (`P.foe` 1.105→1.042) sim'de oyunu bitirdi (1 saatte dalga 2.219, sonsuz). Kahramanın dalga başı ~%5,5 büyümesine göre aradaki farkın %60'ı kesildi: `P.foe` 1.105→1.08. Sim: 1s 90, 4s 170, 1g 420, 1h 720, 2h 797.
