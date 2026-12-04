@@ -104,7 +104,7 @@ while (!BB.done) KY.step(BB, .1); assert.equal(BB.done, 2); assert.ok(BB.t <= 30
 const kv = KY.fresh(); const KB = KY.newBattle(kv, 1); const foe = { boss: false, kervan: true };
 const gk = KY.lootFor(kv, KB, foe); assert.equal(Math.round(gk.g / KY.goldPerKill(1, KB.b)), 10); assert.ok(gk.drops.length <= 1);
 { let kn = 0, bn = 0, gn = 0; for (let i = 0; i < 4000; i++) { const Bq = KY.newBattle(kv, i + 7); kn += KY.lootFor(kv, Bq, { kervan: true }).drops.length; bn += KY.lootFor(kv, Bq, { boss: true }).drops.length / 3; gn += KY.lootFor(kv, Bq, { big: true }).drops.length / 5; }
-  assert.ok(Math.abs(kn / 4000 - .05) < .015 && Math.abs(bn / 4000 - .075) < .015 && Math.abs(gn / 4000 - .1) < .02, 'kervan %5, boss %7,5, büyük %10: ' + [kn, bn, gn]); }
+  assert.ok(Math.abs(kn / 4000 - KY.P.dKv) < .012 && Math.abs(bn / 4000 - KY.P.dBoss) < .012 && Math.abs(gn / 4000 - KY.P.dBig) < .015 && KY.P.dKv === .025, 'kervan %2,5, boss %3,75, büyük %5: ' + [kn, bn, gn]); }
 let seenKv = false; for (let i = 1; i < 400 && !seenKv; i++) { const b2 = KY.newBattle(KY.fresh(), i); seenKv = b2.u.some(u => u.kervan && u.atk === 0); } assert.ok(seenKv, 'kervan bazen gelir');
 
 // Er Meydanı: günde 5 hak, birikmez; puan Elo; günlük ödül günde 1; sezon sonu ödül

@@ -5,7 +5,7 @@
   'use strict';
   var KY = {};
   // denge katsayıları (testte ve simülasyonda değiştirilebilir)
-  var P = KY.P = { hLv: 1.08, cost0: 12, cost: 1.13, gold0: 1.75, gold: 1.07, foe: 1.08, fhp: 80, fatk: 14, drop: .4, maxSpeed: 3, dRate: .05, sRate: .1, nRate: .25, pity: 50, kartRate: .5, mile: 1.3, bossTime: 30, bigTime: 45, waveTime: 60, kervan: .03, kutV: .03, kutE: 1.4 };
+  var P = KY.P = { hLv: 1.08, cost0: 12, cost: 1.13, gold0: 1.75, gold: 1.07, foe: 1.08, fhp: 80, fatk: 14, drop: .2, maxSpeed: 3, dRate: .05, sRate: .1, nRate: .25, pity: 50, kartRate: .5, mile: 1.3, bossTime: 30, bigTime: 45, waveTime: 60, kervan: .03, kutV: .03, kutE: 1.4 };
 
   /* ---------- kahramanlar ---------- */
   // r: d = destansı, y = yiğit · ro: on = öncü, ak = akıncı, ok = okçu, kam = kam (şifacı)
@@ -203,7 +203,7 @@
 
   /* ---------- ganimet ---------- */
   // Düşme oranları (açık tablo; Hazine'de gösterilir). q: [Sıradan, Nadir, Destansı]
-  P.dKv = .05; P.dBoss = .075; P.dBig = .1; // 4.12: kervan/boss/büyük boss eşya şansı (önce %100)
+  P.dKv = .025; P.dBoss = .0375; P.dBig = .05; // 4.12: kervan/boss/büyük boss eşya şansı (önce %100, sonra %5/7,5/10, sonra yarısı)
   var DROP = { foe: { n: 'Canavar', q: [.82, .155, .025] }, kervan: { n: 'Altın Kervan', q: [0, .8, .2] }, boss: { n: 'Boss (3 eşya)', q: [.25, .5, .25] }, big: { n: 'Büyük Boss (5 eşya)', q: [0, .5, .5] } };
   function rollQ(R, q) { var x = R(); return x < q[2] ? 2 : x < q[2] + q[1] ? 1 : 0; }
   function rollDrops(R, w, foe, b, maxWave) {

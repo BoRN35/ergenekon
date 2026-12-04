@@ -554,3 +554,6 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 ## 4.12.2026 Kurt Yolu: akçe -%30, sığan kahraman penceresi
 - `P.gold0` 2.5→1.75 (kullanıcı: akçe düşüşü %30 az). Sim 1g 360, 1h 650.
 - Kahraman penceresi sıkıştırıldı (küçük başlık, 3 düğme tek sırada, beceriler tek satır): 400x680 ekranda kaydırmasız (557 px). Pencere `100dvh` ile sınırlı, kendi içinde kayar; aynı pencere yenilenince kaydırma yeri korunur.
+
+## 4.12.2026 Kurt Yolu: Hazine eşya düşmesi yarıya
+- `P.drop` .4→.2 (canavar %20), Kervan %2,5, Boss %3,75, Büyük Boss %5. Sim 1s 60, 1g 310, 1h 650.
