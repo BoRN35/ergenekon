@@ -16,6 +16,11 @@ const KY = globalThis.KY;
 { const g = KY.fresh(); g.tug = 1e5; g.first10 = true; const r = KY.summon(g, 20000, 9); const dup = r.filter(x => !x.isNew), kc = dup.filter(x => x.kart).length;
   assert.ok(kc / dup.length > .47 && kc / dup.length < .53, 'kart oranı ~%50: ' + kc / dup.length); assert.ok(dup.filter(x => !x.kart).every(x => x.akce > 0));
   assert.equal(Object.values(g.heroes).reduce((a, h) => a + h.kart, 0), kc); }
+// görevler: Tümünü al (rehber, günlükler, günlük sandık, başarımlar) tek seferde; sonra alınacak kalmaz
+{ const q = KY.fresh(); q.pulls = 50; q.kills = 1000; const d = KY.dCheck ? null : null; KY.dailies(q);
+  q.dg.c = { kill: 999, drop: 99, lv: 99, boss: 9, ar: 9, zd: 9, kule: 9, eb: 9 };
+  const n = KY.claimable(q), t0 = q.tug, r = KY.claimAll(q); assert.ok(n >= 10 && r.n === n && q.tug - t0 === r.tug && r.tug > 0);
+  assert.equal(KY.claimable(q), 0); assert.equal(KY.claimAll(q).n, 0); assert.ok(q.dg.got.all); }
 KY.SIFIR = 0; // aşağıdaki eski-kayıt testleri sıfırlamadan bağımsız çalışsın
 
 // kayıt: bilinmeyen alan korunur, eksikler tamamlanır
@@ -101,7 +106,7 @@ const gk = KY.lootFor(kv, KB, foe); assert.equal(Math.round(gk.g / KY.goldPerKil
 let seenKv = false; for (let i = 1; i < 400 && !seenKv; i++) { const b2 = KY.newBattle(KY.fresh(), i); seenKv = b2.u.some(u => u.kervan && u.atk === 0); } assert.ok(seenKv, 'kervan bazen gelir');
 
 // Er Meydanı: günde 5 hak, birikmez; puan Elo; günlük ödül günde 1; sezon sonu ödül
-const ar = KY.fresh(); const D0 = new Date(2026, 11, 3, 12).getTime();
+const ar = KY.fresh(); const D0 = new Date(new Date().setHours(12, 0, 0, 0)).getTime(); // bugün (arenaBattle şimdiki günü kullanır)
 KY.arenaTick(ar, D0); assert.equal(ar.ar.left, 5); assert.equal(ar.ar.opp.length, 3);
 assert.ok(ar.ar.opp.every(o => o.n.endsWith('Gölgesi') && o.heroes.length === 5), 'rakip gölge boy, gerçek oyuncu değil');
 for (let i = 0; i < 5; i++) { const AB = KY.arenaBattle(ar, 1, 50 + i); assert.ok(AB); while (!AB.done) KY.step(AB, .1); const r = KY.arenaEnd(ar, AB); assert.ok(r.won ? r.dl > 0 : r.dl <= 0); }
@@ -127,7 +132,7 @@ const a0 = KY.bonus(ts).atk; KY.addItem(ts, 'migfer', 200); const L = KY.setLv(t
 const gq = KY.fresh(); assert.equal(KY.quest(gq).done, false); assert.equal(KY.questClaim(gq), null);
 KY.summon(gq, 10, 3); assert.ok(KY.quest(gq).done); const t9 = gq.tug; const qr = KY.questClaim(gq); assert.equal(gq.tug - t9, qr.tug); assert.equal(gq.qi, 1);
 gq.qi = 999; assert.ok(/Rekor/.test(KY.quest(gq).n), 'görevler sonsuz sürer');
-const dg = KY.fresh(), T0 = new Date(2026, 11, 3, 12).getTime(); KY.dailies(dg, T0);
+const dg = KY.fresh(), T0 = new Date(new Date().setHours(12, 0, 0, 0)).getTime(); KY.dailies(dg, T0);
 for (let i = 0; i < 300; i++) KY.lootFor(dg, KY.newBattle(dg, 1), { boss: false });
 const dk = KY.dailies(dg).find(x => x.k === 'kill'); assert.ok(dk.done); assert.ok(KY.dailyClaim(dg, 'kill')); assert.equal(KY.dailyClaim(dg, 'kill'), null);
 assert.equal(KY.dailyClaim(dg, 'all'), null, 'hepsi bitmeden sandık yok');

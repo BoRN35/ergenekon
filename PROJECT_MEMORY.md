@@ -524,3 +524,7 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 ### 3.12 (11) Kurultay kart (parça) yarıya indi
 - Kullanıcı: "Kurultaydan çok fazla kahraman parçası düşüyor, yüzdesini yarı yarıya düşür." Tekrar gelen kahraman artık `P.kartRate`=%50 kart verir; vermezse küçük akçe (rekor dalga akçesi × 8). Yeni kahraman çıkma ve destansı oranı değişmedi. Sonuç ekranında "+1 kart" ya da akçe.
 - Denge: 1 sa 60, 1 gün ~200, 1 hafta ~319 (rastgele dalgalanma; ilerleme kahraman seviyesine bağlı, kart azalması küçük etki).
+
+### 4.12 Görevler: "Tümünü al"
+- Görevler penceresinin en üstünde "Tümünü al · N ödül" düğmesi: `KY.claimAll` rehber zincirindeki biten görevleri, günlükleri, günlük sandığı ve başarımların birikmiş bütün kademelerini tek seferde verir; `KY.claimable` sayar (başarımda birden çok kademe dahil). Alınacak yoksa düğme kapalı.
+- Testlerde Er Meydanı ve günlük görev testleri 3.12'ye sabit tarih kullanıyordu, tarih değişince bozuldu; artık bugünün öğlesini kullanıyor.

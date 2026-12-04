@@ -668,6 +668,22 @@
   function achList(st) { st.ach = st.ach || {}; return ACH.map(function (a) { var i = st.ach[a.k] || 0, need = a.t(i), v = a.v(st); return { k: a.k, n: a.n, i: i, need: need, v: Math.min(v, need), done: v >= need, rw: { tug: 1 + Math.min(i, 5) } }; }); }
   function achClaim(st, k) { var a = achList(st).filter(function (x) { return x.k === k; })[0]; if (!a || !a.done) return null; st.ach[k] = a.i + 1; st.tug += a.rw.tug; return a.rw; }
 
+  // Görevler: alınabilir her ödülü tek seferde (rehber zinciri, günlükler, günlük sandık, başarım kademeleri)
+  function claimable(st, now) {
+    var n = quest(st).done ? 1 : 0; dailies(st, now).forEach(function (x) { if (x.done && !x.got) n++; });
+    var g = dCheck(st, now); if (!g.got.all && DAILY.every(function (q) { return g.got[q.k] || (g.c[q.k] || 0) >= q.need; })) n++;
+    st.ach = st.ach || {}; ACH.forEach(function (a) { var i = st.ach[a.k] || 0, v = a.v(st), g = 0; while (g++ < 100 && v >= a.t(i)) { n++; i++; } }); return n;
+  }
+  function claimAll(st, now) {
+    var t = { tug: 0, akce: 0, n: 0 }, r, add = function (x) { if (!x) return false; t.tug += x.tug || 0; t.akce += x.akce || 0; t.n++; return true; }, g = 0;
+    while (g++ < 100 && add(questClaim(st))) {}
+    DAILY.forEach(function (q) { add(dailyClaim(st, q.k, now)); });
+    add(dailyClaim(st, 'all', now));
+    ACH.forEach(function (a) { g = 0; while (g++ < 100 && add(achClaim(st, a.k))) {} });
+    return t;
+  }
+  KY.claimable = claimable; KY.claimAll = claimAll;
+
   /* ---------- kahraman işlemleri ---------- */
   function levelUp(st, k) { var o = st.heroes[k]; if (!o) return false; var c = lvCost(o.lv); if (!isFinite(c) || st.akce < c) return false; st.akce -= c; o.lv++; st.lvups++; dAdd(st, 'lv', 1); return true; }
   function canStar(st, k) { var o = st.heroes[k]; return !!o && o.st < 5 && o.kart >= STAR_NEED[o.st]; }

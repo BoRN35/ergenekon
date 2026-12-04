@@ -537,7 +537,8 @@
   function questSheet() {
     var q = KY.quest(st), r = KY.rwVal(st, q.rw), dl = KY.dailies(st), all = dl.every(function (x) { return x.got; }), ga = st.dg && st.dg.got.all, ar = KY.rwVal(st, KY.DAILY_ALL);
     var rw = function (r) { return (r.tug ? '+' + r.tug + ' tuğ' : '') + (r.akce ? (r.tug ? ' · ' : '') + '+' + nf(r.akce) + ' akçe' : ''); };
-    sheet('<h2>Görevler</h2><div class="qcard' + (q.done ? ' done' : '') + '"><small>Rehber görevi ' + (q.i + 1) + '</small><b>' + esc(q.n) + '</b><p class="mut">' + esc(q.h) + '</p><u><i style="width:' + (q.v / q.need * 100).toFixed(0) + '%"></i></u><small>' + nf(q.v) + '/' + nf(q.need) + ' · Ödül ' + rw(r) + '</small>' +
+    var cn = KY.claimable(st);
+    sheet('<h2>Görevler</h2><button type="button" class="big" data-qall' + (cn ? '' : ' disabled') + '>' + (cn ? 'Tümünü al · ' + cn + ' ödül' : 'Alınacak ödül yok') + '</button><div class="qcard' + (q.done ? ' done' : '') + '"><small>Rehber görevi ' + (q.i + 1) + '</small><b>' + esc(q.n) + '</b><p class="mut">' + esc(q.h) + '</p><u><i style="width:' + (q.v / q.need * 100).toFixed(0) + '%"></i></u><small>' + nf(q.v) + '/' + nf(q.need) + ' · Ödül ' + rw(r) + '</small>' +
       (q.done ? '<button type="button" class="big" data-qc>Ödülü al</button>' : '<button type="button" class="big alt" data-go="' + q.go + '">Git</button>') + '</div>' +
       '<h3 class="sub">Günlük görevler</h3><p class="mut sm">Her gün yenilenir, birikmez.</p><div class="dl">' + dl.map(function (x) {
         var rr = KY.rwVal(st, x.rw);
@@ -688,6 +689,7 @@
     }
     if ((b = t.closest('#q-main'))) { buzz(); var qq = KY.quest(st); if (qq.done) { var qr = KY.questClaim(st); toast('Görev tamam: ' + (qr.tug ? '+' + qr.tug + ' tuğ ' : '') + (qr.akce ? '+' + nf(qr.akce) + ' akçe' : '')); buzz([15, 30, 15]); save(); refresh(); } else questSheet(); return; }
     if ((b = t.closest('#q-day'))) { buzz(); questSheet(); return; }
+    if ((b = t.closest('[data-qall]')) && !b.disabled) { var ta2 = KY.claimAll(st); if (ta2.n) { buzz([15, 30, 15]); toast(ta2.n + ' ödül: ' + (ta2.tug ? '+' + ta2.tug + ' tuğ ' : '') + (ta2.akce ? '+' + nf(ta2.akce) + ' akçe' : '')); save(); refresh(); questSheet(); } return; }
     if ((b = t.closest('[data-qc]'))) { var q2 = KY.questClaim(st); if (q2) { buzz([15, 30, 15]); save(); refresh(); questSheet(); } return; }
     if ((b = t.closest('[data-dq]')) && !b.disabled) { var dr = KY.dailyClaim(st, b.dataset.dq); if (dr) { buzz([15, 30, 15]); toast((dr.tug ? '+' + dr.tug + ' tuğ ' : '') + (dr.akce ? '+' + nf(dr.akce) + ' akçe' : '')); save(); refresh(); questSheet(); } return; }
     if ((b = t.closest('#lootc'))) { buzz(); lootSheet(); return; }
