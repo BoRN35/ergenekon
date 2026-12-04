@@ -546,3 +546,7 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 
 ## 4.12.2026 Kurt Yolu: yıldız kart ihtiyacı 5 kat
 - `STAR_NEED` [2,4,7,12,20] → [10,20,35,60,100] (kullanıcı isteği). Var olan yıldızlar kalır. Sim: 1g 410, 1h 670.
+
+## 4.12.2026 Kurt Yolu: boss eşya şansı, sıkıştırılmış güç
+- Eşya düşme şansı: Canavar %40 aynı; Kervan %5, Boss %7,5, Büyük Boss %10 (önce %100). `P.dKv/dBoss/dBig`. Sim 1g 400, 1h 679.
+- Gösterilen güç `gp(x)=10·∛x` (oyun.js, yalnız görüntü): 26Mn → ~300. ⚔ yüzdesi de ∛(oran) ile (+%391 → +%70). Savaş hesabı değişmedi.

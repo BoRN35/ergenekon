@@ -203,11 +203,12 @@
 
   /* ---------- ganimet ---------- */
   // Düşme oranları (açık tablo; Hazine'de gösterilir). q: [Sıradan, Nadir, Destansı]
+  P.dKv = .05; P.dBoss = .075; P.dBig = .1; // 4.12: kervan/boss/büyük boss eşya şansı (önce %100)
   var DROP = { foe: { n: 'Canavar', q: [.82, .155, .025] }, kervan: { n: 'Altın Kervan', q: [0, .8, .2] }, boss: { n: 'Boss (3 eşya)', q: [.25, .5, .25] }, big: { n: 'Büyük Boss (5 eşya)', q: [0, .5, .5] } };
   function rollQ(R, q) { var x = R(); return x < q[2] ? 2 : x < q[2] + q[1] ? 1 : 0; }
   function rollDrops(R, w, foe, b, maxWave) {
     var list = unlocked(maxWave), out = [], boss = foe && foe.boss, kv = foe && foe.kervan;
-    var big = foe && foe.big, n = big ? 5 : boss ? 3 : kv ? 1 : (R() < P.drop * (1 + b.loot) ? 1 : 0), tab = big ? DROP.big : boss ? DROP.boss : kv ? DROP.kervan : DROP.foe;
+    var big = foe && foe.big, n = big ? (R() < P.dBig ? 5 : 0) : boss ? (R() < P.dBoss ? 3 : 0) : kv ? (R() < P.dKv ? 1 : 0) : (R() < P.drop * (1 + b.loot) ? 1 : 0), tab = big ? DROP.big : boss ? DROP.boss : kv ? DROP.kervan : DROP.foe;
     for (var i = 0; i < n; i++) { var qi = rollQ(R, tab.q); out.push({ k: list[Math.floor(R() * list.length)].k, q: qi, p: QUAL[qi].p }); }
     return out;
   }

@@ -100,9 +100,11 @@ const bs = KY.fresh(); bs.wave = 10; let BB = KY.newBattle(bs, 9);
 assert.equal(BB.lim, 30); BB.u.filter(u => u.side === 1).forEach(u => { u.hp = u.max = 1e12; });
 while (!BB.done) KY.step(BB, .1); assert.equal(BB.done, 2); assert.ok(BB.t <= 30.2);
 
-// Altın Kervan: saldırmaz, 10 kat akçe, kesin eşya
+// Altın Kervan: saldırmaz, 10 kat akçe; eşya şansı kervan %5, boss %7,5, büyük boss %10 (4.12)
 const kv = KY.fresh(); const KB = KY.newBattle(kv, 1); const foe = { boss: false, kervan: true };
-const gk = KY.lootFor(kv, KB, foe); assert.equal(Math.round(gk.g / KY.goldPerKill(1, KB.b)), 10); assert.equal(gk.drops.length, 1); assert.ok(gk.drops[0].q >= 1);
+const gk = KY.lootFor(kv, KB, foe); assert.equal(Math.round(gk.g / KY.goldPerKill(1, KB.b)), 10); assert.ok(gk.drops.length <= 1);
+{ let kn = 0, bn = 0, gn = 0; for (let i = 0; i < 4000; i++) { const Bq = KY.newBattle(kv, i + 7); kn += KY.lootFor(kv, Bq, { kervan: true }).drops.length; bn += KY.lootFor(kv, Bq, { boss: true }).drops.length / 3; gn += KY.lootFor(kv, Bq, { big: true }).drops.length / 5; }
+  assert.ok(Math.abs(kn / 4000 - .05) < .015 && Math.abs(bn / 4000 - .075) < .015 && Math.abs(gn / 4000 - .1) < .02, 'kervan %5, boss %7,5, büyük %10: ' + [kn, bn, gn]); }
 let seenKv = false; for (let i = 1; i < 400 && !seenKv; i++) { const b2 = KY.newBattle(KY.fresh(), i); seenKv = b2.u.some(u => u.kervan && u.atk === 0); } assert.ok(seenKv, 'kervan bazen gelir');
 
 // Er Meydanı: günde 5 hak, birikmez; puan Elo; günlük ödül günde 1; sezon sonu ödül
@@ -151,7 +153,7 @@ KY.dailies(dg, T0 + 864e5); assert.equal(KY.dailies(dg, T0 + 864e5).find(x => x.
   assert.ok(KY.isBig(30) && KY.isBig(60) && !KY.isBig(40));
   const s = KY.fresh(); s.wave = 30; s.maxWave = 30; const B = KY.newBattle(s, 9);
   assert.ok(B.big && B.lim === 45); const bb = B.u.find(u => u.big); assert.ok(bb && /^Büyük/.test(bb.n));
-  const L = KY.lootFor(s, B, bb); assert.equal(L.drops.length, 5); assert.ok(L.drops.every(d => d.q >= 1 && d.src === 'Büyük Boss'));
+  let L; for (let i = 0; i < 200; i++) { L = KY.lootFor(s, B, bb); if (L.drops.length) break; } assert.equal(L.drops.length, 5); assert.ok(L.drops.every(d => d.q >= 1 && d.src === 'Büyük Boss'));
   const t0 = s.tug; KY.waveEnd(s, true); assert.equal(s.tug - t0, 6);
 }
 // arena rakibinin eşyaları ve seviyesi görünür

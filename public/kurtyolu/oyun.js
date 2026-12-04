@@ -333,13 +333,14 @@
   function urow(u) {
     var p = KY.power({ hp: u.max > 1e100 ? u.base : u.max, atk: u.atk, def: u.def }), pic = u.k ? hpic(u.k, 40) : '<span class="pic foe" style="width:40px;height:40px"><img src="' + imgSrc(u.img) + '" alt=""></span>';
     var lv = u.k ? 'Sv ' + u.lv + (u.st ? ' · ' + u.st + '★' : '') : (u.big ? 'Büyük Boss' : u.boss ? 'Boss' : u.kervan ? 'Kervan' : 'Dalga ' + B.wave);
-    return '<div class="vu' + (u.alive ? '' : ' dead') + '">' + pic + '<div><b>' + esc(u.n) + '</b><small>' + lv + '</small><small class="mut">Can ' + nf(u.max > 1e100 ? u.base : u.max) + ' · Saldırı ' + nf(u.atk) + ' · Savunma ' + nf(u.def) + '</small></div><em>' + nf(p) + '</em></div>';
+    return '<div class="vu' + (u.alive ? '' : ' dead') + '">' + pic + '<div><b>' + esc(u.n) + '</b><small>' + lv + '</small><small class="mut">Can ' + nf(u.max > 1e100 ? u.base : u.max) + ' · Saldırı ' + nf(u.atk) + ' · Savunma ' + nf(u.def) + '</small></div><em>' + nf(gp(p)) + '</em></div>';
   }
-  function pctTxt(a, b) { if (!b) return a ? '+∞' : '='; var p = Math.round((a / b - 1) * 100); return (p >= 0 ? '+%' : '−%') + (Math.abs(p) >= 1000 ? nf(Math.abs(p)) : Math.abs(p)); }
+  function gp(x) { return Math.round(10 * Math.cbrt(Math.max(0, x || 0))); } // gösterilen güç: abartılı sayıları sıkıştırır (4.12)
+  function pctTxt(a, b) { if (!b) return a ? '+∞' : '='; var p = Math.round((Math.cbrt(a / b) - 1) * 100); return (p >= 0 ? '+%' : '−%') + (Math.abs(p) >= 1000 ? nf(Math.abs(p)) : Math.abs(p)); }
   function vsSheet() {
     if (!B) return; var v = KY.vs(B, false), lv = KY.vs(B, true), me = B.u.filter(function (u) { return !u.side; }), fo = B.u.filter(function (u) { return u.side; });
     var title = B.mode === 'arena' ? esc(B.opp.n) : B.mode === 'kule' ? 'Kule Katı ' + B.floor : B.mode === 'zd' ? 'Zindan' : B.mode === 'eb' ? KY.ebBoss().n : (B.big ? 'Büyük Boss · ' : B.boss ? 'Boss · ' : '') + 'Dalga ' + B.wave;
-    var h = '<h2>Güç karşılaştırması</h2><p class="mut">' + title + '</p><div class="vsbar"><div><small>Senin takım</small><b>' + nf(v.me) + '</b></div><div class="' + (v.pct >= 15 ? 'up' : v.pct > -15 ? 'mid' : 'dn') + '"><b>' + pctTxt(v.me, v.foe) + '</b><small>şimdi ' + pctTxt(lv.me, lv.foe) + '</small></div><div><small>Karşı taraf</small><b>' + nf(v.foe) + '</b></div></div>';
+    var h = '<h2>Güç karşılaştırması</h2><p class="mut">' + title + '</p><div class="vsbar"><div><small>Senin takım</small><b>' + nf(gp(v.me)) + '</b></div><div class="' + (v.pct >= 15 ? 'up' : v.pct > -15 ? 'mid' : 'dn') + '"><b>' + pctTxt(v.me, v.foe) + '</b><small>şimdi ' + pctTxt(lv.me, lv.foe) + '</small></div><div><small>Karşı taraf</small><b>' + nf(gp(v.foe)) + '</b></div></div>';
     h += '<div class="vcols"><div><h3 class="sub">Seninkiler</h3>' + me.map(urow).join('') + '</div><div><h3 class="sub">Karşı taraf</h3>' + fo.map(urow).join('') + '</div></div>';
     if (B.mode === 'arena') {
       var oi = B.opp.items || {};
@@ -382,7 +383,7 @@
   var TAMGA = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#2d3550" stroke="#e8c66a" stroke-width="1.6"/><path d="M10 9l3 4M22 9l-3 4M16 8v16M11 24h10" stroke="#e8c66a" stroke-width="2.2" stroke-linecap="round"/></svg>';
   function renderTop() {
     renderQuest();
-    setT($('r-akce').querySelector('b'), nf(st.akce)); setT($('r-tug').querySelector('b'), nf(st.tug)); setT($('r-guc').querySelector('b'), nf(KY.teamPower(st)));
+    setT($('r-akce').querySelector('b'), nf(st.akce)); setT($('r-tug').querySelector('b'), nf(st.tug)); setT($('r-guc').querySelector('b'), nf(gp(KY.teamPower(st))));
     var sec = B ? Math.max(0, Math.ceil(B.lim - B.t)) + ' sn' : '';
     if (B && B.mode) setT($('wave'), '<b>' + (B.mode === 'arena' ? 'Er Meydanı' : B.mode === 'kule' ? 'Kule · Kat ' + B.floor : B.mode === 'zd' ? 'Zindan' : B.mode === 'yurt' ? KY.HBY[B.hk].u : 'Dünya Boss’u') + '</b><small>' + (B.mode === 'arena' ? esc(B.opp.n) + ' · ' : '') + sec + '</small>');
     else { var nb = Math.ceil(st.wave / 30) * 30; setT($('wave'), '<b>' + (KY.isBig(st.wave) ? 'Büyük Boss · ' : KY.isBoss(st.wave) ? 'Boss · ' : '') + 'Dalga ' + st.wave + '</b><small>' + (B && B.boss && !B.done ? '⏳ ' + sec : 'Büyük Boss: ' + nb + ' · Rekor ' + Math.max(st.wave, st.maxWave - 1)) + '</small>'); }
@@ -422,7 +423,7 @@
       var inT = st.team.indexOf(h.k) >= 0;
       return '<button type="button" class="hc r' + h.r + (inT ? ' tm' : '') + '" data-h="' + h.k + '">' + hpic(h.k, 72) + stars(o.st) + '<b>' + esc(h.n) + '</b><small class="rr">' + R.n + '</small><small>' + KY.ROLE[h.ro].n + ' · Sv ' + o.lv + '</small>' + (KY.canStar(st, h.k) || skReady(h.k) ? '<em class="dot">★</em>' : '') + (inT ? '<em class="tmk">Takım</em>' : '') + '</button>';
     };
-    setT($('v-kah'), '<div class="vh"><h2>Kahramanlar</h2><span>Takım ' + st.team.length + '/5 · Güç ' + nf(KY.teamPower(st)) + ' · ' + own.length + '/' + KY.HEROES.length + ' kahraman</span></div><div class="hgrid">' + own.map(card).join('') + loc.map(card).join('') + '</div>');
+    setT($('v-kah'), '<div class="vh"><h2>Kahramanlar</h2><span>Takım ' + st.team.length + '/5 · Güç ' + nf(gp(KY.teamPower(st))) + ' · ' + own.length + '/' + KY.HEROES.length + ' kahraman</span></div><div class="hgrid">' + own.map(card).join('') + loc.map(card).join('') + '</div>');
   }
   function pctS(v) { return '%' + nf(Math.round(v * 100)); }
   function skReady(k) { if (!st.heroes[k]) return false; var x = KY.hsOf(st, k); for (var i = 0; i < 5; i++) if (x.b[i] > 0 && st.akce >= KY.skCost(st, k, i)) return true; return false; }
@@ -486,9 +487,9 @@
   }
   function rates() {
     var pc = function (v) { return '%' + String(Math.round(v * 1000) / 10).replace('.', ','); };
-    var tr = Object.keys(KY.DROP).map(function (k) { var d = KY.DROP[k]; return '<tr><td>' + d.n + '</td><td>' + (k === 'foe' ? pc(KY.P.drop) : '%100') + '</td>' + d.q.map(function (q, i) { return '<td class="q' + i + '">' + pc(q) + '</td>'; }).join('') + '</tr>'; }).join('');
+    var tr = Object.keys(KY.DROP).map(function (k) { var d = KY.DROP[k]; return '<tr><td>' + d.n + '</td><td>' + pc(k === 'foe' ? KY.P.drop : k === 'kervan' ? KY.P.dKv : k === 'boss' ? KY.P.dBoss : KY.P.dBig) + '</td>' + d.q.map(function (q, i) { return '<td class="q' + i + '">' + pc(q) + '</td>'; }).join('') + '</tr>'; }).join('');
     return '<h3 class="sub">Düşme oranları</h3><div class="scroll"><table class="rt"><tr><th></th><th>Eşya düşer</th><th>Sıradan</th><th>Nadir</th><th>Destansı</th></tr>' + tr + '</table></div>' +
-      '<p class="mut sm">Altın Kervan her dalgada %' + Math.round(KY.P.kervan * 100) + ' şansla gelir, saldırmaz, 10 kat akçe verir. Boss 12 kat akçe verir ve 30 saniyede yenilmeli. Altın Kemer eşya düşme şansını artırır.</p>';
+      '<p class="mut sm">Kervan %' + Math.round(KY.P.kervan * 100) + ' şansla gelir, 10 kat akçe · Boss 12 kat akçe, 30 sn</p>';
   }
 
   /* ---------- Er Meydanı ---------- */
@@ -535,7 +536,7 @@
   function renderAr(tabs) {
     var ar = st.ar, ti = KY.tierOf(ar.pts), nx = KY.TIERS[ti + 1], d = KY.dayNo(), dr = KY.arDaily(st, ti), sd = AR_LEFT_DAYS();
     var opp = ar.opp.map(function (o, i) {
-      return '<div class="op"><div class="opt"><b>' + esc(o.n) + '</b><small>' + pt(o.pts) + ' puan · Güç ' + nf(o.pow) + '</small></div><div class="opp">' + o.heroes.map(function (x) { return hpic(x.k, 34); }).join('') + '</div>' +
+      return '<div class="op"><div class="opt"><b>' + esc(o.n) + '</b><small>' + pt(o.pts) + ' puan · Güç ' + nf(gp(o.pow)) + '</small></div><div class="opp">' + o.heroes.map(function (x) { return hpic(x.k, 34); }).join('') + '</div>' +
         '<button type="button" class="big' + (o.pow > KY.teamPower(st) * 1.05 ? ' ghost' : '') + '" data-ar="' + i + '"' + (ar.left > 0 ? '' : ' disabled') + '>Savaş</button></div>';
     }).join('');
     setT($('v-mey'), tabs + '<div class="vh"><h2>Er Meydanı</h2><span>Rakipler gölge boylardır.</span></div>' +
@@ -638,7 +639,7 @@
     var bag = y.bag.slice().sort(function (a, c) { return KY.biScore(c) - KY.biScore(a); });
     var bagH = bag.length ? bag.map(function (it) { var cur = y.eq[it.s], better = !cur || KY.biScore(it) > KY.biScore(cur); return biCell(it).replace('class="bslot', 'class="bslot' + (better ? ' up' : '')); }).join('') : '<p class="mut sm">Çanta boş.</p>';
     setT($('v-bey'), '<div class="bhd"><button type="button" class="bp" data-bprof>' + beyPic(84) + '</button><div><h2>' + esc(y.n) + ' <small class="rk">' + rk.n + '</small></h2>' +
-      '<p class="mut sm">Saldırı ' + nf(KY.beyAtk(st)) + ' · Güç ' + nf(KY.beyPower(st)) + (rk.next ? ' · Ün ' + rk.p + '/' + rk.next : ' · Ün ' + rk.p) + '</p>' +
+      '<p class="mut sm">Saldırı ' + nf(KY.beyAtk(st)) + ' · Güç ' + nf(gp(KY.beyPower(st))) + (rk.next ? ' · Ün ' + rk.p + '/' + rk.next : ' · Ün ' + rk.p) + '</p>' +
       '<p class="sm"><img class="ii" src="' + imgSrc('ikon_demir') + '" alt="">' + nf(y.demir) + ' erime puanı · ' + ssvg('kitap', 16) + ' ' + Object.keys(y.kit).reduce(function (a, k) { return a + y.kit[k]; }, 0) + ' kitap</p></div></div>' +
       '<div class="bgrid">' + eq + '</div>' + (aus ? '<div class="baura">' + aus + '</div>' : '') +
       '' +
