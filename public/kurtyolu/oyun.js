@@ -443,16 +443,16 @@
     var s = KY.heroStats(st, k), c = KY.lvCost(o.lv), need = KY.STAR_NEED[o.st], inT = st.team.indexOf(k) >= 0, x = KY.hsOf(st, k);
     var sk = h.s.map(function (n, i) {
       var l = x.l[i], b = x.b[i], cost = KY.skCost(st, k, i), ok = b > 0 && st.akce >= cost;
-      return '<div class="hsk"><div><b>' + esc(n) + ' <i>Sv ' + l + '</i></b><small class="kn">' + SKN[i] + '</small><small>' + skText(h, i, l, o.st) + '</small><small class="nx">Sonraki: ' + skText(h, i, l + 1, o.st) + '</small></div>' +
-        '<button type="button" class="kb" data-sku="' + k + ':' + i + '"' + (ok ? '' : ' disabled') + '>+1<small>' + ssvg('kitap', 12) + ' ' + b + '/1</small><small><i class="ic-akce"></i>' + nf(cost) + '</small></button></div>';
+      return '<div class="hsk"><div><b>' + esc(n) + ' <i>Sv ' + l + '</i> <small class="kn">' + SKN[i] + '</small></b><small>' + skText(h, i, l, o.st) + '</small></div>' +
+        '<button type="button" class="kb" data-sku="' + k + ':' + i + '"' + (ok ? '' : ' disabled') + '><span>+1 ' + ssvg('kitap', 12) + b + '</span><small><i class="ic-akce"></i>' + nf(cost) + '</small></button></div>';
     }).join('');
-    sheet(head +
-      '<div class="stats"><span><small>Seviye</small><b>' + o.lv + '</b></span><span><small>Can</small><b>' + nf(s.hp) + '</b></span><span><small>Saldırı</small><b>' + nf(s.atk) + '</b></span><span><small>Savunma</small><b>' + nf(s.def) + '</b></span><span><small>Güç</small><b>' + nf(KY.power(s)) + '</b></span></div>' +
-      '<p class="mut sm">Kut eşiği ×' + String(RA.mile).replace('.', ',') + ' · sıradaki Sv ' + (Math.floor(o.lv / 25) + 1) * 25 + ' · yıldız: güç +%30, beceri +%10</p>' +
-      '<div class="row2"><button type="button" class="big" data-hl="' + k + '"' + (st.akce >= c ? '' : ' disabled') + '>Seviye atla · <i class="ic-akce"></i>' + nf(c) + '</button>' +
-      '<button type="button" class="big alt" data-hs="' + k + '"' + (KY.canStar(st, k) ? '' : ' disabled') + '>' + (o.st >= 5 ? 'En yüksek yıldız' : '★ Yıldız · kart ' + o.kart + '/' + need) + '</button></div>' +
-      '<button type="button" class="big ' + (inT ? 'ghost' : 'alt') + '" data-ht="' + k + '"' + (!inT && st.team.length >= 5 ? ' disabled' : '') + '>' + (inT ? 'Takımdan çıkar' : (st.team.length >= 5 ? 'Takım dolu (5)' : 'Takıma al')) + '</button>' +
-      '<h3 class="sub">Beceriler</h3><p class="mut sm">+1 = 1 kitap + akçe · kitap: canavar, Yurt › ' + esc(h.u) + '</p><div class="hsks">' + sk + '</div>', k);
+    var hd2 = '<div class="hd hd2">' + hpic(k, 64) + '<div><h2>' + esc(h.n) + '</h2><p class="mut sm"><b class="rr r' + h.r + '">' + RA.n + '</b> · ' + R.n + ' · Sv ' + o.lv + '</p>' + stars(o.st) + '</div></div>';
+    sheet(hd2 +
+      '<div class="stats"><span><small>Can</small><b>' + nf(s.hp) + '</b></span><span><small>Saldırı</small><b>' + nf(s.atk) + '</b></span><span><small>Savunma</small><b>' + nf(s.def) + '</b></span><span><small>Güç</small><b>' + nf(gp(KY.power(s))) + '</b></span></div>' +
+      '<div class="row3"><button type="button" class="big sm2" data-hl="' + k + '"' + (st.akce >= c ? '' : ' disabled') + '>Seviye<br><i class="ic-akce"></i>' + nf(c) + '</button>' +
+      '<button type="button" class="big alt sm2" data-hs="' + k + '"' + (KY.canStar(st, k) ? '' : ' disabled') + '>' + (o.st >= 5 ? 'En yüksek' : '★ Yıldız<br>' + o.kart + '/' + need) + '</button>' +
+      '<button type="button" class="big sm2 ' + (inT ? 'ghost' : 'alt') + '" data-ht="' + k + '"' + (!inT && st.team.length >= 5 ? ' disabled' : '') + '>' + (inT ? 'Takımdan<br>çıkar' : (st.team.length >= 5 ? 'Takım<br>dolu' : 'Takıma<br>al')) + '</button></div>' +
+      '<div class="hsks">' + sk + '</div><p class="mut sm c">Kut eşiği ×' + String(RA.mile).replace('.', ',') + ' (Sv ' + (Math.floor(o.lv / 25) + 1) * 25 + ') · kitap: Yurt › ' + esc(h.u) + '</p>', k);
   }
 
 
@@ -681,7 +681,7 @@
   }
   function refresh() { renderTop(); if (view === 'kah') renderKah(); else if (view === 'haz') renderHaz(); else if (view === 'kur') renderKur(); else if (view === 'mey') renderMey(); else if (view === 'bey') renderBey(); else renderSquad(); }
   var sheetK = null;
-  function sheet(h, k) { var s = $('sheet'); sheetK = k || null; s.innerHTML = '<div class="card"><button type="button" class="x" data-close aria-label="Kapat">✕</button>' + h + '</div>'; s.hidden = false; }
+  function sheet(h, k) { var s = $('sheet'), oc = s.firstChild, keep = !s.hidden && k && sheetK === k && oc ? oc.scrollTop : 0; sheetK = k || null; s.innerHTML = '<div class="card"><button type="button" class="x" data-close aria-label="Kapat">✕</button>' + h + '</div>'; s.hidden = false; if (keep) s.firstChild.scrollTop = keep; }
   function closeSheet() { $('sheet').hidden = true; sheetK = null; }
   var toT = null;
   function toast(h) { var t = $('toast'); t.innerHTML = h; t.hidden = false; clearTimeout(toT); toT = setTimeout(function () { t.hidden = true; }, 3200); }

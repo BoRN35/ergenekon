@@ -257,3 +257,11 @@ body { background: radial-gradient(120% 60% at 50% 0%, #1d2133 0%, #14161f 55%, 
 #feed .up { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .mut.sm, p.mut { line-height: 1.4; }
 #feed .up { max-width: 124px; white-space: nowrap; overflow: hidden; } #feed .up small { display: none; } #feed .up b { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* açılır pencere: ekrana sığsın, gerekirse kendi içinde kaysın (4.12) */
+#sheet .card { max-height: 94vh; max-height: calc(100dvh - 10px); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-top: 14px; }
+.hd.hd2 { margin-bottom: 6px; gap: 12px; padding-right: 40px; } .hd2 h2 { font-size: 19px; } .hd2 .stars { margin-top: 2px; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 8px; } .row3 .big { min-height: 46px; padding: 4px; font-size: 13px; line-height: 1.2; }
+.hsks { gap: 5px; margin-bottom: 4px; } .hsk { padding: 6px 8px; }
+.hsk b .kn { display: inline; margin-left: 2px; }
+.hsk .kb { min-width: 70px; padding: 4px 5px; font-size: 13px; } .hsk .kb span { display: flex; align-items: center; justify-content: center; gap: 2px; }
+.hd2 ~ .stats { grid-template-columns: repeat(4, 1fr); }

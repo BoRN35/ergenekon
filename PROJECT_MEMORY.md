@@ -550,3 +550,7 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 ## 4.12.2026 Kurt Yolu: boss eşya şansı, sıkıştırılmış güç
 - Eşya düşme şansı: Canavar %40 aynı; Kervan %5, Boss %7,5, Büyük Boss %10 (önce %100). `P.dKv/dBoss/dBig`. Sim 1g 400, 1h 679.
 - Gösterilen güç `gp(x)=10·∛x` (oyun.js, yalnız görüntü): 26Mn → ~300. ⚔ yüzdesi de ∛(oran) ile (+%391 → +%70). Savaş hesabı değişmedi.
+
+## 4.12.2026 Kurt Yolu: akçe -%30, sığan kahraman penceresi
+- `P.gold0` 2.5→1.75 (kullanıcı: akçe düşüşü %30 az). Sim 1g 360, 1h 650.
+- Kahraman penceresi sıkıştırıldı (küçük başlık, 3 düğme tek sırada, beceriler tek satır): 400x680 ekranda kaydırmasız (557 px). Pencere `100dvh` ile sınırlı, kendi içinde kayar; aynı pencere yenilenince kaydırma yeri korunur.
