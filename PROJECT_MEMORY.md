@@ -566,3 +566,6 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 - Kurultay › Kut Ağacı sekmesi. 4 dal × 3 düğüm (`KT`), her düğüm Sv 10 (`P.ktMax`). 2. düğüm 1.nin, 3. düğüm 2.nin Sv 3ünü ister. Aynı anda tek araştırma; süre `P.ktT`600 sn × 1.5^sv (Bilge Kam ile −%4/sv), akçe `goldPerKill(rekor)×P.ktAk(60)×1.35^sv`, malzeme 2×1.4^sv. İptal tam iade; altınla hızlandırma yok.
 - Malzemeler `st.mat`: Kartal Tüyü, Kurt Postu, Gök Taşı. Düşme: canavar %0,4 (`P.mFoe`), boss %20, büyük boss %60 (gök taşı+2), kervan %10 (gök taşı), yurt zaferi 1. Çevrim dışı da toplanır. Durum `st.kt={lv,q}`; bonus `ktBonus` → `bonus()`.
 - Sim: 1g 330 (kt 47 sv), 3g 490, 1h 650 (118 sv, neredeyse dolu).
+
+## 4.12.2026 Kurt Yolu: Kut Ağacı en üst Sv 50
+- `P.ktMax` 10→50 (12 düğüm × 50 = 600 sv). Sv 10 sonrası: süre en çok 12 saat (`P.ktCap`), malzeme +3/sv doğrusal, akçe ×1.1/sv. Sim: 1h 118 sv, 2h 146 sv; dalga ilerlemesi aynı.

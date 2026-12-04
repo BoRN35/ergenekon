@@ -490,7 +490,7 @@
   /* ---------- Kut Ağacı (4.12): araştırma = süre + akçe + malzeme; malzemeler canavardan düşer ----------
      Aynı anda tek araştırma. Bitince kalıcı bonus. Anında bitirme yok (kural: altınla hızlandırma yok). */
   var MAT = [{ k: 'tuy', n: 'Kartal Tüyü' }, { k: 'pos', n: 'Kurt Postu' }, { k: 'tas', n: 'Gök Taşı' }], MBY = {}; MAT.forEach(function (m) { MBY[m.k] = m; });
-  P.mFoe = .004; P.mBoss = .2; P.mBig = .6; P.mKv = .1; P.ktAk = 60; P.ktG = 1.35; P.ktT = 600; P.ktTG = 1.5; P.ktMax = 10;
+  P.mFoe = .004; P.mBoss = .2; P.mBig = .6; P.mKv = .1; P.ktAk = 60; P.ktG = 1.35; P.ktT = 600; P.ktTG = 1.5; P.ktMax = 50; P.ktCap = 43200; // 4.12: en üst seviye 10→50; tek adım en çok 12 saat
   // dal: 3 düğüm; 2. düğüm 1.'nin Sv 3'ünü, 3. düğüm 2.'nin Sv 3'ünü ister. m: [tüy, post, gök taşı] çarpanları
   var KT = [
     { k: 'kilic', n: 'Kılıç Kolu', nd: [
@@ -515,10 +515,10 @@
   function ktLv(st, k) { return (ktState(st).lv[k] || 0); }
   function ktBonus(st, b) { var t = ktState(st); Object.keys(KTN).forEach(function (k) { var n = KTN[k], l = t.lv[k] || 0; if (!l) return; if (n.s === 'okak') { b.okAtk += l * n.v; b.akAtk += l * n.v; } else b[n.s] = (b[n.s] || 0) + l * n.v; }); }
   function ktCost(st, k) {
-    var n = KTN[k], l = ktLv(st, k), b = bonus(st), mm = Math.pow(1.4, l);
-    return { akce: Math.floor(goldPerKill(Math.max(1, (st.maxWave || 1) - 1)) * P.ktAk * Math.pow(P.ktG, l)),
+    var n = KTN[k], l = ktLv(st, k), b = bonus(st), l1 = Math.min(l, 10), l2 = Math.max(0, l - 10), mm = Math.pow(1.4, l1) + 3 * l2; // Sv 10 sonrası yavaş (doğrusal) artış
+    return { akce: Math.floor(goldPerKill(Math.max(1, (st.maxWave || 1) - 1)) * P.ktAk * Math.pow(P.ktG, l1) * Math.pow(1.1, l2)),
       tuy: n.m[0] ? Math.ceil(2 * mm * n.m[0]) : 0, pos: n.m[1] ? Math.ceil(2 * mm * n.m[1]) : 0, tas: n.m[2] ? Math.ceil((l + 1) / 2) : 0,
-      secs: Math.round(P.ktT * Math.pow(P.ktTG, l) * Math.max(.4, 1 - (b.rtime || 0))) };
+      secs: Math.round(Math.min(P.ktCap, P.ktT * Math.pow(P.ktTG, l)) * Math.max(.4, 1 - (b.rtime || 0))) };
   }
   function ktCan(st, k) {
     var n = KTN[k]; if (!n) return 'yok'; var t = ktState(st), m = matState(st), l = ktLv(st, k);
