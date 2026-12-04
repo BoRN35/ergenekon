@@ -8,7 +8,7 @@ const KY = globalThis.KY;
   const n = KY.normalize(JSON.parse(JSON.stringify(old))); assert.equal(n.maxWave, 1); assert.equal(n.kut, 0); assert.equal(n.rs, KY.SIFIR);
   n.maxWave = 9; n.wave = 9; const n2 = KY.normalize(JSON.parse(JSON.stringify(n))); assert.equal(n2.maxWave, 9);
   // yıldız ve destansı yavaşladı
-  assert.deepEqual(KY.STAR_NEED, [2, 4, 7, 12, 20]); assert.equal(KY.P.dRate, .05); assert.equal(KY.P.pity, 50);
+  assert.deepEqual(KY.STAR_NEED, [10, 20, 35, 60, 100]); assert.equal(KY.P.dRate, .05); assert.equal(KY.P.pity, 50);
   const g = KY.fresh(); g.tug = 1e6; g.first10 = true; let d = 0; const r = KY.summon(g, 20000, 3); for (const x of r) if (KY.HBY[x.k].r === 'd') d++;
   assert.ok(d / 20000 > .045 && d / 20000 < .075, 'destansı oranı ~%6: ' + d / 20000);
 }
@@ -82,7 +82,7 @@ const es = KY.normalize({ v: 1, akce: 5, heroes: { mete: { lv: 3, st: 1, kart: 0
 
 // seviye ve yıldız
 const h = KY.fresh(); h.akce = 1e9; assert.ok(KY.levelUp(h, 'kultigin')); assert.equal(h.heroes.kultigin.lv, 2);
-h.heroes.kultigin.kart = 1; assert.ok(!KY.starUp(h, 'kultigin')); h.heroes.kultigin.kart = 2; assert.ok(KY.starUp(h, 'kultigin')); assert.equal(h.heroes.kultigin.st, 1);
+h.heroes.kultigin.kart = 9; assert.ok(!KY.starUp(h, 'kultigin')); h.heroes.kultigin.kart = 10; assert.ok(KY.starUp(h, 'kultigin')); assert.equal(h.heroes.kultigin.st, 1);
 assert.equal(KY.levelUp(KY.fresh(), 'mete'), false, 'sahip olunmayan kahraman yükselmez');
 
 // kurultay: ilk 10'lukta destansı kesin; 30'da bir kesin; tuğ yoksa olmaz

@@ -543,3 +543,6 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 
 ## 4.12.2026 Kurt Yolu: düşman güç artışı yavaşlatıldı
 - Kullanıcı: "oyun tıkandı, karşı tarafın güç artışını %60 düşür". Düz %60 (`P.foe` 1.105→1.042) sim'de oyunu bitirdi (1 saatte dalga 2.219, sonsuz). Kahramanın dalga başı ~%5,5 büyümesine göre aradaki farkın %60'ı kesildi: `P.foe` 1.105→1.08. Sim: 1s 90, 4s 170, 1g 420, 1h 720, 2h 797.
+
+## 4.12.2026 Kurt Yolu: yıldız kart ihtiyacı 5 kat
+- `STAR_NEED` [2,4,7,12,20] → [10,20,35,60,100] (kullanıcı isteği). Var olan yıldızlar kalır. Sim: 1g 410, 1h 670.

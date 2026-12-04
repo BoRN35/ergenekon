@@ -49,7 +49,7 @@
     ok: { n: 'Okçu', hp: .8, atk: 1.3, def: .7, spd: 1.15, front: false },
     kam: { n: 'Kam', hp: .95, atk: .7, def: .85, spd: 1.3, front: false }
   };
-  var STAR_NEED = [2, 4, 7, 12, 20];   // 3.12: yıldızlar yavaşladı (önce 1,2,3,5,8)
+  var STAR_NEED = [10, 20, 35, 60, 100];   // 4.12: kullanıcı isteğiyle 5 kat (önce 2,4,7,12,20)
 
   /* ---------- eşyalar (yığıldıkça seviye atlar, sınırsız) ---------- */
   // u: açıldığı dalga · s: istatistik · v: seviye başına artış
