@@ -1,0 +1,417 @@
+/* Ergenekon — metal çerçeveler (30.11.2026, kullanıcı isteği): dövme demir levhalar, eskitilmiş tunç bordür, Göktürk oyma köşeler.
+   Önem sırası: bina/ödül pencereleri güçlü bordür (4px eğimli tunç) > sayfa ve sayfa başlıkları (orta) > ad/seviye etiketleri (1px ince).
+   Işık sol üstten: üst/sol kenar açık, alt/sağ kenar gölgeli. Seçili = tunç kenar altına döner. Basılınca iç gölge derinleşir, plaka 1px oturur.
+   Sonsuz animasyon yok; geçişler yok (dokunuşta titreme olmasın). */
+:root{--tn-hi:#e3b86e;--tn:#a8783a;--tn-lo:#5e3e1a;--tn-dk:#24150a;--au-hi:#ffe08a;--au:#e0a93a;--au-lo:#8a5a12}
+
+/* ---------- üst kaynak çubuğu: tek parça dövme demir levha ---------- */
+html.altay body #top#top#top{background:radial-gradient(120% 90% at 22% 0%,rgba(255,255,255,.09),rgba(255,255,255,0) 55%),repeating-linear-gradient(104deg,rgba(255,255,255,.022) 0 2px,rgba(0,0,0,.035) 2px 5px),linear-gradient(180deg,#4b4e55 0%,#2f3136 42%,#1d1e22 100%)!important;box-sizing:border-box!important;border:3px solid!important;border-color:var(--tn-hi) var(--tn) var(--tn-lo) var(--tn-hi)!important;border-top-color:#c99a52!important;border-radius:0 0 10px 10px!important;
+  box-shadow:inset 0 0 0 1px #0d0804,inset 0 2px 0 1px rgba(255,255,255,.07),inset 0 -3px 6px rgba(0,0,0,.55),0 0 0 1px #140b04,0 5px 12px rgba(0,0,0,.55)!important}
+html.altay body #top#top#top #res .ek-res{background:linear-gradient(180deg,#121214,#1e1f23)!important;border-radius:5px!important;padding:0 5px!important;
+  box-shadow:inset 0 2px 3px rgba(0,0,0,.85),inset 0 0 0 1px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.08)!important}
+html.altay body #top#top#top #res .ek-more{background:none!important;box-shadow:none!important}
+html.altay body #pfb{border:3px solid!important;border-color:var(--tn-hi) var(--tn) var(--tn-lo) var(--tn-hi)!important;box-sizing:border-box!important;box-shadow:inset 0 0 0 1px #0d0804!important}
+
+/* ---------- alt menü: her düğme ayrı metal plaka ---------- */
+html.altay body #ah-nav#ah-nav{background:linear-gradient(180deg,#232428,#141416 60%,#0e0e10)!important;border-top:2px solid var(--tn)!important;box-shadow:0 -1px 0 rgba(227,184,110,.35),0 -5px 14px rgba(0,0,0,.6)!important;padding:4px 96px calc(3px + env(safe-area-inset-bottom)) 4px!important;gap:3px!important;box-sizing:border-box!important}
+html.altay body #ah-nav#ah-nav::before{display:none!important}
+html.altay body #ah-nav#ah-nav>button:not(#ah-world){position:relative!important;isolation:isolate!important;margin:0!important;padding:6px 3px 6px!important;height:58px!important;box-sizing:border-box!important;gap:3px!important;
+  clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)!important;background:linear-gradient(135deg,var(--tn-hi) 0%,#c08d48 22%,var(--tn) 45%,var(--tn-lo) 78%,#2e1c0b 100%)!important;transform:none;transition:none!important}
+html.altay body #ah-nav#ah-nav>button:not(#ah-world)::before{content:""!important;position:absolute!important;inset:3px!important;z-index:-1!important;clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);background:radial-gradient(120% 90% at 22% 0%,rgba(255,255,255,.09),rgba(255,255,255,0) 55%),repeating-linear-gradient(104deg,rgba(255,255,255,.022) 0 2px,rgba(0,0,0,.035) 2px 5px),linear-gradient(180deg,#4b4e55 0%,#2f3136 42%,#1d1e22 100%)!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.16),inset 2px 0 0 rgba(255,255,255,.08),inset 0 -3px 5px rgba(0,0,0,.65),inset -2px 0 3px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.75)!important}
+html.altay body #ah-nav#ah-nav>button:not(#ah-world)::after{display:none!important}
+html.altay body #ah-nav#ah-nav>button:not(#ah-world) i{width:30px!important;height:30px!important}
+html.altay body #ah-nav#ah-nav>button:not(#ah-world) b{font:800 10px/1.1 'Nunito',system-ui,sans-serif!important;color:#efe2c4!important;letter-spacing:-.01em;max-width:100%;overflow:hidden;text-overflow:clip}
+html.altay body #ah-nav#ah-nav>button.on:not(#ah-world){background:linear-gradient(135deg,var(--au-hi) 0%,#f0c35a 22%,var(--au) 45%,var(--au-lo) 80%,#4a2e06 100%)!important}
+html.altay body #ah-nav#ah-nav>button.on:not(#ah-world) b{color:#ffe08a!important}
+html.altay body #ah-nav#ah-nav>button:not(#ah-world):active{transform:translateY(1px)!important}
+html.altay body #ah-nav#ah-nav>button:not(#ah-world):active::before{box-shadow:inset 0 4px 8px rgba(0,0,0,.85),inset 0 0 0 1px rgba(0,0,0,.8),inset 0 -1px 0 rgba(255,255,255,.08)!important}
+html.altay body #ah-nav#ah-nav>button:not(#ah-world):active i{transform:translateY(1px)}
+/* Dünya/Oba: büyük yuvarlak tunç halkalı madalyon */
+html.altay body #ah-nav#ah-nav>#ah-world{background:radial-gradient(circle at 42% 32%,#575a61,#2c2e33 55%,#17181b 100%)!important;border:4px solid!important;border-color:var(--au-hi) var(--tn) var(--tn-lo) #d8a95a!important;
+  box-shadow:inset 0 0 0 1px #0d0804,inset 0 3px 4px rgba(255,255,255,.14),inset 0 -5px 9px rgba(0,0,0,.65),0 0 0 2px #140b04,0 0 0 3px rgba(227,184,110,.35),0 5px 12px rgba(0,0,0,.65)!important;transition:none!important}
+html.altay body #ah-nav#ah-nav>#ah-world:active{transform:translateY(1px)!important;box-shadow:inset 0 0 0 1px #0d0804,inset 0 6px 12px rgba(0,0,0,.85),0 0 0 2px #140b04,0 0 0 3px rgba(227,184,110,.35),0 3px 8px rgba(0,0,0,.6)!important}
+
+/* ---------- pencereler: önem sırasına göre ---------- */
+/* güçlü: bina ve ödül pencereleri */
+html.altay body #ek-yapi .yk-card,html.altay body #aw .awc,html.altay body #ek-rep .ek-modal,html.altay body #ek-rep>div,html.altay body #ek-chest .ek-modal,html.altay body #ek-chest>div{border:4px solid!important;border-color:var(--tn-hi) var(--tn) var(--tn-lo) #c08d48!important;
+  box-shadow:0 0 0 1px #140b04,0 0 0 2px rgba(227,184,110,.28),inset 0 0 0 1px #0d0804,inset 0 0 0 2px rgba(0,0,0,.4),inset 0 3px 8px rgba(0,0,0,.45),0 -6px 22px rgba(0,0,0,.6)!important}
+/* orta: alttan açılan diğer pencereler ve tam sayfalar */
+html.altay body .ek-ov .ek-modal,html.altay body .ek-ov .yk-card:not(.ya-card),html.altay body .ek-ov .np-card{border:3px solid!important;border-color:#c99a52 var(--tn) var(--tn-lo) #b5853f!important;
+  box-shadow:0 0 0 1px #140b04,inset 0 0 0 1px #0d0804,inset 0 2px 6px rgba(0,0,0,.4),0 -5px 18px rgba(0,0,0,.55)!important}
+html.altay body .ovp.game-page{border:3px solid!important;border-color:#c99a52 var(--tn) var(--tn-lo) #b5853f!important;box-shadow:inset 0 0 0 1px #0d0804,inset 0 0 0 2px rgba(0,0,0,.35)!important}
+/* başlık plakaları: tunç alt kenar + köşelerde Göktürk oyması */
+html.altay body #ek-yapi .yk-head,html.altay body .ek-ov .yk-head,html.altay body .game-page-header{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%232a1607' stroke-width='3.2'/%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%23d9aa5e' stroke-width='1.5'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%232a1607' stroke-width='2.8'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%23e8bd72' stroke-width='1.3'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%232a1607' stroke-width='2.4'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%23c99550' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E") left 5px top 5px/18px 18px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round' transform='translate(24 0) scale(-1 1)'%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%232a1607' stroke-width='3.2'/%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%23d9aa5e' stroke-width='1.5'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%232a1607' stroke-width='2.8'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%23e8bd72' stroke-width='1.3'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%232a1607' stroke-width='2.4'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%23c99550' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E") right 5px top 5px/18px 18px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round' transform='translate(0 24) scale(1 -1)'%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%232a1607' stroke-width='3.2'/%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%23d9aa5e' stroke-width='1.5'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%232a1607' stroke-width='2.8'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%23e8bd72' stroke-width='1.3'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%232a1607' stroke-width='2.4'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%23c99550' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E") left 5px bottom 5px/18px 18px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round' transform='translate(24 24) scale(-1 -1)'%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%232a1607' stroke-width='3.2'/%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%23d9aa5e' stroke-width='1.5'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%232a1607' stroke-width='2.8'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%23e8bd72' stroke-width='1.3'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%232a1607' stroke-width='2.4'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%23c99550' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E") right 5px bottom 5px/18px 18px no-repeat,linear-gradient(180deg,#8f2c18,#5c170b)!important;
+  border-bottom:2px solid var(--tn)!important;box-shadow:inset 0 1px 0 rgba(255,210,150,.25),inset 0 -1px 0 #2a0a04,0 2px 0 #1a0a04,0 5px 10px rgba(0,0,0,.4)!important}
+html.altay body .ek-ov .ek-mh{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%232a1607' stroke-width='3.2'/%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%23d9aa5e' stroke-width='1.5'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%232a1607' stroke-width='2.8'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%23e8bd72' stroke-width='1.3'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%232a1607' stroke-width='2.4'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%23c99550' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E") left 5px top 5px/18px 18px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round' transform='translate(24 0) scale(-1 1)'%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%232a1607' stroke-width='3.2'/%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%23d9aa5e' stroke-width='1.5'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%232a1607' stroke-width='2.8'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%23e8bd72' stroke-width='1.3'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%232a1607' stroke-width='2.4'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%23c99550' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E") right 5px top 5px/18px 18px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round' transform='translate(0 24) scale(1 -1)'%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%232a1607' stroke-width='3.2'/%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%23d9aa5e' stroke-width='1.5'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%232a1607' stroke-width='2.8'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%23e8bd72' stroke-width='1.3'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%232a1607' stroke-width='2.4'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%23c99550' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E") left 5px bottom 5px/18px 18px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round' transform='translate(24 24) scale(-1 -1)'%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%232a1607' stroke-width='3.2'/%3E%3Cpath d='M2.5 21.5V7a4.5 4.5 0 0 1 4.5-4.5h14.5' stroke='%23d9aa5e' stroke-width='1.5'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%232a1607' stroke-width='2.8'/%3E%3Cpath d='M7.5 15.5c0-4.6 3.2-8 7.4-8 2.6 0 4.1 1.6 4.1 3.5 0 1.8-1.3 3-2.9 3-1.3 0-2.3-.9-2.3-2.1' stroke='%23e8bd72' stroke-width='1.3'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%232a1607' stroke-width='2.4'/%3E%3Cpath d='M6 20l2.2-2.2M8.2 20l-2.2-2.2' stroke='%23c99550' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E") right 5px bottom 5px/18px 18px no-repeat!important;border-bottom:2px solid var(--tn)!important}
+html.altay body #ek-yapi .yk-head h2,html.altay body .ek-ov .yk-head h2,html.altay body .game-page-header h2,html.altay body .ek-ov .ek-mh h2{padding-left:26px!important;padding-right:26px!important;box-sizing:border-box}
+/* başlıktaki kapat/bilgi düğmeleri: küçük tunç plaka */
+html.altay body .yk-head .yk-x,html.altay body .yk-head .yk-info,html.altay body .game-page-header #wx,html.altay body .ek-mh .ek-x{border:2px solid!important;border-color:var(--tn-hi) var(--tn) var(--tn-lo) #c08d48!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 3px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.6)!important;transition:none!important}
+html.altay body .yk-head .yk-x:active,html.altay body .yk-head .yk-info:active,html.altay body .game-page-header #wx:active,html.altay body .ek-mh .ek-x:active{transform:translateY(1px)!important;box-shadow:inset 0 3px 5px rgba(0,0,0,.75)!important}
+
+/* ---------- ince: bina adı ve seviye etiketleri ---------- */
+html.altay body #ek-ao .ao-n{border:1px solid var(--tn)!important;border-radius:5px!important;box-shadow:inset 0 1px 0 rgba(255,220,160,.22),0 1px 3px rgba(0,0,0,.7)!important}
+html.altay body #ek-ao .ao-md b{border:1px solid var(--tn)!important;box-shadow:inset 0 1px 0 rgba(255,220,160,.2),0 1px 3px rgba(0,0,0,.7)!important}
+html.altay body #ek-ao .ao-ban{border:1px solid #c99a52!important;box-shadow:inset 0 1px 0 rgba(255,220,160,.22),inset 0 0 0 1px rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.5)!important}
+html.altay body #ek-yapi .ya-sv{border:1px solid var(--tn)!important;box-shadow:inset 0 1px 0 rgba(255,220,160,.2)!important}
+
+/* ---------- 01.12 hız: arka plan bulanıklığı kapalı ----------
+   backdrop-filter, altındaki harita her kaydırıldığında GPU'ya bütün alanı yeniden bulanıklaştırtıyordu (telefonda kasma).
+   Yerine düz karartma. Haritadaki "Kaynak Ara" panelinin arkası açık kalır: bulunan hedef haritada altın halkayla görünür. */
+html body .ek-ov,html body #cp,html body #bk,html body #pop,html body :is(.account-overlay,.kurultay,.arena-overlay){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .ek-ov{background-color:rgba(8,6,4,.55)}
+html body[data-game-page="m"] #ek-findov{background:rgba(8,6,4,.12)!important}
+/* 01.12: haritada canavar kartı — ×5 düğmesi sağdan taşmasın; alttan bilgi paneli açıkken sağ alttaki yüzen düğmeler (Yardım et/Topla) ve obaya dönüş düğmesi gizli */
+html body #mapi.ah-mon .ah-mc>.ek-x5{margin:0!important;max-width:100%!important;box-sizing:border-box!important;padding-left:4px!important;padding-right:4px!important;overflow:hidden}
+html body #mapi.ah-mon .ah-mc{min-width:0!important}
+html body.hm-info #ah-act{display:none!important}
+
+/* ---------- 01.12 harita sade kol şeridi ---------- */
+html body #ek-strip.ms-on{left:6px!important;transform:none!important;overflow:visible!important;max-height:none!important;gap:6px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body #ek-strip.ms-on::-webkit-scrollbar{display:none}
+html body #ek-strip.ms-on .ms{position:relative;display:flex!important;align-items:center;gap:7px;width:118px!important;height:44px!important;min-height:0!important;margin:0!important;padding:4px 8px 4px 5px!important;box-sizing:border-box;border-radius:10px!important;
+  background:linear-gradient(180deg,rgba(44,46,52,.94),rgba(24,25,29,.94))!important;border:1px solid #a8783a!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 6px rgba(0,0,0,.45)!important;color:#f1e4c6!important;text-align:left}
+html body #ek-strip.ms-on .ms::after{display:none!important}
+html body #ek-strip.ms-on .ms .ms-pi{width:30px!important;height:30px!important;flex:none;display:inline-flex;align-items:center;justify-content:center}
+html body #ek-strip.ms-on .ms .ms-sc{color:#e3b86e}
+html body #ek-strip.ms-on .ms-r{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+html body #ek-strip.ms-on .ms-r b{display:flex;align-items:center;gap:3px;font:800 12.5px/1 'Nunito',system-ui,sans-serif;white-space:nowrap}
+html body #ek-strip.ms-on .ms-r b i{display:inline-flex;font-style:normal}
+html body #ek-strip.ms-on .ms-r em{display:block;height:4px;border-radius:2px;background:rgba(0,0,0,.6);overflow:hidden}
+html body #ek-strip.ms-on .ms-r em u{display:block;height:100%;border-radius:2px}
+html body #ek-strip.ms-on .st1 b i{color:#e9be5c}html body #ek-strip.ms-on .st1 em u{background:#e9be5c}
+html body #ek-strip.ms-on .st2 b i{color:#f0a040}html body #ek-strip.ms-on .st2 em u{background:#f0a040}
+html body #ek-strip.ms-on .st3 b i,html body #ek-strip.ms-on .st4 b i{color:#5fc9c0}html body #ek-strip.ms-on .st3 em u,html body #ek-strip.ms-on .st4 em u{background:#5fc9c0}
+html body #ek-strip.ms-on .ms:active{transform:translateY(1px)}
+/* haritada yapı kuyruğu çubuğu yok (kullanıcı: gereksiz) */
+html body[data-game-page="m"] #qp{display:none!important}
+/* 01.12: şeritte boş kafile (↻) ve Hepsini gönder */
+html body #ek-strip.ms-on .ms-idle{border-style:dashed!important;border-color:#5fc9c0!important}
+html body #ek-strip.ms-on .ms-idle .ms-r b i{color:#5fc9c0}
+html body #ek-strip.ms-on .ms-r small{display:block;font:700 10.5px/1.1 'Nunito',system-ui,sans-serif;color:#b9b2a2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #ek-strip.ms-on .ms-all{justify-content:center!important;text-align:center;border-color:#8a5a12!important;background:linear-gradient(180deg,#ffd77a,#e0a93a 55%,#b67a1c)!important;color:#3a2206!important}
+html body #ek-strip.ms-on .ms-all .ms-r{align-items:center}html body #ek-strip.ms-on .ms-all small{color:#5a3a10}
+/* 01.12: hoş geldin — hızlı işler */
+html body #aw .aw-quick{display:flex;gap:8px;margin:8px 0 2px}
+html body #aw .aw-quick button{flex:1;display:flex!important;flex-direction:column;align-items:center;gap:2px;min-height:52px!important;margin:0!important;padding:6px 8px!important;border-radius:10px!important;
+  background:linear-gradient(180deg,rgba(44,46,52,.96),rgba(24,25,29,.96))!important;border:1px solid #a8783a!important;color:#f1e4c6!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 5px rgba(0,0,0,.4)!important}
+html body #aw .aw-quick button b{font:900 13.5px/1.2 'Nunito',system-ui,sans-serif;color:#ffe3a0}
+html body #aw .aw-quick button small{font:700 11px/1.2 'Nunito',system-ui,sans-serif;color:#b9b2a2}
+html body #aw .aw-quick button:disabled{opacity:.85;border-color:#5fc9c0!important}
+html body #aw .aw-quick button:active{transform:translateY(1px);box-shadow:inset 0 3px 6px rgba(0,0,0,.6)!important}
+html body #ek-strip.ms-on .ms-all b,html body #ek-strip.ms-on .ms-all small{color:#3a2206!important;text-shadow:0 1px 0 rgba(255,236,190,.6)}
+/* 01.12: kum saati 6 tür (3 dk eklendi) tek sırada */
+html body .ks-have{grid-template-columns:repeat(6,1fr)!important;gap:4px!important}
+html body .ks-use{grid-template-columns:repeat(6,1fr)!important;gap:4px!important}
+html body .ks-use button{padding-left:2px!important;padding-right:2px!important;font-size:13px!important;white-space:nowrap}
+/* 01.12 başlık plakası (kullanıcı: "yazı kurtların tam ortasında, kabartmalı; geri ve ! uygun yerde"):
+   kurt kabartmaları başlık yazısının iki yanına yapışır (yazı uzunluğu ne olursa olsun tam ortada), yazı tunç kabartma;
+   geri ve bilgi düğmeleri plakanın iki ucundaki gömme yuvalarda; köşe oymaları kaldırıldı, yerine ince altın iç çerçeve */
+html.altay:not(#_):not(#__) body .ek-ov .yk-head,html.altay:not(#_):not(#__) body #ek-yapi .yk-head,html.altay:not(#_):not(#__) body .ek-ov .ek-mh{
+  background:linear-gradient(180deg,rgba(255,196,150,.13),rgba(255,196,150,0) 45%,rgba(0,0,0,.16)),linear-gradient(180deg,#8f2c18,#5c170b)!important;
+  min-height:54px!important;overflow:hidden!important;justify-content:center!important;text-align:center!important;padding-left:0!important;padding-right:0!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head::before,html.altay:not(#_):not(#__) body #ek-yapi .yk-head::before,html.altay:not(#_):not(#__) body .ek-ov .ek-mh::before{
+  content:''!important;position:absolute!important;inset:4px!important;left:4px!important;right:4px!important;top:4px!important;bottom:4px!important;width:auto!important;height:auto!important;margin:0!important;
+  border:1px solid rgba(233,190,110,.5)!important;border-radius:4px!important;background:none!important;box-shadow:inset 0 0 0 1px rgba(40,8,2,.35),0 0 0 1px rgba(40,8,2,.35)!important;
+  mix-blend-mode:normal!important;opacity:1!important;filter:none!important;transform:none!important;pointer-events:none!important;z-index:0!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head::after,html.altay:not(#_):not(#__) body #ek-yapi .yk-head::after,html.altay:not(#_):not(#__) body .ek-ov .ek-mh::after{
+  content:''!important;position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:0!important;width:8px!important;height:8px!important;margin:0 0 0 -4px!important;
+  transform:rotate(45deg)!important;background:linear-gradient(135deg,#ffe6a8,#c8902e 60%,#7a4e14)!important;border:1px solid #4a2a0c!important;box-shadow:none!important;
+  mix-blend-mode:normal!important;opacity:1!important;filter:none!important;pointer-events:none!important;z-index:0!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head h2,html.altay:not(#_):not(#__) body #ek-yapi .yk-head h2,html.altay:not(#_):not(#__) body .ek-ov .ek-mh h2{
+  position:relative!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  margin:0 auto!important;padding:0!important;width:auto!important;max-width:calc(100% - 110px)!important;flex:none!important;box-sizing:border-box!important;
+  font:800 20px/1.15 Nunito,system-ui,sans-serif!important;letter-spacing:.09em!important;text-transform:uppercase!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+  color:#f7dd9c!important;-webkit-text-stroke:.3px #8a5418;
+  text-shadow:0 -1px 0 rgba(255,246,214,.55),0 1px 0 #a8661f,0 2px 0 #6a370c,0 3px 0 #3e1c05,0 4px 5px rgba(20,4,0,.6)!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head h2::before,html.altay:not(#_):not(#__) body #ek-yapi .yk-head h2::before,html.altay:not(#_):not(#__) body .ek-ov .ek-mh h2::before,
+html.altay:not(#_):not(#__) body .ek-ov .yk-head h2::after,html.altay:not(#_):not(#__) body #ek-yapi .yk-head h2::after,html.altay:not(#_):not(#__) body .ek-ov .ek-mh h2::after{
+  content:''!important;display:block!important;position:static!important;flex:none!important;width:46px!important;height:31px!important;margin:0!important;
+  background:url('./assets/img/ui_kurt.webp') center/contain no-repeat!important;filter:drop-shadow(0 2px 1px rgba(30,6,0,.6))!important;opacity:1!important;border:0!important;box-shadow:none!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head h2::after,html.altay:not(#_):not(#__) body #ek-yapi .yk-head h2::after,html.altay:not(#_):not(#__) body .ek-ov .ek-mh h2::after{transform:scaleX(-1)!important}
+/* uzun başlık: önce yazı küçülür, en son kurtlar küçülür (JS: hf1/hf2/hf3) */
+html.altay:not(#_):not(#__):not(#___):not(#____) body h2.hf1{font-size:17px!important;letter-spacing:.06em!important}
+html.altay:not(#_):not(#__):not(#___):not(#____) body h2.hf2{font-size:15px!important;letter-spacing:.04em!important;gap:3px!important}
+html.altay:not(#_):not(#__):not(#___):not(#____) body h2.hf3{font-size:14px!important;letter-spacing:.02em!important;gap:2px!important}
+html.altay:not(#_):not(#__):not(#___):not(#____) body h2.hf2::before,html.altay:not(#_):not(#__):not(#___):not(#____) body h2.hf2::after{width:36px!important;height:24px!important}
+html.altay:not(#_):not(#__):not(#___):not(#____) body h2.hf3::before,html.altay:not(#_):not(#__):not(#___):not(#____) body h2.hf3::after{width:26px!important;height:18px!important}
+/* yuvalar: geri solda, bilgi sağda — gömme tunç halka, altın simge */
+html.altay:not(#_):not(#__) body .ek-ov .yk-head .yk-x,html.altay:not(#_):not(#__) body #ek-yapi .yk-head .yk-x,html.altay:not(#_):not(#__) body .ek-ov .ek-mh .ek-x,
+html.altay:not(#_):not(#__) body .ek-ov .yk-head .yk-info,html.altay:not(#_):not(#__) body #ek-yapi .yk-head .yk-info{
+  position:absolute!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;z-index:2!important;width:38px!important;height:38px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;border:2px solid #d9aa5e!important;
+  background:radial-gradient(circle at 50% 36%,#62281a,#3a130b 62%,#230904)!important;
+  box-shadow:0 0 0 3px rgba(44,8,2,.5),0 0 0 4px rgba(233,190,110,.28),inset 0 2px 4px rgba(0,0,0,.65),inset 0 -1px 0 rgba(255,200,140,.18)!important;transition:none!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head .yk-x,html.altay:not(#_):not(#__) body #ek-yapi .yk-head .yk-x,html.altay:not(#_):not(#__) body .ek-ov .ek-mh .ek-x{left:10px!important;right:auto!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head .yk-info,html.altay:not(#_):not(#__) body #ek-yapi .yk-head .yk-info{right:10px!important;left:auto!important;color:#f3d58f!important;font:900 20px/1 Georgia,serif!important;text-shadow:0 1px 0 #000!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head .yk-x::before,html.altay:not(#_):not(#__) body #ek-yapi .yk-head .yk-x::before{content:'‹'!important;font:900 28px/1 Georgia,serif!important;color:#f3d58f!important;margin-top:-4px!important;text-shadow:0 1px 0 #000!important}
+html.altay:not(#_):not(#__) body .ek-ov .ek-mh .ek-x{color:#f3d58f!important;font:900 17px/1 system-ui,sans-serif!important}
+html.altay:not(#_):not(#__) body .ek-ov .yk-head .yk-x:active,html.altay:not(#_):not(#__) body #ek-yapi .yk-head .yk-x:active,html.altay:not(#_):not(#__) body .ek-ov .ek-mh .ek-x:active,
+html.altay:not(#_):not(#__) body .ek-ov .yk-head .yk-info:active,html.altay:not(#_):not(#__) body #ek-yapi .yk-head .yk-info:active{transform:translateY(calc(-50% + 1px))!important;box-shadow:0 0 0 3px rgba(44,8,2,.5),inset 0 3px 6px rgba(0,0,0,.8)!important}
+/* Oba Çağı: çağ resmi madalyonlu tunç plaka (emoji yerine) */
+html.altay:not(#_):not(#__) body .era-chip{position:absolute!important;left:22px!important;top:14px!important;z-index:3;display:flex!important;align-items:center;height:26px;padding:0 12px 0 30px!important;border-radius:3px!important;
+  background:linear-gradient(180deg,#4e2c15,#2b170a)!important;border:1px solid #c99a52!important;box-shadow:inset 0 1px 0 rgba(255,220,160,.22),inset 0 0 0 2px rgba(0,0,0,.28),0 2px 5px rgba(0,0,0,.55)!important;
+  color:#f3d58f!important;font:800 11.5px/1 Nunito,system-ui,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase;text-shadow:0 1px 0 #000;white-space:nowrap}
+html.altay:not(#_):not(#__) body .era-chip i{position:absolute;left:-14px;top:50%;width:38px;height:38px;margin-top:-19px;border-radius:50%;box-sizing:border-box;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 38%,#6a3a1c,#2a1408 76%);border:2px solid #d9aa5e;box-shadow:0 0 0 2px rgba(30,14,4,.6),0 2px 5px rgba(0,0,0,.6)}
+html.altay:not(#_):not(#__) body .era-chip i img{width:86%;height:86%;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+/* 01.12 sayfa başlıkları (Ulak Otağı, Alpler Meclisi, Boylar Meclisi…): aynı kurtlu, ortalı, kabartmalı başlık */
+html.altay:not(#_):not(#__) body .game-page-header{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;padding-left:0!important;padding-right:0!important;
+  background:linear-gradient(180deg,rgba(255,196,150,.13),rgba(255,196,150,0) 45%,rgba(0,0,0,.16)),linear-gradient(180deg,#8f2c18,#5c170b)!important}
+html.altay:not(#_):not(#__) body .game-page-header::before{content:''!important;display:block!important;position:absolute!important;left:4px!important;right:4px!important;top:4px!important;bottom:4px!important;width:auto!important;height:auto!important;margin:0!important;
+  border:1px solid rgba(233,190,110,.5)!important;border-radius:4px!important;background:none!important;box-shadow:inset 0 0 0 1px rgba(40,8,2,.35),0 0 0 1px rgba(40,8,2,.35)!important;opacity:1!important;filter:none!important;transform:none!important;pointer-events:none!important;z-index:0!important}
+html.altay:not(#_):not(#__) body .game-page-header::after{content:''!important;display:block!important;position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:0!important;width:8px!important;height:8px!important;margin:0 0 0 -4px!important;
+  transform:rotate(45deg)!important;background:linear-gradient(135deg,#ffe6a8,#c8902e 60%,#7a4e14)!important;border:1px solid #4a2a0c!important;box-shadow:none!important;opacity:1!important;filter:none!important;pointer-events:none!important;z-index:0!important}
+html.altay:not(#_):not(#__) body .game-page-header .game-page-heading{position:relative!important;z-index:1!important;flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;margin:0!important;padding:0 56px!important;box-sizing:border-box!important;width:100%!important}
+html.altay:not(#_):not(#__) body .game-page-header h2{position:relative!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  margin:0 auto!important;padding:0!important;width:auto!important;max-width:100%!important;flex:none!important;box-sizing:border-box!important;
+  font:800 20px/1.15 Nunito,system-ui,sans-serif!important;letter-spacing:.09em!important;text-transform:uppercase!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+  color:#f7dd9c!important;-webkit-text-stroke:.3px #8a5418;
+  text-shadow:0 -1px 0 rgba(255,246,214,.55),0 1px 0 #a8661f,0 2px 0 #6a370c,0 3px 0 #3e1c05,0 4px 5px rgba(20,4,0,.6)!important}
+html.altay:not(#_):not(#__) body .game-page-header h2::before,html.altay:not(#_):not(#__) body .game-page-header h2::after{content:''!important;display:block!important;position:static!important;flex:none!important;width:46px!important;height:31px!important;margin:0!important;
+  background:url('./assets/img/ui_kurt.webp') center/contain no-repeat!important;filter:drop-shadow(0 2px 1px rgba(30,6,0,.6))!important;opacity:1!important;border:0!important;box-shadow:none!important}
+html.altay:not(#_):not(#__) body .game-page-header h2::after{transform:scaleX(-1)!important}
+html.altay:not(#_):not(#__) body .game-page-header .reference-header-wolf{display:none!important}
+/* 02.12 arayüz: mavi düğmeler kaldırıldı (en fazla 3 vurgu rengi: altın, turkuaz, kehribar). Birincil = altın, ikincil = tunç/deri */
+html.tas.altay:not(#_) body .ek-ov .ek-btn:not(.gold),html.tas.altay:not(#_) body .ek-btn:not(.gold),html.tas.altay:not(#_) body .ek-ov .yk-btn,html.tas.altay:not(#_) body .ek-ov .yk-more,html.tas.altay:not(#_) body .ar-acts .ek-btn:not(.gold),html:not(#_) body #ek-yapi .ya-git{
+  background:linear-gradient(180deg,#7d5129,#5a3716 58%,#3e250d)!important;border:1px solid #c99a52!important;border-radius:9px!important;color:#f8e6bb!important;text-shadow:0 1px 0 #1c0f04!important;
+  box-shadow:inset 0 1px 0 rgba(255,222,160,.28),inset 0 -2px 3px rgba(0,0,0,.35),0 2px 0 #24140a,0 3px 5px rgba(0,0,0,.35)!important}
+html.tas.altay:not(#_) body .ek-ov .ek-btn:not(.gold):active,html.tas.altay:not(#_) body .ek-ov .yk-btn:active,html:not(#_) body #ek-yapi .ya-git:active{transform:translateY(1px);box-shadow:inset 0 3px 6px rgba(0,0,0,.55)!important}
+html.tas.altay:not(#_) body .ek-ov .ek-btn:not(.gold):disabled,html.tas.altay:not(#_) body .ek-ov .yk-btn:disabled{filter:grayscale(.7) brightness(.8)!important;opacity:.75}
+html.tas.altay:not(#_) body .gg-r[data-go]:not(.ok)::after,html.tas.altay:not(#_) body .ed-g[data-go]:not(.ok)::after{background:linear-gradient(180deg,#7d5129,#4a2c10)!important;border:1px solid #c99a52!important;color:#f8e6bb!important;font:800 11px Nunito,system-ui,sans-serif!important;letter-spacing:.06em}
+/* Kaynak Ara'nın büyük "Ara" düğmesi birincil iş: altın */
+html.tas.altay:not(#_) body #ek-findov .ek-fgo .ek-btn{background:linear-gradient(180deg,#ffd77a,#e0a93a 55%,#b67a1c)!important;border:1px solid #8a5a12!important;color:#3a2206!important;text-shadow:0 1px 0 rgba(255,236,190,.6)!important}
+/* 02.12 aynı kurtlu başlık plakası: Alp profili / yoldaş (#pop .ph), Tekrar hoş geldin (#aw h4), Ayarlar (.asg-head) */
+html.altay:not(#_):not(#__) body #pop .pb>.ph,html.altay:not(#_):not(#__) body #aw.aw-koa h4,html.altay:not(#_):not(#__) body #tg .ah-setg .asg-head{
+  position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:54px!important;box-sizing:border-box!important;
+  background:linear-gradient(180deg,rgba(255,196,150,.13),rgba(255,196,150,0) 45%,rgba(0,0,0,.16)),linear-gradient(180deg,#8f2c18,#5c170b)!important;
+  border:0!important;border-bottom:2px solid #c99a52!important;border-radius:0!important;
+  box-shadow:inset 0 0 0 4px #74200f,inset 0 0 0 5px rgba(233,190,110,.55),inset 0 0 0 6px rgba(40,8,2,.35),0 2px 0 #1a0a04,0 5px 10px rgba(0,0,0,.4)!important}
+html.altay:not(#_):not(#__) body #pop .pb>.ph{padding:0 56px!important}
+html.altay:not(#_):not(#__) body #aw.aw-koa h4,html.altay:not(#_):not(#__) body #tg .ah-setg .asg-head{padding:0 56px!important;gap:6px!important;margin-left:0!important;margin-right:0!important}
+html.altay:not(#_):not(#__) body #pop .pb>.ph>b,html.altay:not(#_):not(#__) body #aw.aw-koa h4,html.altay:not(#_):not(#__) body #tg .ah-setg .asg-head{
+  font:800 20px/1.15 Nunito,system-ui,sans-serif!important;letter-spacing:.09em!important;text-transform:uppercase!important;white-space:nowrap!important;
+  color:#f7dd9c!important;-webkit-text-stroke:.3px #8a5418;text-shadow:0 -1px 0 rgba(255,246,214,.55),0 1px 0 #a8661f,0 2px 0 #6a370c,0 3px 0 #3e1c05,0 4px 5px rgba(20,4,0,.6)!important}
+html.altay:not(#_):not(#__) body #pop .pb>.ph>b{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;max-width:100%!important}
+html.altay:not(#_):not(#__) body #pop .pb>.ph>b img{width:26px!important;height:26px!important;flex:none}
+html.altay:not(#_):not(#__) body #pop .pb>.ph>b::before,html.altay:not(#_):not(#__) body #pop .pb>.ph>b::after,
+html.altay:not(#_):not(#__) body #aw.aw-koa h4::before,html.altay:not(#_):not(#__) body #aw.aw-koa h4::after,
+html.altay:not(#_):not(#__) body #tg .ah-setg .asg-head::before,html.altay:not(#_):not(#__) body #tg .ah-setg .asg-head::after{
+  content:''!important;display:block!important;position:static!important;flex:none!important;width:46px!important;height:31px!important;margin:0!important;inset:auto!important;
+  background:url('./assets/img/ui_kurt.webp') center/contain no-repeat!important;filter:drop-shadow(0 2px 1px rgba(30,6,0,.6))!important;opacity:1!important;border:0!important;box-shadow:none!important;transform:none!important}
+html.altay:not(#_):not(#__) body #pop .pb>.ph>b::after,html.altay:not(#_):not(#__) body #aw.aw-koa h4::after,html.altay:not(#_):not(#__) body #tg .ah-setg .asg-head::after{transform:scaleX(-1)!important}
+html.altay:not(#_):not(#__):not(#___):not(#____) body h4.hf1,html.altay:not(#_):not(#__):not(#___):not(#____) body b.hf1,html.altay:not(#_):not(#__):not(#___):not(#____) body .asg-head.hf1{font-size:17px!important;letter-spacing:.06em!important}
+html.altay:not(#_):not(#__):not(#___):not(#____) body h4.hf2,html.altay:not(#_):not(#__):not(#___):not(#____) body b.hf2,html.altay:not(#_):not(#__):not(#___):not(#____) body .asg-head.hf2{font-size:15px!important;letter-spacing:.04em!important}
+html.altay:not(#_):not(#__):not(#___):not(#____) body h4.hf3,html.altay:not(#_):not(#__):not(#___):not(#____) body b.hf3,html.altay:not(#_):not(#__):not(#___):not(#____) body .asg-head.hf3{font-size:14px!important;letter-spacing:.02em!important}
+html.altay:not(#_):not(#__):not(#___):not(#____) body .hf2::before,html.altay:not(#_):not(#__):not(#___):not(#____) body .hf2::after{width:36px!important;height:24px!important}
+html.altay:not(#_):not(#__):not(#___):not(#____) body .hf3::before,html.altay:not(#_):not(#__):not(#___):not(#____) body .hf3::after{width:26px!important;height:18px!important}
+/* yuvalar: profil geri (sol) ve hoş geldin kapat (sağ) */
+html.altay:not(#_):not(#__) body #pop .pb>.ph>button,html.altay:not(#_):not(#__) body #aw.aw-koa h4 .aw-x{
+  position:absolute!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;z-index:2!important;width:38px!important;height:38px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;border:2px solid #d9aa5e!important;font-size:0!important;color:transparent!important;
+  background:radial-gradient(circle at 50% 36%,#62281a,#3a130b 62%,#230904)!important;
+  box-shadow:0 0 0 3px rgba(44,8,2,.5),0 0 0 4px rgba(233,190,110,.28),inset 0 2px 4px rgba(0,0,0,.65),inset 0 -1px 0 rgba(255,200,140,.18)!important}
+html.altay:not(#_):not(#__) body #pop .pb>.ph>button{left:10px!important;right:auto!important}
+html.altay:not(#_):not(#__) body #aw.aw-koa h4 .aw-x{right:10px!important;left:auto!important}
+html.altay:not(#_):not(#__) body #aw.aw-koa h4 .aw-x::before{content:'✕'!important;font:900 17px/1 system-ui,sans-serif!important;color:#f3d58f!important;position:static!important;display:block!important;width:auto!important;height:auto!important;background:none!important;border:0!important;transform:none!important}
+html.altay:not(#_):not(#__) body #aw.aw-koa h4 .aw-x::after{display:none!important}
+/* Ayarlar: düğmeler (açık/kapalı) — topuz her yerde görünür */
+html.altay:not(#_) body .kz-tg{position:relative!important;border-radius:13px!important;padding:0!important;overflow:hidden}
+html.altay:not(#_) body .kz-tg u{position:absolute!important;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#8a7a62;transition:left .2s;box-shadow:0 1px 2px rgba(0,0,0,.6)}
+html.altay:not(#_) body .kz-tg.on{background:linear-gradient(180deg,#5a3c10,#3a260a)!important;border-color:#e9be5c!important}
+html.altay:not(#_) body .kz-tg.on u{left:25px;background:#ffd77a!important}
+/* Araştırma: ✕ solda — dallar sağa kayar (çakışma yok) */
+html.ah-on:not(#_) body #tr .research-branches{width:calc(100% - 52px)!important;margin-left:52px!important;margin-right:0!important;padding-left:0!important;padding-right:6px!important}
+/* kaydırılan sekme şeritleri: sağ kenarda yumuşak geçiş (devamı olduğu belli olsun) */
+html.altay:not(#_) body .mgmt-navigation{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);padding-right:26px!important;scroll-padding-right:26px}
+/* takvim gün kutuları: uzun gün adı (Kurultay) sığsın */
+html.altay:not(#_) body .gt .ge{font-size:9.5px!important;letter-spacing:-.01em!important;padding-left:1px!important;padding-right:1px!important;text-overflow:clip!important}
+/* 02.12 emojiler tunç tonda (hud.js eiText → .ah-em): renkli karikatür görünümü yerine boyalı arayüzle uyumlu kabartma simge */
+html.altay body .ah-em{display:inline-block;font-style:normal;line-height:1;vertical-align:-.08em;filter:sepia(1) saturate(1.55) hue-rotate(-10deg) brightness(1.02) contrast(1.15) drop-shadow(0 1px 0 rgba(0,0,0,.5))}
+/* 02.12 görsellik: bina penceresinde sahne ışığı (sıcak ışık + bina altında zemin gölgesi) */
+html.altay body #ek-yapi .yk-hero{position:relative;background:radial-gradient(ellipse 44% 72% at 50% 56%,rgba(255,198,112,.42),rgba(255,168,80,.14) 46%,rgba(0,0,0,0) 74%),linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,0) 32%,rgba(0,0,0,0) 70%,rgba(0,0,0,.24))!important}
+html.altay body #ek-yapi .yk-hero::before{content:'';position:absolute;left:50%;bottom:7%;width:170px;height:24px;margin-left:-85px;border-radius:50%;background:radial-gradient(closest-side,rgba(24,12,4,.6),rgba(24,12,4,0));pointer-events:none;z-index:0}
+html.altay body #ek-yapi .yk-hero .ya-art{position:relative;z-index:1;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45)) drop-shadow(0 0 14px rgba(255,190,100,.22))}
+/* oba: sol üstten hafif güneş ışığı ve kenarlarda yumuşak gölge (derinlik; sabit, hareketsiz) */
+html.altay body #ek-ao::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:radial-gradient(ellipse 70% 55% at 18% 8%,rgba(255,226,160,.13),rgba(255,226,160,0) 70%),radial-gradient(ellipse 120% 95% at 50% 45%,rgba(0,0,0,0) 62%,rgba(12,16,6,.32) 100%)}
+/* yükseltme bitti: binada tek seferlik altın ışık halkası (sonsuz değil, 1,8 sn) */
+#ek-ao .ao-upfx{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.75) 0,rgba(255,206,110,.45) 30%,rgba(255,190,80,0) 62%);mix-blend-mode:screen;animation:aoUpFx 1.8s ease-out 1 forwards}
+#ek-ao .ao-upfx::after{content:'';position:absolute;inset:18%;border-radius:50%;border:3px solid rgba(255,224,150,.9);box-shadow:0 0 18px rgba(255,210,120,.8);animation:aoUpRing 1.8s ease-out 1 forwards}
+@keyframes aoUpFx{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes aoUpRing{0%{opacity:0;transform:scale(.4)}20%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+/* 02.12 (2): profil tecrübe çubuğu altın (mavi değil); tunç emoji kuralı yerel i{filter} kurallarını ezer */
+html.altay:not(#_) body #pop .ah-hk .hk-bar:not(.en) u{background:linear-gradient(180deg,#ffd77a,#d9a441 55%,#a8741c)!important}
+html.altay:not(#_) body i.ah-em{filter:sepia(1) saturate(1.55) hue-rotate(-10deg) brightness(1.02) contrast(1.15) drop-shadow(0 1px 0 rgba(0,0,0,.5))!important}
+/* 02.12 Alpler Meclisi: alt boşlukta tüm alpler (5 sütun, dokununca seçilir); parça simgesi = alpin kendi portresi */
+html.ah-on:not(#_) body #ek-kh .kh-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;margin:16px 12px 8px!important;padding:10px!important;border-radius:10px;background:rgba(0,0,0,.28);border:1px solid rgba(201,154,82,.4);box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+html.ah-on:not(#_) body #ek-kh .kh-grid .kh-t{padding:3px 2px 4px!important;gap:2px!important;border-radius:9px!important}
+html.ah-on:not(#_) body #ek-kh .kh-grid .kh-p img{width:100%!important;height:auto!important;aspect-ratio:1;object-fit:cover;border-radius:7px}
+html.ah-on:not(#_) body #ek-kh .kh-grid .kh-st{font-size:7.5px!important;letter-spacing:-.5px;line-height:1}
+html.altay:not(#_) body .kh-card .kh-shard{display:inline-flex;width:28px;height:28px;flex:none;border-radius:6px;overflow:hidden;border:1.5px solid #d9aa5e;box-shadow:0 1px 3px rgba(0,0,0,.5);transform:rotate(-6deg)}
+html.altay:not(#_) body .kh-card .kh-shard img{width:100%!important;height:100%!important;object-fit:cover}
+/* sekme şeritleri: kaydırma yerine birkaç satır, kısa ad (hud.js shortTabs → data-s), tam ad dokununca içerikte */
+html.ah-on:not(#_) body .ovp .mgmt-navigation{flex-wrap:wrap!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;padding-right:0!important;gap:6px!important;row-gap:6px!important}
+html.ah-on:not(#_) body .ovp .mgmt-navigation .mgmt-category{flex:1 1 auto!important;width:auto!important;min-width:0!important;height:34px!important;padding:0 10px!important;justify-content:center!important;white-space:nowrap}
+html.ah-on:not(#_) body .ovp .mgmt-navigation .mgmt-category[data-s]>span:not(.mgmt-category-chevron){display:none!important}
+html.ah-on:not(#_) body .ovp .mgmt-navigation .mgmt-category[data-s]::after{content:attr(data-s);font:800 12.5px/1 Nunito,system-ui,sans-serif}
+/* kısa bildirim ekranın ortasında içeriği örtmesin: üst çubuğun hemen altında */
+html.altay:not(#_) body #ah-toast{top:calc(104px + env(safe-area-inset-top))!important;transform:translate(-50%,0)!important}
+/* haritadaki "Gönder" kutusu: daha küçük ve yarı saydam (arkadaki harita görünür) */
+html.altay:not(#_) body #ek-strip.ms-on .ms.ms-idle{min-height:0!important;height:38px!important;padding:3px 9px 3px 5px!important;background:rgba(24,16,8,.72)!important}
+/* 02.12 okunurluk: telefonda 10 px altı kalan yazılar büyütüldü */
+html.altay:not(#_) body #ah-nav#ah-nav>button:not(#ah-world) b{font-size:10.8px!important;letter-spacing:-.01em!important}
+html.altay:not(#_) body .gt .gn,html.altay:not(#_) body .gt .gb,html.altay:not(#_) body .gt .gs{font-size:12px!important}
+html.altay:not(#_) body .gt .gh{font-size:11px!important}
+html.altay:not(#_) body .research-node-name{font-size:10.8px!important}
+html.altay:not(#_) body .research-node small,html.altay:not(#_) body .research-cost small{font-size:11px!important}
+html.altay:not(#_) body .mx em{font-size:11px!important}
+html.altay:not(#_) body .cg{font-size:11.5px!important}
+/* 02.12 ödül/rapor penceresi: zaferde kupanın arkasında sabit altın ışın, ödül kutucuklarında sıcak ışık ve tek seferlik beliriş */
+html.altay:not(#_) body #ek-rep .rp-res{position:relative;isolation:isolate}
+html.altay:not(#_) body #ek-rep .rp-res.w::before{content:'';position:absolute;left:50%;top:-6px;width:150px;height:150px;margin-left:-75px;z-index:-1;pointer-events:none;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,120,.34) 0deg 9deg,rgba(255,214,120,0) 9deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 18%,transparent 68%);mask-image:radial-gradient(circle,#000 18%,transparent 68%);animation:rpIn .5s ease-out 1 both}
+html.altay:not(#_) body #ek-rep .rp-res.w::after{content:'';position:absolute;left:50%;top:6px;width:96px;height:96px;margin-left:-48px;z-index:-1;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(255,224,150,.5),rgba(255,200,100,0) 70%)}
+html.altay:not(#_) body #ek-rep .rp-grid span{border:1px solid rgba(217,170,94,.55)!important;background:radial-gradient(ellipse 70% 55% at 50% 40%,rgba(255,200,110,.2),rgba(255,200,110,0) 75%),linear-gradient(180deg,#3b2614,#24160a)!important;box-shadow:inset 0 1px 0 rgba(255,220,160,.18),0 2px 4px rgba(0,0,0,.45)!important;animation:rpIn .35s ease-out 1 both}
+html.altay:not(#_) body #ek-rep .rp-grid span:nth-child(2){animation-delay:.06s}html.altay:not(#_) body #ek-rep .rp-grid span:nth-child(3){animation-delay:.12s}html.altay:not(#_) body #ek-rep .rp-grid span:nth-child(4){animation-delay:.18s}html.altay:not(#_) body #ek-rep .rp-grid span:nth-child(n+5){animation-delay:.24s}
+html.altay:not(#_) body #ek-rep .rp-grid span b{color:#ffe3a0!important;text-shadow:0 1px 0 #000}
+@keyframes rpIn{0%{opacity:0;transform:scale(.82)}100%{opacity:1;transform:scale(1)}}
+/* bina penceresi: eksik kaynak satırları */
+html body #ek-yapi .ya-miss{margin:6px 12px 0;display:flex;flex-direction:column;gap:4px}
+html body #ek-yapi .ya-miss .ya-ln{background:rgba(200,52,28,.08);border:1px solid rgba(200,52,28,.35);border-radius:8px;padding:4px 8px;min-height:0}
+html body #ek-yapi .ya-miss .ya-ln span{color:#5a2a14;font:700 12.5px Nunito,system-ui,sans-serif}
+html body #ek-yapi .ya-miss .ya-ln span b{color:#c8341c}
+html body #ek-yapi .ya-miss .ya-ln .ya-git{min-height:26px!important;padding:2px 14px!important}
+/* öğretici: işaret edilen yerde altın halka + aşağı bakan ok (tek seferlik zıplama, sonra durur) */
+html.altay:not(#_) body .tuthl{position:relative;outline:3px solid #ffd77a!important;outline-offset:3px;border-radius:10px;box-shadow:0 0 0 6px rgba(255,215,122,.25),0 0 18px rgba(255,215,122,.55)!important;z-index:9000!important}
+html.altay:not(#_) body .tuthl::after{content:'';position:absolute;left:50%;top:-30px;width:0;height:0;margin-left:-11px;border:11px solid transparent;border-top:16px solid #ffd77a;border-bottom:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));pointer-events:none;animation:tutPt .6s ease-out 3}
+html.altay:not(#_) body #ah-world.tuthl::after,html.altay:not(#_) body #pfb.tuthl::after{top:-26px}
+@keyframes tutPt{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+html.altay:not(#_) body #tut{bottom:calc(88px + env(safe-area-inset-bottom))!important;z-index:9200!important}
+html.altay:not(#_) body .ao-pl.tuthl{outline-offset:2px;border-radius:6px}
+#tut-pt{position:fixed;z-index:9100;width:84px;height:84px;margin:-42px 0 0 -42px;pointer-events:none;border-radius:50%;border:3px solid #ffd77a;box-shadow:0 0 0 5px rgba(255,215,122,.22),0 0 18px rgba(255,215,122,.6),inset 0 0 12px rgba(255,215,122,.35)}
+#tut-pt::after{content:'';position:absolute;left:50%;top:-34px;margin-left:-12px;border:12px solid transparent;border-top:18px solid #ffd77a;border-bottom:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));animation:tutPt .6s ease-out 3}
+html.altay:not(#_) body #tut.tut-top{top:calc(112px + env(safe-area-inset-top))!important;bottom:auto!important;z-index:9600!important}
+/* 03.12 tek savaş sonucu şeridi (konfor.js ribbon): üstte, ekranı kapatmaz */
+#ek-loot{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9450;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 20px);box-sizing:border-box;padding:6px 12px;border-radius:11px;
+  background:linear-gradient(180deg,rgba(42,30,16,.96),rgba(24,16,8,.96));border:1px solid #c99a52;box-shadow:0 4px 12px rgba(0,0,0,.55);color:#f1e4c6;font:800 13px/1.2 Nunito,system-ui,sans-serif;white-space:nowrap;animation:rpIn .25s ease-out 1 both}
+#ek-loot[hidden]{display:none}#ek-loot b{color:#ffd77a;font-size:14px}#ek-loot.l b{color:#f08a6a}#ek-loot small{color:#c9b48a;font-weight:700;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+#ek-loot span{display:flex;gap:8px}#ek-loot em{font-style:normal;display:inline-flex;align-items:center;gap:2px;color:#ffe3a0}
+#ek-loot{overflow:hidden}#ek-loot span{overflow:hidden}
+/* eski kısa bildirimler üst kaynak çubuğunu örtmesin */
+html.altay:not(#_) body #tst{top:calc(70px + env(safe-area-inset-top,0px))!important}
+/* 03.12 harita hedef paneli (map-journal): eski turkuaz yerine koyu deri + tunç/altın */
+html.altay:not(#_) body #tm .map-journal{background:linear-gradient(180deg,#2e2012,#1d140a)!important;border-color:#c99a52!important}
+html.altay:not(#_) body #tm .map-journal [data-map-pane],html.altay:not(#_) body #tm .map-journal .map-pane-tabs button{background:linear-gradient(180deg,#7d5129,#5a3716 58%,#3e250d)!important;border:1px solid #c99a52!important;color:#f8e6bb!important;box-shadow:inset 0 1px 0 rgba(255,222,160,.25),0 2px 3px rgba(0,0,0,.4)!important}
+html.altay:not(#_) body #tm .map-journal [data-map-pane].is-active,html.altay:not(#_) body #tm .map-journal [data-map-pane][aria-pressed="true"],html.altay:not(#_) body #tm .map-journal [data-map-pane][aria-selected="true"]{background:linear-gradient(180deg,#ffe39a,#e0a93a 55%,#a86a18)!important;border-color:#8a5a12!important;color:#3a2206!important}
+html.altay:not(#_) body #tm #map-target-panel,html.altay:not(#_) body #tm #mapi{background:rgba(0,0,0,.22)!important;border-color:rgba(201,154,82,.4)!important}
+#ek-loot{left:0!important;right:0!important;margin:0 auto!important;width:max-content!important;transform:none!important}
+html.altay:not(#_) body #tm #map-target-panel>*,html.altay:not(#_) body #tm #mapi>div,html.altay:not(#_) body #tm #mapi .card{background:linear-gradient(180deg,#3a2716,#24170b)!important;border-color:rgba(201,154,82,.45)!important}
+html.altay:not(#_) body #tm .map-journal #ek-jclose,html.altay:not(#_) body #tm .map-journal .map-journal-close{border-color:#c99a52!important;background:radial-gradient(circle at 50% 36%,#62281a,#3a130b 62%,#230904)!important;color:#f3d58f!important}
+/* 03.12 usta sırası: boş yuvada + (yükseltilebilir yapılar) */
+html body #ah-uq .uqf.slot{opacity:1!important;cursor:pointer!important;border:1.5px dashed #d9aa5e!important;background:rgba(40,26,12,.55)!important;justify-content:center!important;padding-top:0!important}
+html body #ah-uq .uqf.slot span,html body #ah-uq .uqf.free span{font:900 26px/1 Nunito,system-ui,sans-serif!important;color:#ffd77a!important;text-shadow:0 1px 2px #000}
+.ah-upk .np-body{display:flex;flex-direction:column;gap:6px;padding:8px 10px 12px!important}
+.upk-r{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:linear-gradient(180deg,#efe2c4,#dcc79e);color:#3a2410;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 4px rgba(0,0,0,.4);cursor:pointer}
+.upk-r.no{filter:saturate(.6);opacity:.85}
+.upk-a{flex:none;width:52px;height:46px;display:flex;align-items:center;justify-content:center;font-size:26px}.upk-a img{width:52px;height:46px;object-fit:contain}
+.upk-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}.upk-t b{font:900 14px/1.15 Nunito,system-ui,sans-serif}.upk-t small{font:800 11.5px/1.2 Nunito,system-ui,sans-serif;color:#6a4a26}
+.upk-t em{font-style:normal;font:800 11.5px/1.2 Nunito,system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:6px}.upk-t em .cr{color:#c8341c!important}.upk-t em .cg{color:#2f6a2a!important}
+html body .ah-upk .upk-go{flex:none;min-width:92px!important;height:36px!important;min-height:0!important;margin:0!important;padding:0 10px!important;border-radius:9px!important;border:1px solid #8a5a12!important;background:linear-gradient(180deg,#ffe39a,#e0a93a 55%,#a86a18)!important;color:#3a2206!important;font:900 13px/1 Nunito,system-ui,sans-serif!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 #4a2c0a!important}
+html body .ah-upk .upk-go.q{background:linear-gradient(180deg,#7d5129,#5a3716 58%,#3e250d)!important;border-color:#c99a52!important;color:#f8e6bb!important}
+html body .ah-upk .upk-go:disabled{filter:grayscale(.8);opacity:.7}
+.upk-none{padding:18px;text-align:center;color:#e9dcc0;font:800 14px Nunito,system-ui,sans-serif}
+html body .ah-upk .yk-card .upk-go{width:auto!important;max-width:120px!important;flex:0 0 auto!important;display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap}
+html body .ah-upk .upk-r{display:flex!important;flex-direction:row!important}
+html body .ah-upk .upk-t{flex:1 1 auto!important;min-width:0!important;width:auto!important}
+html body .ah-upk .upk-t b{color:#3a2410!important}
+/* 03.12 üst plaka: 1. satır 4 kaynak (taşmaz), 2. satır güç + erime yüzdesi; saat ve enerji yalnız haritada (#ah-r2) */
+html.altay:not(#_):not(#__) body #top#top#top{flex-wrap:wrap!important;align-content:flex-start!important;height:auto!important;min-height:70px!important;padding:5px 5px 5px 64px!important;row-gap:4px!important}
+html.altay:not(#_):not(#__) body #top #res{flex:1 1 100%!important;min-width:0!important;gap:4px!important}
+html.altay:not(#_):not(#__) body #top #res .ek-res{flex:1 1 0!important;min-width:0!important;justify-content:flex-start!important;gap:3px!important;padding:0 4px!important}
+html.altay:not(#_):not(#__) body #top #res .ek-res b{font-size:12.5px!important;letter-spacing:-.02em!important;overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;min-width:0}
+html.altay:not(#_):not(#__) body #top #res .ek-res .reference-resource-art{flex:none!important}
+html.altay:not(#_):not(#__) body #top #res .ek-more{flex:0 0 16px!important;width:16px!important;min-width:0!important;justify-content:center!important}
+#ek-topx{flex:1 1 100%;display:flex;align-items:center;gap:6px;height:22px;order:9}
+html body #ek-topx .tx-pw{display:flex!important;align-items:center;gap:4px;height:22px!important;min-height:0!important;width:auto!important;margin:0!important;padding:0 10px 0 4px!important;border-radius:11px!important;
+  background:linear-gradient(180deg,#b8281c,#6b140a)!important;border:1.5px solid #e2a93a!important;box-shadow:0 1px 2px rgba(0,0,0,.5)!important}
+#ek-topx .tx-pw i{width:15px;height:15px;display:block}#ek-topx .tx-pw i svg{width:100%;height:100%;display:block}
+#ek-topx .tx-pw b{font:900 13px/1 Nunito,system-ui,sans-serif;color:#ffe39a;text-shadow:0 1px 1px #000}
+#ek-topx .tx-er{display:flex;align-items:center;gap:4px;height:22px;padding:0 8px 0 3px;border-radius:11px;background:rgba(14,10,6,.75);border:1px solid #8a6a36}
+#ek-topx .tx-er img{width:16px;height:16px;object-fit:contain}#ek-topx .tx-er b{font:900 12.5px/1 Nunito,system-ui,sans-serif;color:#f0c27a}
+#ek-topx .tx-er u{display:block;width:46px;height:6px;border-radius:3px;background:#1a1208;border:1px solid #5a4020;overflow:hidden}#ek-topx .tx-er u i{display:block;height:100%;background:linear-gradient(90deg,#d9772b,#f0c27a)}
+/* avatar plakanın iki satırına ortalanır */
+html.altay:not(#_):not(#__) body #tabs#tabs>#pfb{top:calc(env(safe-area-inset-top) + 13px)!important;width:56px!important;height:56px!important}
+/* haritada: yalnız enerji ve saat, plakanın altında */
+html body .wrap>#ah-r2#ah-r2{top:calc(env(safe-area-inset-top) + 82px)!important}
+html body #ah-r2 .r2-pw,html body #ah-r2 .r2-er{display:none!important}
+html.altay:not(#_) body #tst{top:calc(84px + env(safe-area-inset-top,0px))!important}
+#ek-loot{top:calc(82px + env(safe-area-inset-top))!important}
+html.altay:not(#_):not(#__) body #top #res .ek-res b{font-size:12px!important;letter-spacing:-.035em!important}
+html.altay:not(#_):not(#__) body #top #res .ek-res .reference-resource-art,html.altay:not(#_):not(#__) body #top #res .ek-res .reference-resource-art>span{width:19px!important;height:19px!important;min-width:0!important}
+/* "···" (diğer kaynaklar) 2. satırın sağ ucuna; 4 kaynak kutusu genişler */
+html.altay:not(#_):not(#__) body #top #res .ek-more{position:absolute!important;right:7px!important;bottom:5px!important;top:auto!important;height:22px!important;flex:none!important;width:34px!important;border-radius:11px!important;background:rgba(14,10,6,.75)!important;border:1px solid #8a6a36!important}
+html.altay:not(#_):not(#__) body #top #res .ek-res b{font-size:11.8px!important}
+html.altay:not(#_):not(#__) body #top #res .ek-res{padding:0 3px!important;gap:2px!important}
+html.altay:not(#_) body .wrap>#ah-left#ah-left{top:calc(env(safe-area-inset-top) + 100px)!important}
+/* 03.12 (3): Emek Defteri ödül kademeleri — simgeler tek satır, sayı üstte; profil düğmeleri tek satır */
+html.altay:not(#_) body .ed-tiers .ed-t{display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;padding:6px 4px!important}
+html.altay:not(#_) body .ed-tiers .ed-t>span{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:2px 5px!important;font-size:12px!important;line-height:1.2!important;white-space:nowrap}
+html.altay:not(#_) body .ed-tiers .ed-t>span img.ah-ei,html.altay:not(#_) body .ed-tiers .ed-t>span .ah-em{width:16px;height:16px;font-size:13px}
+html.altay:not(#_) body #pop .row>button[data-pmw],html.altay:not(#_) body #pop .row>button[data-pbest]{white-space:nowrap!important;font-size:12.5px!important}
+/* zemin resimleri (tuvalden çevrilen): tam boy, dokunuşu geçirir, uzun basmada menü açmaz */
+html body img.hm-ground,html body #ek-ao img.ao-ground{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:fill!important;pointer-events:none!important;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;transform:none!important}
+/* 03.12 haritada AVLA (ARA'nın yanında): en yakın ava tek dokunuşla saldırır */
+html body #mapv #ek-hunt{position:absolute!important;left:80px!important;bottom:18px!important;z-index:30;width:58px!important;height:58px!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:50%!important;cursor:pointer;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#3a2206!important;
+  background:radial-gradient(circle at 50% 35%,#ffe39a,#e0a93a 60%,#a86a18)!important;border:2px solid #8a5a12!important;box-shadow:0 0 0 2px #1b130a,0 4px 12px rgba(0,0,0,.6)!important;font:900 9.5px/1 Nunito,system-ui,sans-serif;letter-spacing:.06em}
+html body #mapv #ek-hunt[hidden]{display:none!important}
+html body #mapv #ek-hunt svg{width:24px;height:24px}
+html body #mapv #ek-hunt:active{transform:translateY(2px)}
+html body #mapv #ek-hunt svg{width:24px!important;height:24px!important;background:none!important;position:static!important;border:0!important;z-index:auto!important;display:block!important}
+html body #mapv #ek-hunt svg path{stroke:#3a2206!important;fill:none!important}
+/* 04.12 seri av ×10: AVLA'nın sağ üstünde küçük düğme */
+html body #mapv #ek-hunt10{position:absolute!important;left:132px!important;bottom:30px!important;z-index:30;width:50px!important;height:36px!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:18px!important;display:flex!important;align-items:center;justify-content:center;cursor:pointer;
+  background:linear-gradient(180deg,#8a2a1e,#5a1810)!important;border:2px solid #e3b54f!important;box-shadow:0 0 0 2px #1b130a,0 3px 8px rgba(0,0,0,.55)!important;color:#ffe8c0!important;font:900 15px/1 Nunito,system-ui,sans-serif!important}
+html body #mapv #ek-hunt10[hidden]{display:none!important}
+html body #mapv #ek-hunt10:active{transform:translateY(2px)}
+/* 03.12 araştırma: "Kaynaklar ve kristal işlemleri" Oba düğmesinin altında kalıyordu; açılınca alt menünün üstünde sayfa olarak açılır */
+html.ah-on:not(#_) body #tr .research-utilities summary{padding-right:108px!important;justify-content:flex-start!important;gap:10px!important}
+html.ah-on:not(#_) body #tr .research-utilities summary>span{margin-left:auto}
+html.ah-on:not(#_) body #tr .research-utilities[open]{position:absolute!important;left:0!important;right:0!important;bottom:0!important;max-height:72%!important;overflow:auto!important;z-index:30!important;padding-bottom:44px!important;
+  background:linear-gradient(180deg,#2e2012,#1d140a)!important;border-top:2px solid #c99a52!important;box-shadow:0 -8px 18px rgba(0,0,0,.6)!important}
+html.ah-on:not(#_) body #tr .research-utilities[open] summary{position:sticky;top:0;z-index:1;background:linear-gradient(180deg,#3a2716,#2a1b0c)!important}
+/* süren araştırma şeridi: tek satır, sade */
+html.ah-on:not(#_) body #tr .research-queue{min-height:40px!important;padding:6px 12px!important;gap:8px!important;background:linear-gradient(180deg,#2e2012,#1d140a)!important;border-top:1px solid rgba(201,154,82,.5)!important}
+html.ah-on:not(#_) body #tr .research-queue:not(.is-running){display:none!important}
+html.ah-on:not(#_) body #tr .research-queue button{min-height:30px!important;padding:0 10px!important;font-size:12px!important;white-space:nowrap}
+/* 04.12 yazı boyutları (kullanıcı: "yazı boyutları ayarla", "pencerede en az yazı"): 11 pikselden küçük yazı kalmasın; pencere üst-yazıları (ALPİN HEYBESİ, OBANIN ÇEVRESİ…) kalktı */
+html:not(#_) body .ek-mh>.ek-cap{display:none!important}
+html.ah-on:not(#_) body #ah-nav>button>b{font-size:11.5px!important}
+html.ah-on:not(#_) body #ah-right>button>b,html.ah-on:not(#_) body #ah-act>button>b{font-size:11.5px!important}
+html:not(#_) body #mapv #ek-find>span,html:not(#_) body #mapv #ek-us>small{font-size:10.5px!important}
+html:not(#_) body .research-screen .research-tree-canvas.ah-rtg .research-node>.research-node-name{font-size:11.5px!important;line-height:1.15!important}
+html:not(#_) body .research-screen .research-tree-canvas.ah-rtg .research-node>small{font-size:11px!important}
+html.ah-on:not(#_) body #tr .research-branches button>b{font-size:11.5px!important}
+html.ah-on:not(#_) body #tr .research-requirement{font-size:12px!important}
+html.ah-on:not(#_) body #tr .research-costs .research-cost>small{display:none!important}
+html.ah-on:not(#_) body #tr .research-utilities summary{font-size:12px!important}
+html:not(#_) body .ek-ov.ah-lg .lg-d i b{font-size:10.5px!important}
+html:not(#_) body .ci-modal .ci-tabs>button{font-size:12px!important}
+html:not(#_) body .ci-modal .ci-sec{font-size:11.5px!important}
+html:not(#_) body .ah-gv .oz-ban em small{font-size:11px!important}
+html:not(#_) body #pop .ah-hk .hk-sl>em{font-size:11px!important}
+html:not(#_) body #ek-kz .kz-t>em.kz-rn{font-size:11px!important}
+html:not(#_) body .oz-foot{font-size:12px!important}
+html.ah-on:not(#_) body #tr .ek-prev>span>small{font-size:12px!important}
+/* 04.12 Alp profili (sol üst, kullanıcı: "kare, çerçeveli, öne çıkan"): yuvarlak yerine kare portre, kalın altın çerçeve + köşe perçinleri, iç koyu kenar; seviye rozeti sol alt köşede */
+html.ah-on:not(#_):not(#__) body #tabs#tabs>#pfb#pfb{top:calc(env(safe-area-inset-top) + 10px)!important;left:5px!important;width:58px!important;height:58px!important;min-width:58px!important;max-width:58px!important;min-height:58px!important;max-height:58px!important;padding:4px!important;margin:0!important;border:0!important;border-radius:9px!important;clip-path:none!important;overflow:visible!important;z-index:61!important;
+  background:radial-gradient(circle at 4px 4px,#fff8d8 0 1.7px,#7a4a10 2.3px,transparent 2.8px),radial-gradient(circle at calc(100% - 4px) 4px,#fff8d8 0 1.7px,#7a4a10 2.3px,transparent 2.8px),radial-gradient(circle at 4px calc(100% - 4px),#fff8d8 0 1.7px,#7a4a10 2.3px,transparent 2.8px),radial-gradient(circle at calc(100% - 4px) calc(100% - 4px),#fff8d8 0 1.7px,#7a4a10 2.3px,transparent 2.8px),
+    linear-gradient(145deg,#fff3c4 0%,#e9be5c 20%,#a8701c 50%,#f3d27a 76%,#8a5a12 100%)!important;
+  box-shadow:0 0 0 1.5px #1b130a,0 0 0 3px rgba(233,190,92,.4),0 5px 12px rgba(0,0,0,.7)!important}
+html.ah-on:not(#_):not(#__) body #tabs#tabs>#pfb#pfb img{width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important;max-width:50px!important;max-height:50px!important;border-radius:5px!important;clip-path:none!important;object-fit:cover!important;object-position:50% 10%!important;background:radial-gradient(circle at 50% 30%,#5a4630,#1a120a)!important;box-shadow:none!important;margin:0!important;display:block!important}
+html.ah-on:not(#_):not(#__) body #tabs#tabs>#pfb#pfb::before{content:'';position:absolute;inset:4px;border-radius:5px;box-shadow:inset 0 0 0 1.5px #2a1a0a,inset 0 0 0 2.5px rgba(255,227,154,.25),inset 0 -10px 12px rgba(0,0,0,.3);pointer-events:none;z-index:2}
+html.ah-on:not(#_):not(#__) body #tabs#tabs>#pfb#pfb:active{transform:translateY(1px)}
+html:not(#_) body .wrap>#ah-lvb#ah-lvb{left:0!important;top:calc(env(safe-area-inset-top) + 50px)!important;min-width:22px!important;height:22px!important;border-radius:11px!important;font-size:12px!important;z-index:62!important}
