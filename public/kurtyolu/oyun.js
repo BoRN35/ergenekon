@@ -581,8 +581,13 @@
         var rr = KY.rwVal(st, x.rw);
         return '<div class="dq' + (x.got ? ' got' : '') + '"><div><b>' + x.n + '</b><u><i style="width:' + (x.v / x.need * 100).toFixed(0) + '%"></i></u><small>' + x.v + '/' + x.need + ' · ' + rw(rr) + '</small></div><button type="button" class="big' + (x.done && !x.got ? '' : ' ghost') + '" data-dq="' + x.k + '"' + (x.done && !x.got ? '' : ' disabled') + '>' + (x.got ? 'Alındı' : 'Al') + '</button></div>';
       }).join('') + '</div><button type="button" class="big alt" data-dq="all"' + (all && !ga ? '' : ' disabled') + '>' + (ga ? 'Günlük sandık alındı' : 'Hepsini bitir: günlük sandık · ' + rw(ar)) + '</button>' +
-      '<h3 class="sub">Başarımlar</h3><p class="mut sm">Sınırsız kademe; her kademe tuğ verir.</p><div class="dl">' + KY.achList(st).map(function (a) {
-        return '<div class="dq"><div><b>' + a.n + ' ' + (a.i + 1) + '</b><u><i style="width:' + (a.v / a.need * 100).toFixed(0) + '%"></i></u><small>' + nf(a.v) + '/' + nf(a.need) + ' · +' + a.rw.tug + ' tuğ</small></div><button type="button" class="big' + (a.done ? '' : ' ghost') + '" data-ach="' + a.k + '"' + (a.done ? '' : ' disabled') + '>Al</button></div>';
+      (function () { var wl = KY.weeklies(st), wa = wl.every(function (x) { return x.got; }), wg = st.wk && st.wk.got.all, wd = 7 - ((KY.dayNo() + 3) % 7);
+        return '<h3 class="sub">Haftalık Sefer <small class="mut">' + wd + ' gün</small></h3><div class="dl">' + wl.map(function (x) {
+          return '<div class="dq' + (x.got ? ' got' : '') + '"><div><b>' + x.n + '</b><u><i style="width:' + (x.v / x.need * 100).toFixed(0) + '%"></i></u><small>' + nf(x.v) + '/' + nf(x.need) + ' · +' + x.rw.tug + ' tuğ</small></div><button type="button" class="big' + (x.done && !x.got ? '' : ' ghost') + '" data-wq="' + x.k + '"' + (x.done && !x.got ? '' : ' disabled') + '>' + (x.got ? 'Alındı' : 'Al') + '</button></div>';
+        }).join('') + '</div><button type="button" class="big alt" data-wq="all"' + (wa && !wg ? '' : ' disabled') + '>' + (wg ? 'Haftalık sandık alındı' : 'Hepsini bitir: haftalık sandık · +' + KY.WEEKLY_ALL.tug + ' tuğ') + '</button>'; })() +
+      '<h3 class="sub">Destan görevleri</h3><div class="dl">' + KY.achList(st).sort(function (x, y) { var r = function (a) { return a.done ? 0 : a.d ? 1 : isFinite(a.need) ? 2 : 3; }; return r(x) - r(y); }).map(function (a) {
+        var fin = !isFinite(a.need);
+        return '<div class="dq' + (fin ? ' got' : '') + '"><div><b>' + a.n + (fin ? '' : ' ' + (a.i + 1)) + '</b>' + (a.d && !fin ? '<small class="mut">' + esc(a.d) + '</small>' : '') + (fin ? '<small>Hepsi tamam</small>' : '<u><i style="width:' + (a.v / a.need * 100).toFixed(0) + '%"></i></u><small>' + nf(a.v) + '/' + nf(a.need) + ' · +' + a.rw.tug + ' tuğ</small>') + '</div><button type="button" class="big' + (a.done ? '' : ' ghost') + '" data-ach="' + a.k + '"' + (a.done ? '' : ' disabled') + '>' + (fin ? '✓' : 'Al') + '</button></div>';
       }).join('') + '</div>');
   }
   function istat(k, lv) { var it = KY.IBY[k], v = it.s === 'crit' ? (Math.min(.5, lv * it.v) * 100).toFixed(1) : Math.round(lv * it.v * 100); return it.t + ' +%' + v; }
@@ -730,6 +735,7 @@
     if ((b = t.closest('#q-day'))) { buzz(); questSheet(); return; }
     if ((b = t.closest('[data-qall]')) && !b.disabled) { var ta2 = KY.claimAll(st); if (ta2.n) { buzz([15, 30, 15]); toast(ta2.n + ' ödül: ' + (ta2.tug ? '+' + ta2.tug + ' tuğ ' : '') + (ta2.akce ? '+' + nf(ta2.akce) + ' akçe' : '')); save(); refresh(); questSheet(); } return; }
     if ((b = t.closest('[data-qc]'))) { var q2 = KY.questClaim(st); if (q2) { buzz([15, 30, 15]); save(); refresh(); questSheet(); } return; }
+    if ((b = t.closest('[data-wq]')) && !b.disabled) { var wr = KY.weeklyClaim(st, b.dataset.wq); if (wr) { buzz([15, 30, 15]); toast('+' + wr.tug + ' tuğ'); save(); refresh(); questSheet(); } return; }
     if ((b = t.closest('[data-dq]')) && !b.disabled) { var dr = KY.dailyClaim(st, b.dataset.dq); if (dr) { buzz([15, 30, 15]); toast((dr.tug ? '+' + dr.tug + ' tuğ ' : '') + (dr.akce ? '+' + nf(dr.akce) + ' akçe' : '')); save(); refresh(); questSheet(); } return; }
     if ((b = t.closest('#lootc'))) { buzz(); lootSheet(); return; }
     if ((b = t.closest('#b-help'))) { buzz(); helpSheet(); return; }

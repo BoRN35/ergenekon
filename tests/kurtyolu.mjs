@@ -254,4 +254,14 @@ KY.dailies(dg, T0 + 864e5); assert.equal(KY.dailies(dg, T0 + 864e5).find(x => x.
 { const s = KY.fresh(); s.maxWave = 120; const ks = Object.keys(s.heroes); s.heroes[ks[0]].lv = 137; s.heroes[ks[1]].lv = 49; s.heroes[ks[2]].lv = 50;
   assert.ok(KY.rebirth(s) > 0); assert.equal(s.heroes[ks[0]].lv, 100); assert.equal(s.heroes[ks[1]].lv, 1); assert.equal(s.heroes[ks[2]].lv, 50); assert.equal(s.wave, 1); }
 
+// Haftalık Sefer + katmanlı destan görevleri (4.12)
+{ const s = KY.fresh(); const now = Date.now(); assert.equal(KY.weeklies(s, now).length, KY.WEEKLY.length);
+  for (let i = 0; i < 25; i++) KY.dAdd(s, 'boss', 1); const t0 = s.tug; assert.ok(KY.weeklyClaim(s, 'boss', now)); assert.equal(s.tug - t0, 3); assert.equal(KY.weeklyClaim(s, 'boss', now), null);
+  s.wk.w -= 1; assert.equal(KY.weeklies(s, now).find(x => x.k === 'boss').v, 0, 'yeni hafta sıfırlanır');
+  const a = KY.fresh(); a.team = ['kultigin', 'bamsi', 'korkut', 'mete', 'nene']; for (const k of a.team) a.heroes[k] = { lv: 100, st: 0, kart: 0 };
+  const tm = KY.achList(a).find(x => x.k === 'team'); assert.ok(tm.done && tm.need === 25 && tm.rw.tug === 2);
+  const t1 = a.tug; KY.achClaim(a, 'team'); KY.achClaim(a, 'team'); KY.achClaim(a, 'team'); assert.equal(a.tug - t1, 2 + 3 + 4, 'katmanlı artan tuğ');
+  assert.ok(!KY.achList(a).find(x => x.k === 'team').done, 'Sv 150 henüz değil');
+  const n = KY.normalize(JSON.parse(JSON.stringify(a))); assert.equal(n.ach.team, 3); }
+
 console.log('kurtyolu: tamam');

@@ -419,7 +419,7 @@
   }
   function yurtEnd(st, B) {
     if (B.done !== 1) return { won: false, hk: B.hk };
-    var y = ytState(st); y.left--; dAdd(st, 'yurt', 1);
+    var y = ytState(st); y.left--; dAdd(st, 'yurt', 1); st.yw = (st.yw || 0) + 1;
     var R = rng((Date.now() & 0xffff) + 7), bk = [], r = { won: true, hk: B.hk, akce: Math.floor(goldPerKill(B.wave, bonus(st)) * 40) };
     for (var i = 0; i < 3; i++) bk.push(addBook(st, B.hk, Math.floor(R() * 5)));
     r.books = bk; st.akce = fin(st.akce + r.akce, st.akce);
@@ -668,7 +668,29 @@
   ];
   var DAILY_ALL = { tug: 3 };
   function dCheck(st, now) { var d = dayNo(now); if (!st.dg || st.dg.day !== d) st.dg = { day: d, c: {}, got: {} }; return st.dg; }
-  function dAdd(st, k, n) { if (!n) return; var g = dCheck(st); g.c[k] = (g.c[k] || 0) + n; }
+  function dAdd(st, k, n) { if (!n) return; var g = dCheck(st); g.c[k] = (g.c[k] || 0) + n; var w = wCheck(st); w.c[k] = (w.c[k] || 0) + n; }
+  /* ---------- Haftalık Sefer (4.12): haftada bir yenilenir, büyük tuğ ---------- */
+  var WEEKLY = [
+    { k: 'kill', n: 'Canavar kes', need: 5000, rw: { tug: 3 } },
+    { k: 'boss', n: 'Boss yen', need: 25, rw: { tug: 3 } },
+    { k: 'lv', n: 'Seviye kazandır', need: 300, rw: { tug: 3 } },
+    { k: 'yurt', n: 'Yurt seferi kazan', need: 15, rw: { tug: 4 } },
+    { k: 'sk', n: 'Beceri +1 bas', need: 10, rw: { tug: 4 } },
+    { k: 'zd', n: 'Zindan geç', need: 15, rw: { tug: 3 } },
+    { k: 'ar', n: 'Er Meydanı savaşı', need: 20, rw: { tug: 3 } },
+    { k: 'kule', n: 'Kulede kat çık', need: 5, rw: { tug: 3 } }
+  ];
+  var WEEKLY_ALL = { tug: 12 };
+  function weekNo(now) { return Math.floor((dayNo(now) + 3) / 7); } // pazartesi başlar
+  function wCheck(st, now) { var w = weekNo(now); if (!st.wk || st.wk.w !== w) st.wk = { w: w, c: {}, got: {} }; return st.wk; }
+  function weeklies(st, now) { var g = wCheck(st, now); return WEEKLY.map(function (q) { var v = Math.min(q.need, g.c[q.k] || 0); return { k: q.k, n: q.n, need: q.need, v: v, done: v >= q.need, got: !!g.got[q.k], rw: q.rw }; }); }
+  function weeklyClaim(st, k, now) {
+    var g = wCheck(st, now), L = weeklies(st, now), r;
+    if (k === 'all') { if (g.got.all || !L.every(function (x) { return x.got; })) return null; g.got.all = 1; r = WEEKLY_ALL; }
+    else { var q = L.filter(function (x) { return x.k === k; })[0]; if (!q || !q.done || q.got) return null; g.got[k] = 1; r = q.rw; }
+    st.tug += r.tug; return { tug: r.tug, akce: 0 };
+  }
+  KY.dAdd = dAdd; KY.WEEKLY = WEEKLY; KY.WEEKLY_ALL = WEEKLY_ALL; KY.weekNo = weekNo; KY.weeklies = weeklies; KY.weeklyClaim = weeklyClaim;
   function dailies(st, now) { var g = dCheck(st, now); return DAILY.map(function (q) { var v = Math.min(q.need, g.c[q.k] || 0); return { k: q.k, n: q.n, need: q.need, v: v, done: v >= q.need, got: !!g.got[q.k], rw: q.rw }; }); }
   function dailyClaim(st, k, now) {
     var g = dCheck(st, now), L = dailies(st, now), r;
@@ -787,15 +809,26 @@
     { k: 'arena', n: 'Er Meydanı Yiğidi', v: function (s) { return s.ar ? s.ar.w : 0; }, t: function (i) { return 3 * Math.pow(3, i); } },
     { k: 'kule', n: 'Kule Fatihi', v: function (s) { return s.kule ? s.kule.f - 1 : 0; }, t: function (i) { return 5 + i * 10; } },
     { k: 'pulls', n: 'Kurultay Başı', v: function (s) { return s.pulls; }, t: function (i) { return 10 * Math.pow(3, i); } },
-    { k: 'reb', n: 'Yeniden Doğan', v: function (s) { return s.rebirths || 0; }, t: function (i) { return [1, 3, 6, 10][i] || 10 + (i - 3) * 5; } }
+    { k: 'reb', n: 'Yeniden Doğan', v: function (s) { return s.rebirths || 0; }, t: function (i) { return [1, 3, 6, 10][i] || 10 + (i - 3) * 5; } },
+    // 4.12 katmanlı destan görevleri: her kademe daha çok tuğ (2,3,4,6,9,13,18,26,37,50…)
+    { k: 'team', n: 'Beş Yiğit', d: function (n) { return 'Takımdaki 5 kahramanı Sv ' + n + ' yap'; }, r: 1, v: function (s) { return s.team.length < 5 ? 0 : minTeamLv(s); }, t: function (i) { return i === 0 ? 25 : i === 1 ? 50 : 100 + (i - 2) * 50; } },
+    { k: 'stars', n: 'Yıldızlı Ordu', d: function (n) { return 'Toplam ' + n + ' yıldız'; }, r: 1, v: function (s) { return Object.keys(s.heroes).reduce(function (a, k) { return a + s.heroes[k].st; }, 0); }, t: function (i) { return (i + 1) * (i + 2) / 2; } },
+    { k: 'star5', n: 'Beş Yıldızlı', d: function (n) { return n + ' kahraman 5★'; }, r: 1, v: function (s) { return Object.keys(s.heroes).filter(function (k) { return s.heroes[k].st >= 5; }).length; }, t: function (i) { return i < HEROES.length ? i + 1 : Infinity; } },
+    { k: 'heroes', n: 'Boy Birliği', d: function (n) { return n + ' kahraman topla'; }, r: 1, v: function (s) { return Object.keys(s.heroes).length; }, t: function (i) { return [5, 8, 11, 14, 17, 20, 23, HEROES.length][i] || Infinity; } },
+    { k: 'destan', n: 'Destan Sahibi', d: function (n) { return n + ' destansı kahraman'; }, r: 1, v: function (s) { return Object.keys(s.heroes).filter(function (k) { return HBY[k] && HBY[k].r === 'd'; }).length; }, t: function (i) { var m = HEROES.filter(function (h) { return h.r === 'd'; }).length; return i < m ? i + 1 : Infinity; } },
+    { k: 'skills', n: 'Bilge Usta', d: function (n) { return 'Beceri seviyesi toplamı +' + n; }, r: 1, v: function (s) { var t = 0; Object.keys(s.hs || {}).forEach(function (k) { s.hs[k].l.forEach(function (l) { t += l - 1; }); }); return t; }, t: function (i) { return [5, 15, 30, 50, 80, 120][i] || 120 + (i - 5) * 50; } },
+    { k: 'yurt', n: 'Yurt Koruyucu', d: function (n) { return n + ' yurt seferi kazan'; }, r: 1, v: function (s) { return s.yw || 0; }, t: function (i) { return 5 * Math.pow(2, i); } },
+    { k: 'kut', n: 'Kut Birikimi', d: function (n) { return n + ' Kut topla'; }, r: 1, v: function (s) { return s.kut || 0; }, t: function (i) { return [10, 30, 60, 100, 150][i] || 150 + (i - 4) * 75; } }
   ];
-  function achList(st) { st.ach = st.ach || {}; return ACH.map(function (a) { var i = st.ach[a.k] || 0, need = a.t(i), v = a.v(st); return { k: a.k, n: a.n, i: i, need: need, v: Math.min(v, need), done: v >= need, rw: { tug: 1 + Math.min(i, 5) } }; }); }
+  function achRw(a, i) { return a.r ? Math.min(50, Math.round(2 * Math.pow(1.45, i))) : 1 + Math.min(i, 5); }
+  function achList(st) { st.ach = st.ach || {}; return ACH.map(function (a) { var i = st.ach[a.k] || 0, need = a.t(i), v = a.v(st); return { k: a.k, n: a.n, d: a.d ? a.d(need) : '', i: i, need: need, v: Math.min(v, need), done: v >= need, rw: { tug: achRw(a, i) } }; }); }
   function achClaim(st, k) { var a = achList(st).filter(function (x) { return x.k === k; })[0]; if (!a || !a.done) return null; st.ach[k] = a.i + 1; st.tug += a.rw.tug; return a.rw; }
 
   // Görevler: alınabilir her ödülü tek seferde (rehber zinciri, günlükler, günlük sandık, başarım kademeleri)
   function claimable(st, now) {
     var n = quest(st).done ? 1 : 0; dailies(st, now).forEach(function (x) { if (x.done && !x.got) n++; });
     var g = dCheck(st, now); if (!g.got.all && DAILY.every(function (q) { return g.got[q.k] || (g.c[q.k] || 0) >= q.need; })) n++;
+    weeklies(st, now).forEach(function (x) { if (x.done && !x.got) n++; }); var wg = wCheck(st, now); if (!wg.got.all && WEEKLY.every(function (q) { return wg.got[q.k] || (wg.c[q.k] || 0) >= q.need; })) n++;
     st.ach = st.ach || {}; ACH.forEach(function (a) { var i = st.ach[a.k] || 0, v = a.v(st), g = 0; while (g++ < 100 && v >= a.t(i)) { n++; i++; } }); return n;
   }
   function claimAll(st, now) {
@@ -803,6 +836,7 @@
     while (g++ < 100 && add(questClaim(st))) {}
     DAILY.forEach(function (q) { add(dailyClaim(st, q.k, now)); });
     add(dailyClaim(st, 'all', now));
+    WEEKLY.forEach(function (q) { add(weeklyClaim(st, q.k, now)); }); add(weeklyClaim(st, 'all', now));
     ACH.forEach(function (a) { g = 0; while (g++ < 100 && add(achClaim(st, a.k))) {} });
     return t;
   }

@@ -557,3 +557,7 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 
 ## 4.12.2026 Kurt Yolu: Hazine eşya düşmesi yarıya
 - `P.drop` .4→.2 (canavar %20), Kervan %2,5, Boss %3,75, Büyük Boss %5. Sim 1s 60, 1g 310, 1h 650.
+
+## 4.12.2026 Kurt Yolu: Haftalık Sefer + katmanlı destan görevleri
+- `WEEKLY` (8 görev, 3–4 tuğ, hepsi bitince +12), `st.wk={w,c,got}`, pazartesi yenilenir; `dAdd` günlük ve haftalık sayacı birlikte artırır.
+- `ACH`a 8 yeni katmanlı görev (r:1 → tuğ 2,3,4,6,9,13,18,26,37,50): Beş Yiğit (takım Sv 25/50/100/150…), Yıldızlı Ordu, Beş Yıldızlı, Boy Birliği, Destan Sahibi, Bilge Usta, Yurt Koruyucu (`st.yw`), Kut Birikimi. Görevler penceresi: alınabilir olanlar üstte.

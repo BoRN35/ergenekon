@@ -265,3 +265,4 @@ body { background: radial-gradient(120% 60% at 50% 0%, #1d2133 0%, #14161f 55%, 
 .hsk b .kn { display: inline; margin-left: 2px; }
 .hsk .kb { min-width: 70px; padding: 4px 5px; font-size: 13px; } .hsk .kb span { display: flex; align-items: center; justify-content: center; gap: 2px; }
 .hd2 ~ .stats { grid-template-columns: repeat(4, 1fr); }
+.dq small.mut { display: block; font-size: 11.5px; margin-top: 1px; }
