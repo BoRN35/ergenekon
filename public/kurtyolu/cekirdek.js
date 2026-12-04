@@ -609,7 +609,7 @@
   }
 
   /* ---------- Yeniden Doğuş (prestij) ----------
-     Clicker Heroes'taki yükselme gibi: dalga ve kahraman seviyeleri sıfırlanır, kalıcı Kut kazanılır.
+     dalga sıfırlanır, kahraman seviyesi 50'nin katına iner (50, 100…), kalıcı Kut kazanılır.
      Her Kut tüm güce ve akçeye +%5. Eşyalar, yıldızlar, kartlar, tuğ ve rekor kalır. Dalga 60'tan sonra açılır. */
   // w = gerçekten TAMAMLANAN en yüksek dalga (rekor = maxWave − 1; maxWave sıradaki açık dalgadır). İlk doğuş Dalga 60 bitince açılır.
   function kutFor(w) { return w < 60 ? 0 : Math.floor(Math.pow((w - 40) / 10, P.kutE)); }
@@ -617,7 +617,7 @@
   function rebirth(st) {
     var g = kutGain(st); if (g <= 0) return 0;
     st.kut = (st.kut || 0) + g; st.rebirths = (st.rebirths || 0) + 1; st.wave = 1; st.akce = 30; st.auto = true;
-    Object.keys(st.heroes).forEach(function (k) { st.heroes[k].lv = 1; });
+    Object.keys(st.heroes).forEach(function (k) { var h = st.heroes[k]; h.lv = Math.max(1, Math.floor(h.lv / 50) * 50); }); // 50'de bir sabitlenir (kullanıcı 4.12)
     if (st.ar) st.ar.opp = null;
     return g;
   }

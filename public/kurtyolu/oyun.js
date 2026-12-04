@@ -290,7 +290,7 @@
   function fadeLater(d, ms) { return setTimeout(function () { d.classList.add('out'); setTimeout(function () { d.remove(); }, 400); }, ms); }
   function feed(h, ms) {
     var f = $('feed'), d = D.createElement('div'); d.innerHTML = h; f.insertBefore(d, f.firstChild);
-    while (f.children.length > 5) f.lastChild.remove();
+    while (f.children.length > 3) f.lastChild.remove();
     d.__to = fadeLater(d, ms || 2600); return d;
   }
   function effSpd() {
@@ -447,11 +447,11 @@
     }).join('');
     sheet(head +
       '<div class="stats"><span><small>Seviye</small><b>' + o.lv + '</b></span><span><small>Can</small><b>' + nf(s.hp) + '</b></span><span><small>Saldırı</small><b>' + nf(s.atk) + '</b></span><span><small>Savunma</small><b>' + nf(s.def) + '</b></span><span><small>Güç</small><b>' + nf(KY.power(s)) + '</b></span></div>' +
-      '<p class="mut sm">Kut eşiği (' + RA.n + '): her 25 seviyede güç ×' + String(RA.mile).replace('.', ',') + '. Sıradaki: Sv ' + (Math.floor(o.lv / 25) + 1) * 25 + '. Yıldız: güç +%30, beceriler +%10 her yıldızda.</p>' +
+      '<p class="mut sm">Kut eşiği ×' + String(RA.mile).replace('.', ',') + ' · sıradaki Sv ' + (Math.floor(o.lv / 25) + 1) * 25 + ' · yıldız: güç +%30, beceri +%10</p>' +
       '<div class="row2"><button type="button" class="big" data-hl="' + k + '"' + (st.akce >= c ? '' : ' disabled') + '>Seviye atla · <i class="ic-akce"></i>' + nf(c) + '</button>' +
       '<button type="button" class="big alt" data-hs="' + k + '"' + (KY.canStar(st, k) ? '' : ' disabled') + '>' + (o.st >= 5 ? 'En yüksek yıldız' : '★ Yıldız · kart ' + o.kart + '/' + need) + '</button></div>' +
       '<button type="button" class="big ' + (inT ? 'ghost' : 'alt') + '" data-ht="' + k + '"' + (!inT && st.team.length >= 5 ? ' disabled' : '') + '>' + (inT ? 'Takımdan çıkar' : (st.team.length >= 5 ? 'Takım dolu (5)' : 'Takıma al')) + '</button>' +
-      '<h3 class="sub">Beceriler</h3><p class="mut sm">Her +1 için o beceriye özel 1 kitap ve akçe. Seviye sınırı yok. Akçe, kahramanın seviyesi yükseldikçe ucuzlar. Kitaplar canavarlardan nadir düşer; Meydan › Yurt’ta ' + esc(h.u) + ' haritası günde kitap verir.</p><div class="hsks">' + sk + '</div>', k);
+      '<h3 class="sub">Beceriler</h3><p class="mut sm">+1 = 1 kitap + akçe · kitap: canavar, Yurt › ' + esc(h.u) + '</p><div class="hsks">' + sk + '</div>', k);
   }
 
 
@@ -465,14 +465,14 @@
       var val = it.s === 'crit' ? '+%' + (Math.min(.5, x.lv * it.v) * 100).toFixed(1) : '+%' + Math.round(x.lv * it.v * 100);
       return '<div class="it" data-it="' + it.k + '"><span class="ii">' + isvg(it.k, 36) + '</span><div><b>' + it.n + ' <em>Sv ' + x.lv + '</em></b><small>' + it.t + ' <span class="gold">' + val + '</span></small><u><i style="width:' + Math.min(100, x.pt / need * 100).toFixed(0) + '%"></i></u><small class="mut">' + x.pt + '/' + need + ' yığın</small></div></div>';
     }).join('');
-    setT($('v-haz'), '<div class="vh"><h2>Hazine</h2><span>Leşten düşen eşyalar üst üste biner. Her seviye kalıcı güç verir, sınırı yok.</span></div><p class="qual"><span class="q0">Sıradan 1</span><span class="q1">Nadir 4</span><span class="q2">Destansı 15</span> yığın</p><h3 class="sub">Takımlar</h3>' + setsHtml() + '<h3 class="sub">Eşyalar</h3><p class="mut sm">Eşyaya dokun: ne işe yarar, nereden düşer.</p><div class="items">' + rows + '</div>' + rates());
+    setT($('v-haz'), '<div class="vh"><h2>Hazine</h2><span>Aynı eşyalar birleşir, seviye atlar.</span></div><p class="qual"><span class="q0">Sıradan 1</span><span class="q1">Nadir 4</span><span class="q2">Destansı 15</span> yığın</p><h3 class="sub">Takımlar</h3>' + setsHtml() + '<h3 class="sub">Eşyalar</h3><div class="items">' + rows + '</div>' + rates());
   }
 
   function setsHtml() {
     return '<div class="sets">' + KY.SETS.map(function (S) {
       var L = KY.setLv(st, S), mn = KY.setMin(st, S), nx = (L + 1) * 5;
-      return '<div class="set' + (L ? ' on' : '') + '"><div class="sh"><b>' + S.n + '</b><em>' + (L ? 'Sv ' + L : 'kapalı') + '</em></div><div class="si">' + S.it.map(function (k) { var x = st.items[k], lv = x ? x.lv : 0; return '<span class="' + (lv >= nx ? 'ok' : '') + '">' + isvg(k, 26) + '<small>' + lv + '/' + nx + '</small></span>'; }).join('') + '</div><small>' + S.t + ' (her takım seviyesi)' + (L ? ' · şimdi ×' + L : '') + '</small></div>';
-    }).join('') + '</div><p class="mut sm">Takımdaki her eşya Sv 5 olunca takım açılır; her 5 seviyede takım bir seviye daha atlar.</p>';
+      return '<div class="set' + (L ? ' on' : '') + '"><div class="sh"><b>' + S.n + '</b><em>' + (L ? 'Sv ' + L : 'kapalı') + '</em></div><div class="si">' + S.it.map(function (k) { var x = st.items[k], lv = x ? x.lv : 0; return '<span class="' + (lv >= nx ? 'ok' : '') + '">' + isvg(k, 26) + '<small>' + lv + '/' + nx + '</small></span>'; }).join('') + '</div><small>' + S.t + '' + (L ? ' · şimdi ×' + L : '') + '</small></div>';
+    }).join('') + '</div><p class="mut sm">Her eşya Sv 5 olunca takım açılır.</p>';
   }
   function itemSheet(k) {
     var it = KY.IBY[k], x = st.items[k] || { lv: 0, pt: 0 }, need = KY.itemNeed(x.lv), sets = KY.SETS.filter(function (S) { return S.it.indexOf(k) >= 0; });
@@ -505,7 +505,7 @@
   function yurtHtml() {
     var y = KY.ytState(st), w = KY.yurtWave(st), own = KY.HEROES.filter(function (h) { return st.heroes[h.k]; });
     own.sort(function (a, b) { var ta = st.team.indexOf(a.k) >= 0, tb = st.team.indexOf(b.k) >= 0; return ta !== tb ? (ta ? -1 : 1) : 0; });
-    return '<div class="vh"><h2>Yurtlar</h2><span>Her kahramanın kendi haritası. 10 canavarı yen: o kahramanın becerilerine 3 rastgele kitap, akçe, %15 şansla kartı. Kahraman takımdaysa yurt bereketi: +%30 güç. Günde ' + KY.YURT_DAILY + ' sefer, birikmez; yalnız kazanınca harcanır. Güç: Dalga ' + w + '.</span></div>' +
+    return '<div class="vh"><h2>Yurtlar</h2><span>10 canavar · 3 kitap · Dalga ' + w + ' gücü</span></div>' +
       '<p class="gold c">Bugün kalan: ' + y.left + '/' + KY.YURT_DAILY + '</p><div class="yl">' + own.map(function (h) {
         var inT = st.team.indexOf(h.k) >= 0;
         return '<div class="zd">' + hpic(h.k, 50) + '<div><b>' + esc(h.u) + '</b><small>' + esc(h.n) + ' · ' + THN[{ on: 'kis', ak: 'bozkir', ok: 'orman', kam: 'dag' }[h.ro]] + (inT ? ' · <span class="gold">bereket</span>' : '') + '</small></div><button type="button" class="big" data-yurt="' + h.k + '"' + (y.left > 0 ? '' : ' disabled') + '>Gir</button></div>';
@@ -514,12 +514,12 @@
   function kuleHtml() {
     var f = (st.kule && st.kule.f) || 1, p = KY.kulePrize(st, f), rows = '';
     for (var i = f + 3; i >= Math.max(1, f - 2); i--) { var pp = KY.kulePrize(st, i); rows += '<div class="kf' + (i < f ? ' done' : i === f ? ' cur' : '') + '"><b>Kat ' + i + '</b><small>Dalga ' + KY.kuleWave(i) + ' gücü</small><em>' + (i < f ? '✓' : '<i class="ic-akce"></i>' + nf(pp.akce) + (pp.tug ? ' · ' + pp.tug + ' tuğ' : '') + (pp.epic ? ' · ' + pp.epic + ' destansı' : '')) + '</em></div>'; }
-    return '<div class="vh"><h2>Demir Dağ Kulesi</h2><span>Sonsuz kat. Her kat bir kez ödül verir; hak sınırsız. Her 5. kat boss, her 10. kat destansı eşya.</span></div><div class="kule">' + rows + '</div>' +
+    return '<div class="vh"><h2>Demir Dağ Kulesi</h2><span>Sınırsız hak · 10. katlarda destansı</span></div><div class="kule">' + rows + '</div>' +
       '<button type="button" class="big" data-kule>Kat ' + f + '’e saldır</button><p class="mut sm c">Rekorun: Kat ' + (f - 1) + '</p>';
   }
   function zdHtml() {
     var w = KY.zdWave(st);
-    return '<div class="vh"><h2>Zindanlar</h2><span>Ganimet çiftliği. Her zindana günde ' + KY.ZD_KEYS + ' anahtar, birikmez; yalnız kazanınca harcanır. Güç: Dalga ' + w + ' boss’u.</span></div>' +
+    return '<div class="vh"><h2>Zindanlar</h2><span>Günde ' + KY.ZD_KEYS + ' anahtar · Dalga ' + w + ' gücü</span></div>' +
       KY.ZINDAN.map(function (z) {
         var l = KY.zdLeft(st, z.k);
         return '<div class="zd"><span class="pic foe" style="width:54px;height:54px"><img src="' + imgSrc(z.img) + '" alt=""></span><div><b>' + z.n + '</b><small>' + z.d + '</small>' + (z.k === 'esya' ? '<select id="zset">' + KY.SETS.map(function (S) { return '<option value="' + S.k + '">' + S.n + '</option>'; }).join('') + '</select>' : '') + '</div><button type="button" class="big" data-zd="' + z.k + '"' + (l > 0 ? '' : ' disabled') + '>' + l + '/' + KY.ZD_KEYS + '</button></div>';
@@ -527,7 +527,7 @@
   }
   function ebHtml() {
     var e = KY.ebState(st), bs = KY.ebBoss(), nx = KY.EB_TIERS[e.got], d = 7 - (KY.dayNo() % 7);
-    return '<div class="vh"><h2>Haftalık Etkinlik</h2><span>Dünya Boss’u ölmez; 30 saniyede vurabildiğin kadar vur. Toplam hasar ödül kademelerini açar. Günde ' + KY.EB_DAILY + ' saldırı, birikmez.</span></div>' +
+    return '<div class="vh"><h2>Haftalık Etkinlik</h2><span>30 sn vur · toplam hasar ödül açar</span></div>' +
       '<div class="ebx"><span class="pic foe" style="width:84px;height:84px"><img src="' + imgSrc(bs.img) + '" alt=""></span><div><b>' + bs.n + '</b><small>Bitişe ' + d + ' gün</small><small>En iyi vuruş: ' + nf(e.best) + '</small></div></div>' +
       '<div class="ebt"><u><i style="width:' + (nx ? Math.min(100, e.tot / (e.base * nx) * 100) : 100).toFixed(0) + '%"></i></u><small>Toplam ' + nf(e.tot) + (nx ? ' / ' + nf(e.base * nx) + ' · sıradaki: +' + KY.ebPrize(e.got).tug + ' tuğ, ' + KY.ebPrize(e.got).epic + ' destansı' : ' · bütün kademeler açıldı') + '</small><small class="mut">Kademe ' + e.got + '/' + KY.EB_TIERS.length + '</small></div>' +
       '<button type="button" class="big" data-eb' + (e.left > 0 ? '' : ' disabled') + '>Saldır · ' + e.left + '/' + KY.EB_DAILY + '</button>';
@@ -538,11 +538,11 @@
       return '<div class="op"><div class="opt"><b>' + esc(o.n) + '</b><small>' + pt(o.pts) + ' puan · Güç ' + nf(o.pow) + '</small></div><div class="opp">' + o.heroes.map(function (x) { return hpic(x.k, 34); }).join('') + '</div>' +
         '<button type="button" class="big' + (o.pow > KY.teamPower(st) * 1.05 ? ' ghost' : '') + '" data-ar="' + i + '"' + (ar.left > 0 ? '' : ' disabled') + '>Savaş</button></div>';
     }).join('');
-    setT($('v-mey'), tabs + '<div class="vh"><h2>Er Meydanı</h2><span>Rakipler bilgisayarın kurduğu gölge boylardır (gerçek oyuncu değil). Takımın kendiliğinden dövüşür.</span></div>' +
-      '<div class="rank"><div><small>Sıran</small><b>' + KY.TIERS[ti].n + '</b><small>' + pt(ar.pts) + ' puan' + (nx ? ' · ' + nx.n + ': ' + pt(nx.p) : '') + '</small></div><div><small>Bugünkü hak</small><b>' + ar.left + '/' + KY.AR_DAILY + '</b><small>Her gün yenilenir, birikmez</small></div></div>' +
+    setT($('v-mey'), tabs + '<div class="vh"><h2>Er Meydanı</h2><span>Rakipler gölge boylardır.</span></div>' +
+      '<div class="rank"><div><small>Sıran</small><b>' + KY.TIERS[ti].n + '</b><small>' + pt(ar.pts) + ' puan' + (nx ? ' · ' + nx.n + ': ' + pt(nx.p) : '') + '</small></div><div><small>Bugünkü hak</small><b>' + ar.left + '/' + KY.AR_DAILY + '</b><small>günlük</small></div></div>' +
       '<button type="button" class="big alt" data-arc' + (ar.claimed === d ? ' disabled' : '') + '>' + (ar.claimed === d ? 'Günlük ödül alındı' : 'Günlük ödül · +' + dr.tug + ' tuğ · <i class="ic-akce"></i>' + nf(dr.akce)) + '</button>' +
       '<div class="ops">' + opp + '</div><button type="button" class="big ghost" data-arr>Rakipleri yenile</button>' +
-      '<p class="mut sm c">Sezon ' + KY.AR_SEASON + ' gün; bitmesine ' + sd + ' gün. Sezon sonu: sıraya göre ' + KY.arSeasonPrize(0).tug + '–' + KY.arSeasonPrize(KY.TIERS.length - 1).tug + ' tuğ. Kazanma ' + ar.w + ' · Kaybetme ' + ar.l + '</p>');
+      '<p class="mut sm c">Sezon sonuna ' + sd + ' gün · ödül ' + KY.arSeasonPrize(0).tug + '–' + KY.arSeasonPrize(KY.TIERS.length - 1).tug + ' tuğ · ' + ar.w + 'G ' + ar.l + 'M</p>');
   }
   function startMode(nb) { if (!nb) return; buzz([10, 30, 10]); save(); closeSheet(); B = nb; gap = 0; spdT = 0; layout(B); go('akin'); }
   function AR_LEFT_DAYS() { var d = KY.dayNo(); return KY.AR_SEASON - (d % KY.AR_SEASON); }
@@ -555,18 +555,18 @@
   var lastSum = null;
   function renderKur() {
     var res = lastSum ? '<div class="sumres">' + lastSum.map(function (r) { var h = KY.HBY[r.k]; return '<span class="sr r' + h.r + '">' + hpic(r.k, 58) + '<small>' + (r.isNew ? 'Yeni!' : r.kart ? '+1 kart' : '<i class="ic-akce"></i>' + nf(r.akce)) + '</small></span>'; }).join('') + '</div>' : '';
-    setT($('v-kur'), '<div class="vh"><h2>Kurultay</h2><span>Boylar toplanır, kahramanlar sancağa gelir.</span></div>' +
-      '<div class="kur"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>' + nf(st.tug) + ' tuğ</b><small>Tuğ: her 5. dalgada 1, her boss dalgasında 3 (ilk geçişte)</small></div>' +
+    setT($('v-kur'), '<div class="vh"><h2>Kurultay</h2></div>' +
+      '<div class="kur"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>' + nf(st.tug) + ' tuğ</b><small>Dalga ve bosslardan gelir</small></div>' +
       '<div class="row2"><button type="button" class="big alt" data-sum="1"' + (st.tug >= 1 ? '' : ' disabled') + '>1 çağrı · 1 tuğ</button><button type="button" class="big" data-sum="10"' + (st.tug >= 10 ? '' : ' disabled') + '>10 çağrı · 10 tuğ</button></div>' +
-      '<p class="mut c">Destansı %' + Math.round(KY.P.dRate * 100) + ' · Seçkin %' + Math.round(KY.P.sRate * 100) + ' · Nadir %' + Math.round(KY.P.nRate * 100) + ' · Yiğit %' + Math.round((1 - KY.P.dRate - KY.P.sRate - KY.P.nRate) * 100) + '<br>' + (KY.P.pity - st.pity) + ' çağrı içinde kesin destansı' + (st.first10 ? '' : ' · İlk 10’luk çağrıda kesin destansı') + '</p>' + res + reborn());
+      '<p class="mut sm c">Destansı %' + Math.round(KY.P.dRate * 100) + ' · Seçkin %' + Math.round(KY.P.sRate * 100) + ' · Nadir %' + Math.round(KY.P.nRate * 100) + ' · Yiğit %' + Math.round((1 - KY.P.dRate - KY.P.sRate - KY.P.nRate) * 100) + '<br>' + (KY.P.pity - st.pity) + ' çağrıda kesin destansı' + '</p>' + res + reborn());
   }
   function reborn() {
     var g = KY.kutGain(st), kv = Math.round(KY.P.kutV * 100);
     return '<h3 class="sub">Yeniden Doğuş</h3><div class="kut"><div><b>' + (st.kut || 0) + ' Kut</b><small>Tüm güç ve akçe +%' + (st.kut || 0) * kv + '</small></div>' +
-      '<p class="mut sm">Dalga 1’e ve kahraman seviyelerine dönersin. Eşyalar, yıldızlar, kartlar, tuğ ve rekor kalır. Her Kut +%' + kv + ' kalıcı güç. Dalga 60’tan sonra açılır; ne kadar ileri gidersen o kadar Kut.</p>' +
+      '<p class="mut sm">Dalga 1’e dönersin. Kahramanlar 50’nin katında kalır (Sv 137 → 100). Her Kut +%' + kv + ' güç.</p>' +
       '<button type="button" class="big alt" data-reb' + (g > 0 ? '' : ' disabled') + '>' + (g > 0 ? 'Yeniden doğ · +' + g + ' Kut' : 'Kut için rekoru ilerlet (şimdi ' + (st.maxWave - 1) + ')') + '</button></div>' +
-      '<h3 class="sub">Sen yokken</h3><p class="mut sm">En fazla ' + KY.offCap(st) / 3600 + ' saat. Gerçek savaşla hesaplanır. Akın: kazandıkça ilerler, yenilince bir geri çekilip orada toplar. Çiftlik: bulunduğun dalgada güvenle toplar.</p><div class="row2"><button type="button" class="big' + (st.offMode === 'ciftlik' ? ' ghost' : '') + '" data-off="akin">Akın</button><button type="button" class="big' + (st.offMode === 'ciftlik' ? '' : ' ghost') + '" data-off="ciftlik">Çiftlik</button></div>' +
-      '<h3 class="sub">Kayıt</h3><p class="mut sm">' + (CL.ok ? 'Bulut kaydı açık: oyunun hesabına bağlı, her 30 saniyede kaydedilir.' : 'Oyunun bu cihazda kaydediliyor.') + '</p><button type="button" class="big ghost" data-kod>Kayıt kodu (taşı / yedekle)</button>';
+      '<h3 class="sub">Sen yokken</h3><p class="mut sm">En fazla ' + KY.offCap(st) / 3600 + ' saat · Akın ilerler, Çiftlik yerinde toplar.</p><div class="row2"><button type="button" class="big' + (st.offMode === 'ciftlik' ? ' ghost' : '') + '" data-off="akin">Akın</button><button type="button" class="big' + (st.offMode === 'ciftlik' ? '' : ' ghost') + '" data-off="ciftlik">Çiftlik</button></div>' +
+      '<h3 class="sub">Kayıt</h3><p class="mut sm">' + (CL.ok ? 'Bulut kaydı açık.' : 'Bu cihazda kayıtlı.') + '</p><button type="button" class="big ghost" data-kod>Kayıt kodu (taşı / yedekle)</button>';
   }
 
   /* ---------- görevler, ganimet, yardım pencereleri ---------- */
@@ -576,7 +576,7 @@
     var cn = KY.claimable(st);
     sheet('<h2>Görevler</h2><button type="button" class="big" data-qall' + (cn ? '' : ' disabled') + '>' + (cn ? 'Tümünü al · ' + cn + ' ödül' : 'Alınacak ödül yok') + '</button><div class="qcard' + (q.done ? ' done' : '') + '"><small>Rehber görevi ' + (q.i + 1) + '</small><b>' + esc(q.n) + '</b><p class="mut">' + esc(q.h) + '</p><u><i style="width:' + (q.v / q.need * 100).toFixed(0) + '%"></i></u><small>' + nf(q.v) + '/' + nf(q.need) + ' · Ödül ' + rw(r) + '</small>' +
       (q.done ? '<button type="button" class="big" data-qc>Ödülü al</button>' : '<button type="button" class="big alt" data-go="' + q.go + '">Git</button>') + '</div>' +
-      '<h3 class="sub">Günlük görevler</h3><p class="mut sm">Her gün yenilenir, birikmez.</p><div class="dl">' + dl.map(function (x) {
+      '<h3 class="sub">Günlük görevler</h3><div class="dl">' + dl.map(function (x) {
         var rr = KY.rwVal(st, x.rw);
         return '<div class="dq' + (x.got ? ' got' : '') + '"><div><b>' + x.n + '</b><u><i style="width:' + (x.v / x.need * 100).toFixed(0) + '%"></i></u><small>' + x.v + '/' + x.need + ' · ' + rw(rr) + '</small></div><button type="button" class="big' + (x.done && !x.got ? '' : ' ghost') + '" data-dq="' + x.k + '"' + (x.done && !x.got ? '' : ' disabled') + '>' + (x.got ? 'Alındı' : 'Al') + '</button></div>';
       }).join('') + '</div><button type="button" class="big alt" data-dq="all"' + (all && !ga ? '' : ' disabled') + '>' + (ga ? 'Günlük sandık alındı' : 'Hepsini bitir: günlük sandık · ' + rw(ar)) + '</button>' +
@@ -592,7 +592,7 @@
       return '<button type="button" class="lgr q' + d.q + '" data-lg="' + d.k + '"><span class="ii">' + isvg(d.k, 30) + '</span><span><b>' + KY.IBY[d.k].n + '</b><small><i class="q' + d.q + 't">' + QN[d.q] + ' · +' + d.p + ' yığın</i> · ' + esc(d.src || '') + '</small></span><span class="r"><b>Sv ' + x.lv + '</b><small>' + istat(d.k, x.lv) + '</small><u><i style="width:' + Math.min(100, x.pt / need * 100).toFixed(0) + '%"></i></u></span></button>';
     }).join('') + '</div>' : '';
     sheet('<h2>Bu oturumun ganimeti</h2><div class="away"><div><b>' + nf(SES.n) + '</b><small>eşya düştü</small></div><div><b><i class="ic-akce"></i>' + nf(SES.akce) + '</b><small>akçe</small></div></div>' + log + (ks.length ? '<h3 class="sub">Toplam (eşya başına)</h3>' : '') +
-      (ks.length ? '<div class="items">' + ks.map(function (k) { var o = SES.by[k], x = st.items[k]; return '<div class="it" data-it="' + k + '"><span class="ii">' + isvg(k, 32) + '</span><div><b>' + KY.IBY[k].n + ' <em>Sv ' + (x ? x.lv : 0) + '</em></b><small>' + [0, 1, 2].filter(function (q) { return o[q]; }).map(function (q) { return '<span class="q' + q + 't">' + o[q] + ' ' + QN[q].toLowerCase() + '</span>'; }).join(' · ') + '</small></div></div>'; }).join('') + '</div>' : '<p class="mut">Henüz eşya düşmedi. Canavarlar %' + Math.round(KY.P.drop * 100) + ' şansla eşya bırakır.</p>') +
+      (ks.length ? '<div class="items">' + ks.map(function (k) { var o = SES.by[k], x = st.items[k]; return '<div class="it" data-it="' + k + '"><span class="ii">' + isvg(k, 32) + '</span><div><b>' + KY.IBY[k].n + ' <em>Sv ' + (x ? x.lv : 0) + '</em></b><small>' + [0, 1, 2].filter(function (q) { return o[q]; }).map(function (q) { return '<span class="q' + q + 't">' + o[q] + ' ' + QN[q].toLowerCase() + '</span>'; }).join(' · ') + '</small></div></div>'; }).join('') + '</div>' : '<p class="mut">Henüz eşya yok.</p>') +
       '<button type="button" class="big" data-go="haz">Hazine’ye git</button>');
   }
   function helpSheet() {
@@ -636,13 +636,13 @@
         '<button type="button" class="kb" data-bk="' + s.k + '"' + (ok ? '' : ' disabled') + '>' + (lv ? 'Kitap bas' : 'Öğren') + '</button></div>';
     }).join('');
     var bag = y.bag.slice().sort(function (a, c) { return KY.biScore(c) - KY.biScore(a); });
-    var bagH = bag.length ? bag.map(function (it) { var cur = y.eq[it.s], better = !cur || KY.biScore(it) > KY.biScore(cur); return biCell(it).replace('class="bslot', 'class="bslot' + (better ? ' up' : '')); }).join('') : '<p class="mut sm">Çanta boş. Canavarlar eşya düşürür; bosslar daha iyisini.</p>';
+    var bagH = bag.length ? bag.map(function (it) { var cur = y.eq[it.s], better = !cur || KY.biScore(it) > KY.biScore(cur); return biCell(it).replace('class="bslot', 'class="bslot' + (better ? ' up' : '')); }).join('') : '<p class="mut sm">Çanta boş.</p>';
     setT($('v-bey'), '<div class="bhd"><button type="button" class="bp" data-bprof>' + beyPic(84) + '</button><div><h2>' + esc(y.n) + ' <small class="rk">' + rk.n + '</small></h2>' +
       '<p class="mut sm">Saldırı ' + nf(KY.beyAtk(st)) + ' · Güç ' + nf(KY.beyPower(st)) + (rk.next ? ' · Ün ' + rk.p + '/' + rk.next : ' · Ün ' + rk.p) + '</p>' +
       '<p class="sm"><img class="ii" src="' + imgSrc('ikon_demir') + '" alt="">' + nf(y.demir) + ' erime puanı · ' + ssvg('kitap', 16) + ' ' + Object.keys(y.kit).reduce(function (a, k) { return a + y.kit[k]; }, 0) + ' kitap</p></div></div>' +
       '<div class="bgrid">' + eq + '</div>' + (aus ? '<div class="baura">' + aus + '</div>' : '') +
-      '<p class="mut sm">Bey her savaşta sancak olarak durur: hedef alınmaz, kendi vurur, becerilerini kullanır. Eşyaları takıma güç verir.</p>' +
-      '<h3>Beceriler</h3><div class="bsks">' + sk + '</div><p class="mut sm">Kitaplar yalnız bosslardan nadir düşer (Büyük Boss ve Dünya Boss’u daha cömert).</p>' +
+      '' +
+      '<h3>Beceriler</h3><div class="bsks">' + sk + '</div>' +
       '<h3>Çanta <small class="mut">' + y.bag.length + '/' + KY.BAG + '</small></h3>' +
       '<div class="row2"><button type="button" class="big ghost sm2" data-bauto>' + (y.autoEq ? '✓ Daha iyisini otomatik kuşan' : 'Otomatik kuşanma kapalı') + '</button><button type="button" class="big ghost sm2" data-bsa' + (bag.some(function (x) { return x.q <= 2; }) ? '' : ' disabled') + '>Basit · Sağlam · Nadir’i erit</button></div>' +
       '<div class="bbag">' + bagH + '</div>');
@@ -655,7 +655,7 @@
     sheet('<div class="hd"><span class="bslot big1 q' + it.q + '"><img src="' + imgSrc(S.img) + '" alt="">' + (it.up ? '<em>+' + it.up + '</em>' : '') + '</span><div><h2 style="color:' + BQC[it.q] + '">' + biName(it) + (it.up ? ' +' + it.up : '') + '</h2><p class="mut">' + (on ? 'Kuşanılı' : 'Çantada') + '</p>' +
       '<p>Bey saldırısı <b>+' + nf(KY.biAtk(it, st)) + '</b></p><p>' + auraTxt(it) + '</p></div></div>' + cmp +
       '<button type="button" class="big" data-bup="' + it.id + '"' + (can ? '' : ' disabled') + '>+' + (it.up + 1) + ' bas · <img class="ii" src="' + imgSrc('ikon_demir') + '" alt="">' + nf(c.demir) + ' erime puanı</button>' +
-      '<p class="mut sm">Erime puanı eşya eriterek kasılır (iyi nitelik daha çok verir). Artı her zaman tutar. Her artı saldırıya +%' + Math.round(KY.P.beyUp * 100) + ', takım gücüne +%10 (eşyanın kendi değerinden) ekler.</p>' +
+      '<p class="mut sm">Erime puanı eşya eriterek gelir · her artı +%' + Math.round(KY.P.beyUp * 100) + ' saldırı</p>' +
       (on ? '' : '<div class="row2"><button type="button" class="big alt" data-beq="' + it.id + '">Kuşan</button><button type="button" class="big ghost" data-bsell="' + it.id + '">Erit · +' + KY.biSalv(it) + ' puan</button></div>'), 'bi' + id);
   }
   function beyProfSheet() {
@@ -663,7 +663,7 @@
     sheet('<h2>Bey profili</h2><label class="mut sm" for="bn">Adı</label><input id="bn" class="kin" maxlength="16" value="' + esc(y.n) + '"><p class="mut sm">Görünüm</p><div class="bports">' +
       KY.BPORT.map(function (k) { return '<button type="button" class="bport' + (y.img === k ? ' on' : '') + '" data-bport="' + k + '"><span class="pic full"><img src="' + imgSrc(k) + '" alt=""></span></button>'; }).join('') +
       '</div><div class="stats"><span><small>Ün</small><b>' + KY.beyRank(st).n + '</b></span><span><small>Eşya</small><b>' + nf(y.got) + '</b></span><span><small>Eritilen</small><b>' + nf(y.sal) + '</b></span><span><small>Beceri</small><b>' + KY.BSK.reduce(function (a, s) { return a + (y.sk[s.k] || 0); }, 0) + '</b></span><span><small>Saldırı</small><b>' + nf(KY.beyAtk(st)) + '</b></span></div>' +
-      '<p class="mut sm">Ün: kuşanılan eşyaların niteliği, artıları ve beceri seviyeleri. Er → Alp → Batur → Tarhan → Yabgu → Kağan.</p><button type="button" class="big" data-bsave>Kaydet</button>');
+      '<p class="mut sm">Er → Alp → Batur → Tarhan → Yabgu → Kağan</p><button type="button" class="big" data-bsave>Kaydet</button>');
   }
   function beyFeed(L) {
     L.bey.forEach(function (it) { if (!it.eqd && it.q >= 2) beyNew++; if (it.q >= 2 || it.eqd) feed('<span class="up q' + (it.q >= 4 ? 2 : it.q >= 2 ? 1 : 0) + '"><img src="' + imgSrc(KY.BSBY[it.s].img) + '" alt="" style="width:22px;height:22px"><b style="color:' + BQC[it.q] + '">' + biName(it) + '</b><small>' + (it.eqd ? 'Bey kuşandı' : 'Bey çantası') + '</small></span>', it.q >= 2 ? 3500 : 2600); });

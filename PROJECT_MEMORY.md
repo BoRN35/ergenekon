@@ -535,3 +535,8 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 - Kitaplar/kartlar canavardan nadir düşer (`P.hbFoe` .0015, kart `P.cFoe` .003; boss/büyük boss daha çok). Sahip olunmayan kahraman kartı `st.parca`'ya gider, `RAR.need` dolunca katılır.
 - Meydan › Yurt: her kahramanın kendi haritası (rolüne göre kış/bozkır/orman/dağ), 10 canavar, günde 3 sefer (`YURT_DAILY`), kazanınca 3 rastgele kitap + akçe + %15 kart.
 - Denge: `P.foe` 1.095→1.105 (sim 1s 57, 1g 170, 1h 310).
+
+## 4.12.2026 Kurt Yolu: doğuşta 50'lik sabitleme, kısa yazılar, görünüm cilası
+- `rebirth`: kahraman seviyesi 1'e değil 50'nin katına iner (137→100, 49→1). Sim: 1s 57, 1g 177, 1h 320.
+- Uzun açıklama metinleri tek satıra indirildi (Yurt, Kule, Zindan, Etkinlik, Er Meydanı, Hazine, Kurultay, Bey, kahraman becerileri).
+- stil.css sonuna cila: yumuşak panel gradyanları ve gölgeler, başlıklarda altın çizgi, seçili alt menüde altın çizgi, sekmeler tek satır; savaş akışı en fazla 3 kısa çip.

@@ -115,11 +115,11 @@ KY.arenaTick(ar, D0 + 864e5); assert.equal(ar.ar.left, 5); KY.arenaTick(ar, D0 +
 const c1 = KY.arenaClaim(ar, D0 + 3 * 864e5); assert.ok(c1 && c1.tug >= 1); assert.equal(KY.arenaClaim(ar, D0 + 3 * 864e5), null);
 ar.ar.pts = 1900; const tg = ar.tug; const sr = KY.arenaTick(ar, D0 + 20 * 864e5); assert.ok(sr && sr.prize.tug >= 5); assert.equal(ar.tug - tg, sr.prize.tug); assert.equal(ar.ar.pts, 1450);
 
-// Yeniden Doğuş: dalga 60'tan önce yok; sonra Kut verir, eşya/yıldız/rekor kalır, seviye sıfırlanır
+// Yeniden Doğuş: dalga 60'tan önce yok; sonra Kut verir, eşya/yıldız/rekor kalır, seviye 50'nin katına iner
 const rb = KY.fresh(); rb.maxWave = 50; assert.equal(KY.kutGain(rb), 0); assert.equal(KY.rebirth(rb), 0);
 rb.maxWave = 120; rb.wave = 118; rb.heroes.kultigin.lv = 90; rb.heroes.kultigin.st = 2; KY.addItem(rb, 'kilic', 50);
-const p0 = KY.power(KY.heroStats(rb, 'kultigin', null, { lv: 1, st: 2 })); const gain = KY.rebirth(rb);
-assert.ok(gain > 0); assert.equal(rb.kut, gain); assert.equal(rb.wave, 1); assert.equal(rb.maxWave, 120); assert.equal(rb.heroes.kultigin.lv, 1); assert.equal(rb.heroes.kultigin.st, 2); assert.ok(rb.items.kilic.lv > 0);
+const p0 = KY.power(KY.heroStats(rb, 'kultigin', null, { lv: 50, st: 2 })); const gain = KY.rebirth(rb);
+assert.ok(gain > 0); assert.equal(rb.kut, gain); assert.equal(rb.wave, 1); assert.equal(rb.maxWave, 120); assert.equal(rb.heroes.kultigin.lv, 50); assert.equal(rb.heroes.kultigin.st, 2); assert.ok(rb.items.kilic.lv > 0);
 assert.ok(KY.power(KY.heroStats(rb, 'kultigin')) > p0, 'Kut gücü artırır'); assert.equal(KY.kutGain(rb), 0, 'aynı rekorla tekrar Kut yok');
 // seviye eşiği
 assert.equal(KY.mileMul(24), 1); assert.equal(KY.mileMul(25), KY.P.mile);
@@ -247,5 +247,9 @@ KY.dailies(dg, T0 + 864e5); assert.equal(KY.dailies(dg, T0 + 864e5).find(x => x.
   const n2 = KY.normalize(JSON.parse(JSON.stringify(Object.assign(KY.fresh(), { hs: { mete: { l: [3, 'x', 1, 1, 1], b: [1, 0, 0, 0, -5] } }, parca: { tomris: 4 } }))));
   assert.ok(n2.hs.mete.l[0] === 3 && n2.hs.mete.l[1] >= 1 && n2.hs.mete.b[4] >= 0 && n2.parca.tomris === 4);
 }
+
+// yeniden doğuş: kahraman seviyesi 50'nin katında sabitlenir (kullanıcı 4.12)
+{ const s = KY.fresh(); s.maxWave = 120; const ks = Object.keys(s.heroes); s.heroes[ks[0]].lv = 137; s.heroes[ks[1]].lv = 49; s.heroes[ks[2]].lv = 50;
+  assert.ok(KY.rebirth(s) > 0); assert.equal(s.heroes[ks[0]].lv, 100); assert.equal(s.heroes[ks[1]].lv, 1); assert.equal(s.heroes[ks[2]].lv, 50); assert.equal(s.wave, 1); }
 
 console.log('kurtyolu: tamam');
