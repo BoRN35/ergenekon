@@ -575,3 +575,6 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 - `beyGain`: otomatik kuşanma açıkken daha iyisi takılır, eskisi ve daha zayıf yeni gelen otomatik erir (`it.mg`/`it.melt`); kapalıysa çantaya.
 - Alt menüde Hazine yerine **Etkinlik** (`v-etk`, `renderEtk`): Görevler (eski görev penceresi artık sayfa: `questHtml`), Bölümler, Dünya Boss (Meydan’dan taşındı). Hazine sol üst sandıktan (`#lootc` → `go(haz)`), düşen eşyalar oraya uçar.
 - Destan Bölümleri (`BOLUM`, `st.bol.g`): 12 bölüm × 10 aşama, güç `bolWave(g)=6+5,5g`; her aşama bir kez: akçe + 1 malzeme; 5. aşama +2 tuğ + kahraman kitabı; 10. aşama (boss) +5 tuğ, 2 Gök Taşı, kart, Bey kitabı. Hak sınırsız.
+
+## 6.12.2026 Kurt Yolu: Bölümler hardcore
+- `bolWave(g)=15+8g` (önce 6+5,5g; son aşama dalga 975), bölüm canavarları can ×2,5 (`P.bolHp`), saldırı ×1,6 (`P.bolAtk`), savunma ×1,5. Ölçüm: dalga 86 yapan takım aşama 8, dalga 206 → 23, dalga 391 → 46.

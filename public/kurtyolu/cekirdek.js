@@ -799,11 +799,13 @@
   var BOLUM = ['Ergenekon’dan Çıkış', 'Oğuz Kağan', 'Alp Er Tunga', 'Göktürk Yazıtları', 'Ötüken', 'Dede Korkut', 'Manas', 'Köroğlu', 'Altay Dağları', 'Tanrı Dağı', 'Bozkurt Yolu', 'Gök Tengri'];
   var BOL_TH = ['dag', 'bozkir', 'kis', 'orman'];
   function bolState(st) { if (!st.bol || typeof st.bol !== 'object') st.bol = { g: 1 }; st.bol.g = Math.max(1, Math.min(BOLUM.length * 10 + 1, Math.floor(+st.bol.g || 1))); return st.bol; }
-  function bolWave(g) { return Math.round(6 + g * 5.5); }
+  function bolWave(g) { return Math.round(15 + g * 8); } // 6.12 hardcore: önce 6+5,5g
+  P.bolHp = 2.5; P.bolAtk = 1.6; // bölüm canavarları dalgadakinden çok daha sert
   function bolPrize(st, g) { var w = bolWave(g), s = (g - 1) % 10 + 1; return { akce: Math.floor(goldPerKill(w) * 20), mat: s === 10 ? 'tas' : g % 2 ? 'tuy' : 'pos', tug: s === 10 ? 5 : s === 5 ? 2 : 0, book: s === 5 || s === 10, card: s === 10, tas: s === 10 ? 2 : 0, bk: s === 10 }; }
   function bolBattle(st) {
     var b = bolState(st), g = b.g; if (g > BOLUM.length * 10) return null; var w = bolWave(g), R = rng(g * 7331 + 5), c = Math.floor((g - 1) / 10);
-    return challengeBattle(st, waveFoes(w, R, g % 10 === 0), 45, { mode: 'bol', g: g, wave: w, theme: BOL_TH[c % 4], seed: g * 7331 + 5 });
+    var fs = waveFoes(w, R, g % 10 === 0); fs.forEach(function (f) { f.hp *= P.bolHp; f.atk *= P.bolAtk; f.def *= 1.5; });
+    return challengeBattle(st, fs, 45, { mode: 'bol', g: g, wave: w, theme: BOL_TH[c % 4], seed: g * 7331 + 5 });
   }
   function bolEnd(st, B) {
     if (B.done !== 1) return { won: false, g: B.g };
