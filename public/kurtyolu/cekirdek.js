@@ -80,7 +80,7 @@
     var b = { atk: 0, def: 0, hp: 0, gold: 0, okAtk: 0, akAtk: 0, onHp: 0, heal: 0, crit: 0, energy: 0, speed: 0, loot: 0, mat: 0, rtime: 0 };
     ITEMS.forEach(function (it) { var x = st.items[it.k]; if (x) b[it.s] += x.lv * it.v; });
     SETS.forEach(function (S) { var L = setLv(st, S); if (L) S.b.forEach(function (x) { b[x[0]] += x[1] * L; }); });
-    b.bsk = 0; beyAura(st, b); ktBonus(st, b);
+    b.bsk = 0; beyAura(st, b); ktBonus(st, b); eserBonus(st, b);
     b.crit = Math.min(.5, b.crit); b.speed = Math.min(1, b.speed);
     b.kut = 1 + (st.kut || 0) * P.kutV; b.gold = (1 + b.gold) * b.kut - 1;
     return b;
@@ -122,7 +122,7 @@
     if (!st.hs || typeof st.hs !== 'object') st.hs = {};
     Object.keys(st.hs).forEach(function (k) { var x = st.hs[k]; if (!x || !Array.isArray(x.l) || !Array.isArray(x.b)) { delete st.hs[k]; return; } for (var i = 0; i < 5; i++) { x.l[i] = Math.max(1, Math.floor(fin(x.l[i], 1))); x.b[i] = Math.max(0, Math.floor(fin(x.b[i], 0))); } });
     if (!st.parca || typeof st.parca !== 'object') st.parca = {};
-    bolState(st); matState(st); var kt = ktState(st); Object.keys(kt.lv).forEach(function (k) { if (!KTN[k]) return; kt.lv[k] = Math.max(0, Math.min(P.ktMax, Math.floor(+kt.lv[k] || 0))); }); if (kt.q && (!KTN[kt.q.k] || !isFinite(kt.q.end))) kt.q = null;
+    bolState(st); matState(st); esState(st); var kt = ktState(st); Object.keys(kt.lv).forEach(function (k) { if (!KTN[k]) return; kt.lv[k] = Math.max(0, Math.min(P.ktMax, Math.floor(+kt.lv[k] || 0))); }); if (kt.q && (!KTN[kt.q.k] || !isFinite(kt.q.end))) kt.q = null;
     sane(st);
     return st;
   }
@@ -881,6 +881,236 @@
     while (e.got < EB_TIERS.length && e.tot >= e.base * EB_TIERS[e.got]) { var p = ebPrize(e.got); st.tug += p.tug; rndItems(st, R, p.epic, [0, 0, 1]); if (R() < .3) { p.kit = rollBook(R); st.bey.kit[p.kit] = (st.bey.kit[p.kit] || 0) + 1; } got.push(p); e.got++; }
     return { dmg: dmg, tot: e.tot, got: got };
   }
+
+  /* ---------- ETKİNLİKLER (6.12): Yedi Gün Toyu, Harami Baskını, Av Mevsimi, Bilge Sınavı, Kurgan Kazısı, Ulak Seferleri, Kımız Şöleni ----------
+     Hiçbir hak birikmez (günlük/haftalık yenilenir). Para yok; ödüller emekle. Bize özgü: Bilge Sınavı (Türk tarihi/mitolojisi), Kurgan Kazısı + Kurgan Müzesi (eserler kalıcı küçük bonus). */
+  function gpkNow(st) { return goldPerKill(Math.max(1, (st.maxWave || 1) - 1)); }
+  function rMat(R) { var x = R(); return x < .45 ? 'tuy' : x < .9 ? 'pos' : 'tas'; }
+  function shuf(a, R) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // ortak ödül: a (akçe çarpanı) · tug · mat {k:n} · matN (rastgele malzeme) · book (kahraman kitabı) · card · bk (Bey kitabı)
+  function giveRw(st, rw, R) {
+    var r = { akce: 0, tug: 0, mat: {}, books: [], cards: [], bk: [] }, m = matState(st), i, k;
+    if (rw.a) { r.akce = Math.floor(gpkNow(st) * rw.a); st.akce = fin(st.akce + r.akce, st.akce); }
+    if (rw.tug) { r.tug = rw.tug; st.tug += rw.tug; }
+    if (rw.mat) Object.keys(rw.mat).forEach(function (x) { m[x] += rw.mat[x]; r.mat[x] = (r.mat[x] || 0) + rw.mat[x]; });
+    for (i = 0; i < (rw.matN || 0); i++) { k = rMat(R); m[k]++; r.mat[k] = (r.mat[k] || 0) + 1; }
+    for (i = 0; i < (rw.book || 0); i++) if (ownedKeys(st).length) r.books.push(rollBookFor(st, R));
+    for (i = 0; i < (rw.card || 0); i++) r.cards.push(rollCard(st, R));
+    for (i = 0; i < (rw.bk || 0); i++) { k = rollBook(R); st.bey.kit[k] = (st.bey.kit[k] || 0) + 1; r.bk.push(k); }
+    return r;
+  }
+  function seedOf(s) { return s || (Date.now() & 0x7fffffff); }
+
+  // 1) Yedi Gün Toyu: her yeni gün bir sofra; kaçan gün birikmez, sıra kaldığı yerden sürer
+  var TOY = [{ a: 300 }, { tug: 2 }, { book: 2 }, { mat: { tas: 2 } }, { card: 2 }, { a: 600, tug: 2 }, { card: 3, tug: 3, bk: 1 }];
+  function toyState(st) { var t = st.toy; if (!t || typeof t !== 'object') t = st.toy = { i: 0, d: -1, c: 0 }; t.i = Math.max(0, Math.min(6, Math.floor(+t.i || 0))); return t; }
+  function toyCan(st, now) { return dayNo(now) > toyState(st).d; }
+  function toyClaim(st, now, seed) {
+    var t = toyState(st), d = dayNo(now); if (d <= t.d) return null;
+    var i = t.i, r = giveRw(st, TOY[i], rng(seedOf(seed))); r.day = i; t.d = d; t.i = (i + 1) % 7; if (!t.i) t.c = (t.c || 0) + 1; return r;
+  }
+
+  // 2) Harami Baskını: kervanı haramilere karşı savun. 40 sn içinde dalga dalga gelirler, her dalga daha sert. Günde 3 hak.
+  var HR_DAILY = 3, HR_LIM = 40;
+  function hrState(st, now) { var d = dayNo(now), o = st.hr; if (!o || typeof o !== 'object' || o.day !== d) st.hr = { day: d, left: HR_DAILY, best: (o && o.best) || 0, clr: 0 }; return st.hr; }
+  function hrWave(st) { return Math.max(3, (st.maxWave || 1) - 8); }
+  function hrFoes(st, hw, R) { return waveFoes(hrWave(st) + hw * 3, R, false).map(function (f) { f.n = 'Harami'; return f; }); }
+  function hrBattle(st, seed) {
+    var h = hrState(st); if (h.left <= 0) return null; h.left--;
+    var s = seedOf(seed), R = rng(s);
+    return challengeBattle(st, hrFoes(st, 0, R), HR_LIM, { mode: 'hr', hw: 0, kl: 0, wave: hrWave(st), theme: 'bozkir', seed: s });
+  }
+  // dalga temizlenince arayüz çağırır: ölüleri kaldır, yenisini getir (süre sürer)
+  function hrNext(B) {
+    if (B.mode !== 'hr' || B.done !== 1 || B.t >= B.lim) return false;
+    B.kl += B.u.filter(function (u) { return u.side === 1 && !u.alive; }).length; B.hw++;
+    B.u = B.u.filter(function (u) { return u.side === 0 || u.alive; });
+    var fs = waveFoes(B.wave + B.hw * 3, B.R, false);
+    fs.forEach(function (f, i) { f.n = 'Harami'; B.u.push(unit(1, f, { slot: i, front: ROLE[f.ro].front }, B.R)); });
+    B.done = 0; return true;
+  }
+  function hrEnd(st, B) {
+    var h = hrState(st), kills = (B.kl || 0) + B.u.filter(function (u) { return u.side === 1 && !u.alive; }).length, waves = (B.hw || 0) + (B.done === 1 ? 1 : 0);
+    var rw = { a: 12 * kills + 40 * waves, matN: Math.floor(waves / 2) }, first = waves >= 3 && !h.clr; if (first) { rw.tug = 1; h.clr = 1; }
+    var r = giveRw(st, rw, B.R); r.kills = kills; r.waves = waves; r.rec = waves > h.best; h.best = Math.max(h.best, waves); dAdd(st, 'hr', 1); return r;
+  }
+
+  // 3) Av Mevsimi: haftalık puan yolu. Puanlar haftanın işlerinden gelir; 10 kademe.
+  var AV_PTS = { kill: .01, boss: 4, yurt: 8, bol: 8, zd: 5, kule: 8, eb: 6, ar: 4, hr: 6, sk: 3, kt: 10, kz: 2, bs: 3 };
+  var AV_T = [40, 100, 180, 280, 400, 550, 720, 920, 1150, 1400];
+  var AV_RW = [{ a: 150 }, { matN: 2 }, { tug: 2 }, { book: 1 }, { a: 400 }, { tug: 3 }, { card: 2 }, { matN: 4, tug: 2 }, { book: 2, bk: 1 }, { tug: 5, card: 3 }];
+  function avState(st, now) { var w = weekNo(now); if (!st.av || typeof st.av !== 'object' || st.av.w !== w) st.av = { w: w, got: 0 }; return st.av; }
+  function avPts(st, now) { var c = wCheck(st, now).c, p = 0; Object.keys(AV_PTS).forEach(function (k) { p += (c[k] || 0) * AV_PTS[k]; }); return Math.floor(p); }
+  function avReady(st, now) { var a = avState(st, now), p = avPts(st, now), n = 0; for (var i = a.got; i < AV_T.length; i++) if (p >= AV_T[i]) n++; return n; }
+  function avClaim(st, now, seed) {
+    var a = avState(st, now), p = avPts(st, now), R = rng(seedOf(seed)), out = [];
+    while (a.got < AV_T.length && p >= AV_T[a.got]) { var r = giveRw(st, AV_RW[a.got], R); r.i = a.got; out.push(r); a.got++; }
+    return out.length ? out : null;
+  }
+
+  // 4) Bilge Sınavı: günde 3 soru, Türk tarihi ve mitolojisi. Her doğru akçe; üçü de doğruysa tuğ + malzeme.
+  var BILGE = [
+    ['Ergenekon’dan nasıl çıkıldı?', ['Demir dağ eritilerek', 'Deniz aşılarak', 'Tünel kazılarak'], 'Demirci, körüklerle demir dağı eritti; yolu Bozkurt gösterdi.'],
+    ['Ergenekon’dan çıkışta yol gösteren kimdi?', ['Bozkurt', 'Ak kartal', 'Ak geyik'], 'Gök Börü (Bozkurt) Türklerin kılavuzudur.'],
+    ['Orhun Yazıtları bugün hangi ülkededir?', ['Moğolistan', 'Kazakistan', 'Türkiye'], 'Orhun Vadisi, Moğolistan’dadır.'],
+    ['Orhun Yazıtlarını ilk kim okudu?', ['Vilhelm Thomsen', 'Kaşgarlı Mahmud', 'Ziya Gökalp'], 'Danimarkalı bilgin Thomsen 1893’te çözdü.'],
+    ['Kültigin, Bilge Kağan’ın nesidir?', ['Kardeşi', 'Oğlu', 'Babası'], 'Kültigin, Bilge Kağan’ın küçük kardeşidir.'],
+    ['Bilge Kağan’ın bilge veziri kimdir?', ['Tonyukuk', 'Kürşad', 'Bumin'], 'Tonyukuk üç kağana danışmanlık etti.'],
+    ['Göktürk Devleti’ni kim kurdu?', ['Bumin Kağan', 'Mete Han', 'Attila'], 'Bumin Kağan, 552’de Göktürk Devleti’ni kurdu.'],
+    ['Mete Han hangi devletin hükümdarıdır?', ['Asya Hun', 'Göktürk', 'Uygur'], 'Mete Han, Asya Hun Devleti’nin hükümdarıdır.'],
+    ['Mete Han’ın kurduğu ordu düzeni hangisi?', ['Onlu sistem', 'Tımar sistemi', 'Lonca'], 'Onluk, yüzlük, binlik, tümen.'],
+    ['Attila hangi devletin hükümdarıdır?', ['Avrupa Hun', 'Asya Hun', 'Avar'], 'Attila, Avrupa Hunlarının hükümdarıdır.'],
+    ['Tomris Hatun hangi halkın kraliçesidir?', ['Massagetler', 'Hititler', 'Sümerler'], 'Saka boyu Massagetlerin kraliçesidir.'],
+    ['Tomris Hatun hangi kralı yendi?', ['Pers kralı Kiros', 'İskender', 'Sezar'], 'Pers kralı Kiros’u yendi.'],
+    ['Kürşad kaç yiğitle baskın yaptı?', ['Kırk', 'Yedi', 'Yüz'], 'Kırk yiğitle Çin sarayına baskın yaptı (639).'],
+    ['Alp Er Tunga’yı İranlılar hangi adla anar?', ['Afrasyab', 'Rüstem', 'Keyhüsrev'], 'Şehname’de Afrasyab adıyla geçer.'],
+    ['Oğuz Kağan’ın kaç oğlu vardı?', ['Altı', 'Dört', 'On iki'], 'Gün, Ay, Yıldız, Gök, Dağ, Deniz.'],
+    ['Oğuz boyları kaç tanedir?', ['Yirmi dört', 'On iki', 'Kırk'], 'Altı oğlun dörder oğlu: 24 boy.'],
+    ['Osmanlı Devleti’ni kuran boy hangisi?', ['Kayı', 'Kınık', 'Avşar'], 'Kayı boyu Söğüt’te beylik kurdu.'],
+    ['Büyük Selçuklu’yu kuran boy hangisi?', ['Kınık', 'Kayı', 'Salur'], 'Selçuklular Kınık boyundandır.'],
+    ['Ertuğrul Gazi hangi yeri yurt edindi?', ['Söğüt', 'Konya', 'Bursa'], 'Kayılar Söğüt’e yerleşti.'],
+    ['Malazgirt Savaşı hangi yıl oldu?', ['1071', '1176', '1453'], 'Alparslan 1071’de kazandı.'],
+    ['Alparslan Malazgirt’te kimi yendi?', ['Romen Diyojen', 'Kiros', 'Barbaros'], 'Bizans imparatoru IV. Romanos Diogenes.'],
+    ['Miryokefalon Savaşı’nı kim kazandı?', ['II. Kılıç Arslan', 'Alparslan', 'Tuğrul Bey'], '1176’da Anadolu Selçuklu kazandı.'],
+    ['Dandanakan Savaşı kimler arasındadır?', ['Selçuklu ve Gazneli', 'Hun ve Çin', 'Osmanlı ve Bizans'], '1040’ta Selçuklular kazandı.'],
+    ['İstanbul hangi yıl fethedildi?', ['1453', '1071', '1299'], 'Fatih Sultan Mehmet, 1453.'],
+    ['Fatih’in büyük topunun adı nedir?', ['Şahi top', 'Balyemez', 'Havan'], 'Şahi toplar surları sarstı.'],
+    ['Nene Hatun hangi şehrin kahramanıdır?', ['Erzurum', 'Kars', 'Sivas'], 'Aziziye Tabyası, 1877.'],
+    ['Kara Fatma hangi savaşta savaştı?', ['Kurtuluş Savaşı', 'Malazgirt', 'Çaldıran'], 'Kuva-yi Milliye’nin kadın komutanı.'],
+    ['Kutadgu Bilig’i kim yazdı?', ['Yusuf Has Hacib', 'Kaşgarlı Mahmud', 'Ahmed Yesevi'], '1069–1070, Karahanlılar.'],
+    ['Divanü Lugati’t-Türk’ü kim yazdı?', ['Kaşgarlı Mahmud', 'Yusuf Has Hacib', 'Edip Ahmet'], 'İlk Türkçe sözlük-ansiklopedi.'],
+    ['Türk mitolojisinde gök tanrısı kimdir?', ['Gök Tengri', 'Erlik', 'Umay'], 'Tengri, gökyüzünün ve töreni koruyandır.'],
+    ['Yeraltı dünyasının hanı kimdir?', ['Erlik Han', 'Ülgen', 'Kayra'], 'Erlik, yeraltının ve kötülüğün hanıdır.'],
+    ['Doğumun ve çocukların koruyucusu kimdir?', ['Umay Ana', 'Ayzıt', 'Erlik'], 'Umay, anaların ve bebeklerin koruyucusudur.'],
+    ['Kamın ayinde çaldığı çalgı nedir?', ['Davul', 'Ney', 'Ud'], 'Kam davulu ile ruhlar âlemine yol alınır.'],
+    ['Kopuz nedir?', ['Telli çalgı', 'Kılıç', 'Çadır'], 'Ozanların ve Dede Korkut’un sazıdır.'],
+    ['Tepegöz’ü kim yendi?', ['Basat', 'Beyrek', 'Kazan'], 'Aslan sütüyle büyüyen Basat.'],
+    ['Deli Dumrul kiminle savaşmak istedi?', ['Azrail', 'Tepegöz', 'Bir ejder'], 'Köprüsünden geçen herkesten akçe alırdı.'],
+    ['Dede Korkut’ta Oğuz’un beylerbeyi kimdir?', ['Salur Kazan', 'Bamsı Beyrek', 'Basat'], 'Salur Kazan, İç Oğuz’un beyidir.'],
+    ['Banu Çiçek kimin sevdiğidir?', ['Bamsı Beyrek', 'Deli Dumrul', 'Basat'], 'Okta, atta, güreşte Beyrek’le yarıştı.'],
+    ['Köroğlu’nun atının adı nedir?', ['Kırat', 'Boz Aygır', 'Duldul'], 'Kırat, Köroğlu’nun efsanevi atıdır.'],
+    ['Köroğlu’nun yurdu neresidir?', ['Çamlıbel', 'Ötüken', 'Söğüt'], 'Çamlıbel, Köroğlu’nun mekânıdır.'],
+    ['Manas destanı hangi boyundur?', ['Kırgız', 'Oğuz', 'Uygur'], 'Dünyanın en uzun destanlarındandır.'],
+    ['Ötüken nedir?', ['Göktürklerin kutsal yurdu', 'Bir silah', 'Bir bayram'], 'Hangay dağlarındaki kutlu ülke.'],
+    ['Tamga nedir?', ['Boy damgası', 'Bir yemek', 'Bir çalgı'], 'Her boyun kendi işareti vardı.'],
+    ['Otağ nedir?', ['Hükümdar çadırı', 'Savaş arabası', 'Kalkan'], 'Kağanın büyük çadırıdır.'],
+    ['Balbal nedir?', ['Mezar başındaki dikili taş', 'Bir kılıç', 'Bir içki'], 'Yiğidin yendiği düşmanları simgeler.'],
+    ['Kurgan nedir?', ['Tepe biçimli mezar', 'Kale', 'Çadır'], 'Bozkır beylerinin höyük mezarı.'],
+    ['Altın Elbiseli Adam nerede bulundu?', ['Kazakistan', 'Mısır', 'İran'], 'Esik kurganı, Kazakistan.'],
+    ['Pazırık halısı nerede bulundu?', ['Altay Dağları', 'Anadolu', 'Kırım'], 'Bilinen en eski düğümlü halı.'],
+    ['Kımız neyden yapılır?', ['Kısrak sütü', 'Arpa', 'Üzüm'], 'Mayalanmış kısrak sütüdür.'],
+    ['Nevruz neyi kutlar?', ['Baharın gelişini', 'Kışın başını', 'Hasat sonunu'], 'Yeni gün; Ergenekon’dan çıkışla da anılır.'],
+    ['Cengiz Han’ın asıl adı nedir?', ['Temuçin', 'Ögeday', 'Batu'], 'Temuçin, 1206’da Cengiz unvanını aldı.'],
+    ['Timur’un başkenti neresidir?', ['Semerkant', 'Buhara', 'Tebriz'], 'Semerkant, Timur’un göz bebeğiydi.'],
+    ['Kubilay Han hangi hanedanı kurdu?', ['Yuan', 'Ming', 'Tang'], 'Yuan Hanedanı, 1271.'],
+    ['Battal Gazi hangi şehrin gazisidir?', ['Malatya', 'Kayseri', 'Ankara'], 'Malatyalı efsanevi gazi.'],
+    ['Göktürk alfabesinde kaç harf vardır?', ['38', '29', '24'], 'Göktürk yazısı 38 harflidir.']
+  ];
+  function bsState(st, now) {
+    var d = dayNo(now), o = st.bs;
+    if (!o || typeof o !== 'object' || o.d !== d || !Array.isArray(o.q) || !Array.isArray(o.a)) { var R = rng(d * 2654 + 11), idx = shuf(BILGE.map(function (x, i) { return i; }), R).slice(0, 3); st.bs = { d: d, q: idx, a: [null, null, null], ok: 0 }; }
+    return st.bs;
+  }
+  function bsQuiz(st, now) {
+    var s = bsState(st, now), R = rng(s.d * 31 + 5);
+    return s.q.map(function (qi, j) { var Q = BILGE[qi] || BILGE[0], ord = shuf([0, 1, 2], R); return { q: Q[0], c: ord.map(function (o) { return Q[1][o]; }), right: ord.indexOf(0), info: Q[2], ans: s.a[j] }; });
+  }
+  function bsLeft(st, now) { return bsState(st, now).a.filter(function (x) { return x == null; }).length; }
+  function bsAnswer(st, j, c, now, seed) {
+    var s = bsState(st, now), Z = bsQuiz(st, now)[j]; if (!Z || s.a[j] != null || c < 0 || c > 2) return null;
+    s.a[j] = c; dAdd(st, 'bs', 1); var ok = c === Z.right, r = { ok: ok, right: Z.right, info: Z.info }, R = rng(seedOf(seed));
+    if (ok) { s.ok++; r.rw = giveRw(st, { a: 60 }, R); }
+    if (bsLeft(st, now) === 0 && s.ok === 3) r.all = giveRw(st, { tug: 1, matN: 1 }, R);
+    return r;
+  }
+
+  // 5) Kurgan Kazısı: 5x5 kurgan, günde 6 kazma. Toprak, esere uzaklığı söyler (sıcak/soğuk). Eser Kurgan Müzesi’ne girer: kalıcı küçük bonus (en çok 5 kat).
+  var ESER = [
+    { k: 'elbise', n: 'Altın Elbise', s: 'gold', v: .03, t: 'Akçe', d: 'Esik kurganı, Kazakistan' },
+    { k: 'hali', n: 'Pazırık Halısı', s: 'hp', v: .02, t: 'Can', d: 'Pazırık kurganı, Altay' },
+    { k: 'yazit', n: 'Yazıt Parçası', s: 'atk', v: .02, t: 'Saldırı', d: 'Orhun Vadisi' },
+    { k: 'davul', n: 'Kam Davulu', s: 'energy', v: .01, t: 'Beceri dolumu', d: 'Altay kamlarından' },
+    { k: 'toka', n: 'Altın Kartal Tokası', s: 'crit', v: .005, t: 'Kritik', d: 'Bozkır kemeri' },
+    { k: 'balbal', n: 'Balbal', s: 'def', v: .02, t: 'Savunma', d: 'Kurgan başı taşı' },
+    { k: 'kap', n: 'Gümüş Kımız Kabı', s: 'heal', v: .02, t: 'İyileştirme', d: 'Toy sofrasından' },
+    { k: 'sancak', n: 'Kurt Başlı Sancak', s: 'akAtk', v: .03, t: 'Akıncı saldırısı', d: 'Göktürk tuğu' },
+    { k: 'koruk', n: 'Demirci Körüğü', s: 'mat', v: .03, t: 'Malzeme şansı', d: 'Ergenekon demircisi' },
+    { k: 'muhur', n: 'Tamga Mührü', s: 'loot', v: .02, t: 'Ganimet', d: 'Boy damgası' },
+    { k: 'kilic', n: 'Kurgan Kılıcı', s: 'onHp', v: .03, t: 'Öncü canı', d: 'Saka akinakesi' },
+    { k: 'geyik', n: 'Geyik Taşı', s: 'okAtk', v: .03, t: 'Okçu saldırısı', d: 'Moğolistan bozkırı' }
+  ], ESBY = {}; ESER.forEach(function (e) { ESBY[e.k] = e; });
+  var KZ_N = 5, KZ_DIG = 6, ES_MAX = 5;
+  function esState(st) { if (!st.eser || typeof st.eser !== 'object') st.eser = {}; Object.keys(st.eser).forEach(function (k) { st.eser[k] = Math.max(0, Math.min(ES_MAX, Math.floor(+st.eser[k] || 0))); }); return st.eser; }
+  function eserBonus(st, b) { var e = st.eser; if (!e || typeof e !== 'object') return; ESER.forEach(function (x) { var l = Math.min(ES_MAX, e[x.k] || 0); if (l > 0) b[x.s] = (b[x.s] || 0) + x.v * l; }); }
+  function kzState(st, now) {
+    var d = dayNo(now), o = st.kz;
+    if (!o || typeof o !== 'object' || o.d !== d || !Array.isArray(o.dug)) {
+      var R = rng(d * 7919 + 17), c = shuf(Array.apply(null, Array(KZ_N * KZ_N)).map(function (x, i) { return i; }), R), es = esState(st);
+      var low = ESER.slice().sort(function (a, b) { return (es[a.k] || 0) - (es[b.k] || 0) || (R() - .5); })[0];   // en az bulunan eser gömülür
+      st.kz = { d: d, dug: [], left: KZ_DIG, e: low.k, map: { e: c[0], m: [c[1], c[2], c[3]], a: [c[4], c[5], c[6], c[7]] }, got: 0 };
+    }
+    return st.kz;
+  }
+  function kzCell(z, i) { var M = z.map; return i === M.e ? 'e' : M.m.indexOf(i) >= 0 ? 'm' : M.a.indexOf(i) >= 0 ? 'a' : 't'; }
+  function kzDist(z, i) { var e = z.map.e; return Math.abs(i % KZ_N - e % KZ_N) + Math.abs(Math.floor(i / KZ_N) - Math.floor(e / KZ_N)); }
+  function kzDig(st, i, now, seed) {
+    var z = kzState(st, now); i = Math.floor(i); if (z.left <= 0 || i < 0 || i >= KZ_N * KZ_N || z.dug.indexOf(i) >= 0) return null;
+    z.left--; z.dug.push(i); dAdd(st, 'kz', 1); var c = kzCell(z, i), R = rng(seedOf(seed)), r = { c: c, i: i };
+    if (c === 'e') { var es = esState(st), k = z.e; z.got = 1; r.eser = k; if ((es[k] || 0) < ES_MAX) { es[k] = (es[k] || 0) + 1; r.lv = es[k]; } else r.rw = giveRw(st, { tug: 2 }, R); }
+    else if (c === 'm') r.rw = giveRw(st, { matN: 1, a: 30 }, R);
+    else if (c === 'a') r.rw = giveRw(st, { a: 80 }, R);
+    else r.dist = kzDist(z, i);
+    return r;
+  }
+
+  // 6) Ulak Seferleri: günde 4 görev; uygun roldeki bir kahraman gönderilir, süre bitince ödül (çevrim dışıyken de işler). Kahraman savaşmaya devam eder.
+  var UL_DUR = [1800, 3600, 7200, 14400, 28800];
+  var UL_RW = [{ a: 60 }, { a: 120, matN: 1 }, { a: 200, matN: 1 }, { a: 350, matN: 2, book: 1 }, { a: 600, matN: 2, tug: 2 }];
+  var UL_NM = { on: ['Sınır karakolu', 'Kurgan bekçiliği', 'Demir Dağ izi', 'Yaylaya göç'], ak: ['Yılkı sürüsü', 'Kervan yolu keşfi', 'Akın öncülüğü', 'Haramileri kovala'],
+    ok: ['Av sürgünü', 'Tanrı Dağı geçidi', 'Kartal gözcülüğü', 'Bozkırda iz sür'], kam: ['Ötüken’e haber', 'Yazıt kopyası', 'Boylara toy daveti', 'Ruhlara danışma'] };
+  var ROS = ['on', 'ak', 'ok', 'kam'];
+  function ulState(st, now) {
+    var d = dayNo(now), o = st.ul;
+    if (!o || typeof o !== 'object' || o.d !== d || !Array.isArray(o.m)) {
+      var old = (o && Array.isArray(o.m) ? o.m : []).filter(function (m) { return m && m.h && !m.got; }), R = rng(d * 4099 + 3), m = [], ts = shuf([0, 1, 2, 3, 4], R).slice(0, 4).sort();
+      ts.forEach(function (t, i) { var ro = ROS[Math.floor(R() * 4)], nm = UL_NM[ro]; m.push({ id: d * 10 + i, n: nm[Math.floor(R() * nm.length)], ro: ro, t: t, h: null, end: 0, got: 0 }); });
+      st.ul = { d: d, m: old.concat(m) };
+    }
+    return st.ul;
+  }
+  function ulBusy(st, k) { return (st.ul && st.ul.m || []).some(function (m) { return m.h === k && !m.got; }); }
+  function ulFind(st, id, now) { return ulState(st, now).m.filter(function (m) { return m.id === id; })[0]; }
+  function ulPick(st, m) { var c = ownedKeys(st).filter(function (k) { return HBY[k].ro === m.ro && !ulBusy(st, k); }); c.sort(function (a, b) { return st.heroes[a].lv - st.heroes[b].lv; }); return c[0] || null; }
+  function ulSend(st, id, k, now) {
+    var m = ulFind(st, id, now); if (!m || m.h) return false; k = k || ulPick(st, m);
+    if (!k || !st.heroes[k] || HBY[k].ro !== m.ro || ulBusy(st, k)) return false;
+    m.h = k; m.end = (now || Date.now()) + UL_DUR[m.t] * 1000; return true;
+  }
+  function ulReady(st, now) { now = now || Date.now(); return ulState(st, now).m.filter(function (m) { return m.h && !m.got && now >= m.end; }).length; }
+  function ulClaim(st, id, now) {
+    now = now || Date.now(); var m = ulFind(st, id, now); if (!m || !m.h || m.got || now < m.end) return null;
+    m.got = 1; var r = giveRw(st, UL_RW[m.t] || UL_RW[0], rng(m.id * 131 + 7)); dAdd(st, 'ul', 1);
+    var d = dayNo(now); st.ul.m = st.ul.m.filter(function (x) { return !(x.got && Math.floor(x.id / 10) < d); });
+    return r;
+  }
+
+  // 7) Kımız Şöleni: cuma, cumartesi, pazar günde bir sofra
+  function kmOpen(now) { var g = new Date(now || Date.now()).getDay(); return g === 5 || g === 6 || g === 0; }
+  function kmCan(st, now) { return kmOpen(now) && !(st.km && st.km.d === dayNo(now)); }
+  function kmClaim(st, now, seed) { if (!kmCan(st, now)) return null; st.km = { d: dayNo(now) }; return giveRw(st, { a: 400, tug: 1, matN: 1 }, rng(seedOf(seed))); }
+
+  // etkinlik rozetleri: alınacak ödül sayısı ve kalan ücretsiz haklar
+  function etkReady(st, now) {
+    return { toy: toyCan(st, now) ? 1 : 0, km: kmCan(st, now) ? 1 : 0, av: avReady(st, now), ul: ulReady(st, now), ulIdle: ulState(st, now).m.filter(function (m) { return !m.h && ulPick(st, m); }).length,
+      bs: bsLeft(st, now), kz: kzState(st, now).left, hr: hrState(st, now).left };
+  }
+  KY.TOY = TOY; KY.toyState = toyState; KY.toyCan = toyCan; KY.toyClaim = toyClaim; KY.giveRw = giveRw;
+  KY.HR_DAILY = HR_DAILY; KY.hrState = hrState; KY.hrBattle = hrBattle; KY.hrNext = hrNext; KY.hrEnd = hrEnd; KY.hrWave = hrWave;
+  KY.AV_PTS = AV_PTS; KY.AV_T = AV_T; KY.AV_RW = AV_RW; KY.avState = avState; KY.avPts = avPts; KY.avReady = avReady; KY.avClaim = avClaim;
+  KY.BILGE = BILGE; KY.bsState = bsState; KY.bsQuiz = bsQuiz; KY.bsLeft = bsLeft; KY.bsAnswer = bsAnswer;
+  KY.ESER = ESER; KY.ESBY = ESBY; KY.ES_MAX = ES_MAX; KY.KZ_N = KZ_N; KY.KZ_DIG = KZ_DIG; KY.esState = esState; KY.kzState = kzState; KY.kzCell = kzCell; KY.kzDist = kzDist; KY.kzDig = kzDig;
+  KY.UL_DUR = UL_DUR; KY.UL_RW = UL_RW; KY.ulState = ulState; KY.ulBusy = ulBusy; KY.ulPick = ulPick; KY.ulSend = ulSend; KY.ulReady = ulReady; KY.ulClaim = ulClaim;
+  KY.kmOpen = kmOpen; KY.kmCan = kmCan; KY.kmClaim = kmClaim; KY.etkReady = etkReady;
 
   /* ---------- Başarımlar: sınırsız kademeler ---------- */
   var ACH = [

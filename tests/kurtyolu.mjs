@@ -293,4 +293,40 @@ KY.dailies(dg, T0 + 864e5); assert.equal(KY.dailies(dg, T0 + 864e5).find(x => x.
   s.bol.g = 121; assert.equal(KY.bolBattle(s), null, 'hepsi bitti');
   assert.equal(KY.normalize(JSON.parse(JSON.stringify(s))).bol.g, 121); }
 
+// 6.12 etkinlikler: Toy, Harami, Av Mevsimi, Bilge, Kurgan + Müze, Ulak, Kımız; haklar birikmez, kayıtta korunur
+{ const s = KY.fresh(); s.maxWave = 50; s.wave = 50; const D = Date.UTC(2026, 11, 4, 12); // cuma
+  // Toy: günde bir, kaçan gün birikmez, 7. günden sonra başa döner
+  assert.ok(KY.toyClaim(s, D, 1)); assert.equal(KY.toyClaim(s, D, 1), null, 'aynı gün ikinci sofra yok');
+  assert.equal(s.toy.i, 1); assert.ok(KY.toyClaim(s, D + 5 * 864e5, 1)); assert.equal(s.toy.i, 2, 'atlanan günler birikmez');
+  for (let i = 2; i < 7; i++) KY.toyClaim(s, D + (4 + i) * 864e5, 1); assert.equal(s.toy.i, 0); assert.equal(s.toy.c, 1);
+  // Harami: günde 3 hak, dalga dalga
+  const h0 = KY.fresh(); h0.maxWave = 12; h0.wave = 12; for (const k of h0.team) h0.heroes[k].lv = 60;
+  let n = 0; for (let i = 0; i < 3; i++) { const B = KY.hrBattle(h0, 5 + i); let g = 0; while ((!B.done || KY.hrNext(B)) && g++ < 2e5) KY.step(B, .05); const r = KY.hrEnd(h0, B); if (r.waves >= 3) n++; assert.ok(r.waves >= 1 && r.akce > 0); }
+  assert.equal(KY.hrBattle(h0, 9), null, '4. hak yok'); assert.ok(n >= 1); assert.equal(h0.tug, 10 + 1, 'ilk 3 dalga tuğu günde bir kez');
+  // Av Mevsimi: haftalık sayaçlardan puan, kademe ödülü bir kez
+  const a = KY.fresh(); a.maxWave = 20; KY.dAdd(a, 'boss', 30); KY.dAdd(a, 'yurt', 5); const p = KY.avPts(a); assert.equal(p, 160);
+  const rs = KY.avClaim(a, Date.now(), 3); assert.equal(rs.length, 2); assert.equal(KY.avClaim(a, Date.now(), 3), null);
+  // Bilge: 3 soru, cevap bir kez, 3/3 tuğ verir; seçenekler karışık ama doğru cevap korunur
+  const b = KY.fresh(); b.maxWave = 20; const Q = KY.bsQuiz(b, D); assert.equal(Q.length, 3); assert.equal(new Set(Q.map(q => q.q)).size, 3);
+  for (const q of Q) { const B0 = KY.BILGE.find(x => x[0] === q.q); assert.equal(q.c[q.right], B0[1][0]); }
+  const t0 = b.tug; Q.forEach((q, j) => assert.ok(KY.bsAnswer(b, j, q.right, D, 2).ok)); assert.equal(b.tug, t0 + 1); assert.equal(KY.bsAnswer(b, 0, 0, D), null);
+  assert.ok(KY.BILGE.length >= 50 && KY.BILGE.every(x => x[1].length === 3 && x[2]));
+  // Kurgan: 6 kazma, uzaklık ipucu doğru, eser müzeye girer (en çok 5★), bonus verir
+  const z = KY.fresh(); z.maxWave = 20; const zs = KY.kzState(z, D), e = zs.map.e; let found = 0;
+  for (let i = 0; i < 25 && zs.left; i++) { if (i === e) continue; const r = KY.kzDig(z, i, D, 1); if (r.c === 't') assert.equal(r.dist, Math.abs(i % 5 - e % 5) + Math.abs(Math.floor(i / 5) - Math.floor(e / 5))); }
+  assert.equal(KY.kzDig(z, e, D, 1), null, 'kazma bitti'); const z2 = KY.fresh(); const zz = KY.kzState(z2, D); const re = KY.kzDig(z2, zz.map.e, D, 1); assert.equal(re.c, 'e'); assert.equal(z2.eser[zz.e], 1);
+  const bb = KY.bonus(z2), E = KY.ESBY[zz.e]; assert.ok(bb[E.s] >= E.v - 1e-9); z2.eser[zz.e] = 99; assert.equal(KY.normalize(JSON.parse(JSON.stringify(z2))).eser[zz.e], 5);
+  // Ulak: role uygun kahraman, süre dolmadan ödül yok, aynı kahraman iki göreve gidemez
+  const u = KY.fresh(); u.maxWave = 20; const U = KY.ulState(u, D); const m = U.m.find(x => KY.ulPick(u, x)); assert.ok(m);
+  assert.ok(KY.ulSend(u, m.id, null, D)); assert.ok(KY.ulBusy(u, m.h)); assert.equal(KY.ulClaim(u, m.id, D + 1000), null);
+  const m2 = U.m.find(x => x !== m && x.ro === m.ro); if (m2 && KY.ownedKeys) {} assert.equal(KY.ulSend(u, U.m.find(x => x !== m).id, m.h, D), false);
+  assert.ok(KY.ulClaim(u, m.id, D + KY.UL_DUR[m.t] * 1000)); assert.equal(KY.ulClaim(u, m.id, D + 9e8), null);
+  // Kımız: yalnız cuma-pazar, günde bir
+  const k = KY.fresh(); assert.ok(KY.kmClaim(k, D, 1)); assert.equal(KY.kmClaim(k, D, 1), null); assert.equal(KY.kmClaim(k, Date.UTC(2026, 11, 8, 12), 1), null, 'salı kapalı');
+  // kayıt: bütün etkinlik alanları normalize'dan geçer
+  const all = Object.assign(KY.fresh(), { toy: s.toy, hr: h0.hr, av: a.av, bs: b.bs, kz: z.kz, eser: z2.eser, ul: u.ul, km: k.km });
+  const N = KY.normalize(JSON.parse(JSON.stringify(all))); for (const f of ['toy', 'hr', 'av', 'bs', 'kz', 'eser', 'ul', 'km']) assert.ok(N[f], f);
+  const bad = Object.assign(KY.fresh(), { toy: 'x', bs: 5, kz: null, ul: [], eser: 'y' }); const NB = KY.normalize(JSON.parse(JSON.stringify(bad)));
+  assert.equal(KY.toyState(NB).i, 0); assert.equal(KY.bsQuiz(NB, D).length, 3); assert.equal(KY.kzState(NB, D).left, 6); assert.ok(KY.ulState(NB, D).m.length >= 4); assert.deepEqual(KY.esState(NB), {}); }
+
 console.log('kurtyolu: tamam');

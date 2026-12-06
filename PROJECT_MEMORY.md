@@ -581,3 +581,18 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 
 ## 6.12.2026 Kurt Yolu: ikinci tam sıfırlama
 - Kullanıcı: "oyunu sıfırla, baştan test etmek istiyorum". `KY.SIFIR` 1→2: rs<2 kayıtlar (yedek ve bulut dahil) bir kez yeni oyunla değişir; tarayıcıda doğrulandı (rekor 300 → 1, rs 2, yeniden yüklemede tekrar sıfırlamaz).
+
+### 6.12.2026 Kurt Yolu: Etkinlik merkezi (10 etkinlik), metal Türk motifli arayüz, beceri simgeleri + bekleme
+- **Etkinlik sekmesi kartlı merkez** (`etkTab='hub'`): Görevler, Yedi Gün Toyu, Bilge Sınavı, Kurgan Kazısı, Ulak Seferleri, Harami Baskını, Destan Bölümleri, Dünya Boss, Av Mevsimi, Kımız Şöleni. Her alt ekranda "‹ Etkinlikler" (`data-etab="hub"`). Rozet: `KY.etkReady` (alınacak ödül sayısı + ★ ücretsiz hak).
+- Çekirdek (`cekirdek.js`, ETKİNLİKLER bloğu, ortak ödül `giveRw(st, {a, tug, mat, matN, book, card, bk}, R)`; `a` = gpk(rekor) çarpanı):
+  - **Toy** `st.toy {i, d, c}`: günde bir, atlanan gün birikmez, 7. gün 3 kart + 3 tuğ + Bey kitabı.
+  - **Harami** `st.hr {day, left 3, best, clr}`: 40 sn, dalga temizlenince `hrNext(B)` (arayüz çağırır, `layout(B)`), her dalga +3 dalga gücü. Ödül 12a/harami + 40a/dalga, 2 dalgada 1 malzeme, günde ilk 3+ dalga 1 tuğ.
+  - **Av Mevsimi** `st.av {w, got}`: haftalık sayaçlardan (`wCheck(st).c`) puan, `AV_PTS`, 10 kademe `AV_T`/`AV_RW`.
+  - **Bilge Sınavı** `st.bs {d, q, a, ok}`: `BILGE` 55 soru (Türk tarihi/mitolojisi), günde 3, seçenekler gün tohumuyla karışık. Doğru 60a; 3/3 → 1 tuğ + malzeme.
+  - **Kurgan Kazısı** `st.kz` 5x5, günde 6 kazma; toprak esere Manhattan uzaklığını gösterir. **Kurgan Müzesi** `st.eser {k: lv≤5}`: 12 eser, `eserBonus` → `bonus()` (küçük kalıcı: akçe %3/sv, can/saldırı %2/sv…).
+  - **Ulak Seferleri** `st.ul {d, m[]}`: günde 4 görev (30 dk–8 sa), rol şartı, `ulPick` en düşük seviyeli uygun boş kahraman; kahraman savaşmaya devam eder. Gün dönünce yoldaki görevler korunur.
+  - **Kımız Şöleni** `st.km {d}`: cuma–pazar günde bir sofra (400a + 1 tuğ + malzeme).
+- **Beceri simgeleri**: `SKI` (17 SVG: aoe/big/heal/shield/buff + w_/y_/t_ rol başına), `skKey(h,i)`, `skIcon`. Kahraman kartında madalyon + bekleme etiketi (`skCd`: ana "N vuruş", tetik "%", bekleme "12 sn"). Savaşta takım kartlarında **altın halka = ana beceri enerjisi, turkuaz halka + saniye = bekleme** (`sqCd`). Beceri kullanılınca tuvalde simge madalyonu (FX `ski`, `skImg` data-URI önbellek).
+- **Metal Türk motifli CSS** (stil.css sonu): kilim şeridi (`--kilim`), Selçuklu yıldızı zemin (`--star`), koçboynuzu köşeler (`--ctl/--ctr`), Kayı tamgası başlık (`--tamga`), dövme demir paneller (`--metal`), dövme altın / çini turkuaz / çelik düğmeler. Animasyon yok.
+- Etkinlikler denge simülasyonunda yok (sim değişmedi: 1 sa 60 · 1 g 280 · 1 hf 570). Tahmini ek tuğ ≈ 6–7/gün (Toy ~1, Harami 1, Bilge ~0,7, Kımız ~0,4, Ulak ~1,6, Av ~2).
+- Sürümler: stil.css v16, cekirdek.js v27, oyun.js v24, sw CACHE kurtyolu-v30. Testler: tests/kurtyolu.mjs "6.12 etkinlikler" bloğu.
