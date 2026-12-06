@@ -6,6 +6,7 @@ const KY = globalThis.KY;
 {
   const old = KY.fresh(); delete old.rs; old.maxWave = 200; old.kut = 40; old.heroes.kultigin.st = 5;
   const n = KY.normalize(JSON.parse(JSON.stringify(old))); assert.equal(n.maxWave, 1); assert.equal(n.kut, 0); assert.equal(n.rs, KY.SIFIR);
+  const o1 = KY.fresh(); o1.rs = 1; o1.maxWave = 300; o1.bol = { g: 40 }; assert.equal(KY.normalize(JSON.parse(JSON.stringify(o1))).maxWave, 1, '6.12 sıfırlaması: rs 1 kayıt da sıfırlanır'); assert.equal(KY.SIFIR, 2);
   n.maxWave = 9; n.wave = 9; const n2 = KY.normalize(JSON.parse(JSON.stringify(n))); assert.equal(n2.maxWave, 9);
   // yıldız ve destansı yavaşladı
   assert.deepEqual(KY.STAR_NEED, [10, 20, 35, 60, 100]); assert.equal(KY.P.dRate, .05); assert.equal(KY.P.pity, 50);

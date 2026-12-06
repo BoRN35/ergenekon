@@ -578,3 +578,6 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 
 ## 6.12.2026 Kurt Yolu: Bölümler hardcore
 - `bolWave(g)=15+8g` (önce 6+5,5g; son aşama dalga 975), bölüm canavarları can ×2,5 (`P.bolHp`), saldırı ×1,6 (`P.bolAtk`), savunma ×1,5. Ölçüm: dalga 86 yapan takım aşama 8, dalga 206 → 23, dalga 391 → 46.
+
+## 6.12.2026 Kurt Yolu: ikinci tam sıfırlama
+- Kullanıcı: "oyunu sıfırla, baştan test etmek istiyorum". `KY.SIFIR` 1→2: rs<2 kayıtlar (yedek ve bulut dahil) bir kez yeni oyunla değişir; tarayıcıda doğrulandı (rekor 300 → 1, rs 2, yeniden yüklemede tekrar sıfırlamaz).

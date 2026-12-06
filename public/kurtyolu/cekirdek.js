@@ -98,7 +98,7 @@
 
   /* ---------- kayıt ---------- */
   KY.KEY = 'kurtyolu_v1';
-  var SIFIR = 1; KY.SIFIR = SIFIR;
+  var SIFIR = 2; KY.SIFIR = SIFIR; /* 6.12: kullanıcı isteğiyle ikinci tam sıfırlama */
   function fresh() {
     return {
       v: 2, akce: 30, tug: 10, wave: 1, maxWave: 1, auto: true, speed: 1, pity: 0, kills: 0, kps: 0,
