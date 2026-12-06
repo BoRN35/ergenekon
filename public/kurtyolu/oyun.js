@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var KY = window.KY, D = document, W = window;
-  var st, B = null, gap = 0, view = 'akin', hazNew = 0, killT = [], sess0 = Date.now(), lastHidden = 0, curSpd = 1, spdT = 0, simK = 0, simT = 0, meyTab = 'ar', kurTab = 'cagri', etkTab = 'hub';
+  var st, B = null, gap = 0, view = 'akin', hazNew = 0, killT = [], sess0 = Date.now(), lastHidden = 0, curSpd = 1, spdT = 0, simK = 0, simT = 0, meyTab = 'ar', kurTab = 'cagri', etkTab = 'hub', beyTab = 'bey', rsTab = 'sv';
 
   /* ---------- yardımcılar ---------- */
   var SUF = ['', 'B', 'Mn', 'Mr', 'Tn', 'Ka', 'Kn'];
@@ -444,7 +444,7 @@
     $('b-auto').classList.toggle('on', !!st.auto);
     var sm = st.spd == null ? 'oto' : st.spd; setT($('b-hiz'), sm === 'oto' ? '<small>Oto</small>' + curSpd + '×' : curSpd + '×'); $('b-hiz').classList.toggle('on', sm === 'oto');
     var star = Object.keys(st.heroes).some(function (k) { return KY.canStar(st, k) || (st.team.indexOf(k) >= 0 && skReady(k)); });
-    badge('kah', star ? '★' : ''); var bkOk = KY.BSK.some(function (s) { return (st.bey.kit[s.k] || 0) >= KY.skNeed(st.bey.sk[s.k] || 0); }); badge('bey', bkOk ? '★' : beyNew ? String(Math.min(99, beyNew)) : ''); var bnp = D.querySelector('#nav [data-v="bey"] img'); if (bnp && bnp.__s !== st.bey.img) { bnp.__s = st.bey.img; bnp.src = imgSrc(st.bey.img); } badge('haz', hazDrops ? (hazDrops > 99 ? '99+' : String(hazDrops)) : ''); var er = KY.etkReady(st), cn = KY.claimable(st) + er.toy + er.km + er.av + er.ul; badge('etk', cn ? String(Math.min(99, cn)) : (KY.ebState(st).left > 0 || er.bs || er.kz || er.hr || er.ulIdle) ? '★' : ''); var ktIdle = !KY.ktState(st).q && Object.keys(KY.KTN).some(function (k) { return !KY.ktCan(st, k); }); badge('kur', st.tug >= 10 ? '10' : KY.kutGain(st) > 0 ? '☽' : ktIdle ? '★' : ''); var ar = st.ar; badge('mey', (ar && (ar.left > 0 || ar.claimed !== KY.dayNo())) || KY.ytState(st).left > 0 || KY.ZINDAN.some(function (z) { return KY.zdLeft(st, z.k) > 0; }) ? '★' : '');
+    badge('kah', star ? '★' : ''); var bkOk = KY.BSK.some(function (s) { return (st.bey.kit[s.k] || 0) >= KY.skNeed(st.bey.sk[s.k] || 0); }); badge('bey', bkOk ? '★' : beyNew ? String(Math.min(99, beyNew)) : rsIdle() ? '★' : ''); var bnp = D.querySelector('#nav [data-v="bey"] img'); if (bnp && bnp.__s !== st.bey.img) { bnp.__s = st.bey.img; bnp.src = imgSrc(st.bey.img); } badge('haz', hazDrops ? (hazDrops > 99 ? '99+' : String(hazDrops)) : ''); var er = KY.etkReady(st), cn = KY.claimable(st) + er.toy + er.km + er.av + er.ul; badge('etk', cn ? String(Math.min(99, cn)) : (KY.ebState(st).left > 0 || er.bs || er.kz || er.hr || er.ulIdle) ? '★' : ''); var ktIdle = !KY.ktState(st).q && Object.keys(KY.KTN).some(function (k) { return !KY.ktCan(st, k); }); badge('kur', st.tug >= 10 ? '10' : KY.kutGain(st) > 0 ? '☽' : ktIdle ? '★' : ''); var ar = st.ar; badge('mey', (ar && (ar.left > 0 || ar.claimed !== KY.dayNo())) || KY.ytState(st).left > 0 || KY.ZINDAN.some(function (z) { return KY.zdLeft(st, z.k) > 0; }) ? '★' : '');
   }
   function badge(v, t) { var e = D.querySelector('#nav [data-v="' + v + '"] em'); if (!e) return; e.hidden = !t; setT(e, t); }
 
@@ -922,6 +922,63 @@
   };
   function ssvg(k, s) { return '<svg viewBox="0 0 32 32" width="' + (s || 28) + '" height="' + (s || 28) + '" aria-hidden="true">' + SKV[k] + '</svg>'; }
   function biName(it) { return KY.BQ[it.q].n + ' ' + KY.BSBY[it.s].n; }
+  /* ---------- Bey Araştırması (6.12): WOS "Araştırma Merkezi" tarzı ağaç ---------- */
+  var RSWHY = { 'dalga': 'Rekor dalga yetmiyor', 'kilit': 'Önkoşul eksik', 'meşgul': 'Başka araştırma sürüyor', 'akçe': 'Akçe yetmiyor', 'erime': 'Erime puanı yetmiyor', 'taş': 'Gök taşı yetmiyor', 'en üst': 'En üst seviye' };
+  var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+  function rsEff(e, l) { var v = e[1] * l; return KY.RSF[e[0]] ? '+' + Math.round(v) : (KY.RSD[e[0]] ? '−%' : '+%') + pctV(v); }
+  function rsEffTxt(n, l) { return n.e.map(function (e) { return KY.RSE[e[0]] + ' ' + rsEff(e, l); }).join(' · '); }
+  function rsIco(n, s) { var pt = n.im.indexOf('ky/') === 0; return '<span class="rsi' + (pt ? ' pt' : '') + '" style="width:' + s + 'px;height:' + s + 'px"><img src="' + imgSrc(n.im) + '" alt="" loading="lazy"></span>'; }
+  function rsQHtml(now) {
+    var q = KY.rsState(st).q; if (!q) return '<div class="rsq idle"><span>' + tamga(18) + '</span><div><b>Araştırma yok</b><small>Bir düğüme dokun, araştırmayı başlat.</small></div></div>';
+    var n = KY.RSN[q.k];
+    return '<div class="ktq rsq"><div class="rsqm">' + rsIco(n, 40) + '<div><small>Araştırılıyor</small><b>' + n.n + ' → Sv ' + (KY.rsLv(st, q.k) + 1) + '</b><u><i data-kbar="' + q.end + '" data-kdur="' + (q.end - (q.st || now)) + '"></i></u><small class="gold" data-kend="' + q.end + '">' + fmtT((q.end - now) / 1000) + '</small></div></div>' +
+      '<button type="button" class="big ghost sm2" data-rsx>İptal<br><small>tam iade</small></button></div>';
+  }
+  function tamga(s) { return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true"><path d="M12 3a9 9 0 1 0 6.4 15.4A7 7 0 1 1 12 3z" fill="#e8c66a"/></svg>'; }
+  function rsHtml() {
+    var m = KY.matState(st), now = Date.now(), y = st.bey, mw = st.maxWave || 1, q = KY.rsState(st).q, b = KY.bonus(st);
+    var tr = KY.RS.filter(function (t) { return t.k === rsTab; })[0] || KY.RS[0];
+    var h = '<div class="rshd"><img src="' + imgSrc('bina_yurt_t4') + '" alt=""><div><h2>Bilge Otağı</h2><small>Bey araştırması · kalıcı güç</small><small class="gold">Tamamlanan ' + KY.rsDone(st) + '/' + KY.rsMax() + '</small></div></div>' +
+      '<div class="mats"><span><i class="ic-akce rsak"></i><b>' + nf(st.akce) + '</b><small>Akçe</small></span><span><img class="ii2" src="' + imgSrc('ikon_demir') + '" alt=""><b>' + nf(y.demir) + '</b><small>Erime puanı</small></span><span>' + micon('tas', 26) + '<b>' + nf(m.tas) + '</b><small>Gök taşı</small></span></div>' +
+      rsQHtml(now) +
+      '<div class="tabs rstabs">' + KY.RS.map(function (t) { var d = 0, x = 0; t.nd.forEach(function (n) { d += KY.rsLv(st, n.k); x += n.mx; }); return '<button type="button" data-rtab="' + t.k + '"' + (t === tr ? ' class="on"' : '') + '>' + t.n + ' <small>' + d + '/' + x + '</small></button>'; }).join('') + '</div>' +
+      '<p class="mut sm c">' + tr.d + '</p>';
+    var rows = 0; tr.nd.forEach(function (n) { rows = Math.max(rows, n.r + 1); });
+    var RH = 112, lines = '', cells = '';
+    tr.nd.forEach(function (n) {
+      n.req.forEach(function (r) { var p = KY.RSN[r[0]], ok = KY.rsLv(st, r[0]) >= r[1], x1 = (p.c + .5) * 100, y1 = p.r * RH + 70, x2 = (n.c + .5) * 100, y2 = n.r * RH + 8, ym = (y1 + y2) / 2;
+        lines += '<path d="M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + ym + ' ' + x2 + ' ' + ym + ' ' + x2 + ' ' + y2 + '" class="' + (ok ? 'ok' : '') + '"/>'; });
+    });
+    for (var r = 0; r < rows; r++) {
+      var gate = mw < KY.RSG[r];
+      cells += '<div class="rsrow' + (gate ? ' gate' : '') + '"><span class="rsk">' + ROMAN[r] + '</span>';
+      for (var c = 0; c < 3; c++) {
+        var n = tr.nd.filter(function (x) { return x.r === r && x.c === c; })[0];
+        if (!n) { cells += '<i></i>'; continue; }
+        var l = KY.rsLv(st, n.k), why = KY.rsCan(st, n.k, b), cls = l >= n.mx ? 'mx' : q && q.k === n.k ? 'run' : !why ? 'ok' : (why === 'kilit' || why === 'dalga') ? 'lk' : '';
+        cells += '<button type="button" class="rsn ' + cls + '" data-rsn="' + n.k + '">' + rsIco(n, 54) + '<em>' + (gate ? 'Dalga ' + KY.RSG[r] : l + '/' + n.mx) + '</em><b>' + n.n + '</b></button>';
+      }
+      cells += '</div>';
+    }
+    h += '<div class="rstree" style="height:' + rows * RH + 'px"><svg viewBox="0 0 300 ' + rows * RH + '" preserveAspectRatio="none" aria-hidden="true">' + lines + '</svg>' + cells + '</div>';
+    return h + '<p class="mut sm c">Kademeler rekor dalgayla açılır · tek araştırma sırası · Kut Ağacı ayrı</p>';
+  }
+  function rsSheet(k) {
+    var n = KY.RSN[k]; if (!n) return; var l = KY.rsLv(st, k), mx = l >= n.mx, c = KY.rsCost(st, k), why = KY.rsCan(st, k), q = KY.rsState(st).q, run = q && q.k === k, m = KY.matState(st), now = Date.now();
+    var tr = KY.RS.filter(function (t) { return t.k === n.tr; })[0];
+    var req = '<li class="' + ((st.maxWave || 1) >= KY.RSG[n.r] ? 'ok' : 'no') + '">Rekor dalga ' + KY.RSG[n.r] + '</li>' +
+      n.req.map(function (r) { var ok = KY.rsLv(st, r[0]) >= r[1]; return '<li class="' + (ok ? 'ok' : 'no') + '">' + KY.RSN[r[0]].n + ' Sv ' + r[1] + '</li>'; }).join('');
+    var cost = mx ? '' : '<div class="rscost"><span class="' + (st.akce < c.akce ? 'no' : '') + '"><i class="ic-akce"></i>' + nf(c.akce) + '</span><span class="' + ((st.bey.demir || 0) < c.dm ? 'no' : '') + '"><img class="ii" src="' + imgSrc('ikon_demir') + '" alt="">' + nf(c.dm) + '</span>' +
+      (c.tas ? '<span class="' + (m.tas < c.tas ? 'no' : '') + '">' + micon('tas', 16) + c.tas + '</span>' : '') + '<span>⧗ ' + fmtD(c.secs) + '</span></div>';
+    var btn = mx ? '<button type="button" class="big" disabled>En üst seviye</button>' :
+      run ? '<div class="ktq"><div><small>Araştırılıyor</small><u><i data-kbar="' + q.end + '" data-kdur="' + (q.end - (q.st || now)) + '"></i></u><small class="gold" data-kend="' + q.end + '">' + fmtT((q.end - now) / 1000) + '</small></div><button type="button" class="big ghost sm2" data-rsx>İptal<br><small>tam iade</small></button></div>' :
+      '<button type="button" class="big" data-rsgo="' + k + '"' + (why ? ' disabled' : '') + '>' + (why ? RSWHY[why] || why : 'Araştır · Sv ' + (l + 1)) + '</button>';
+    sheet('<div class="hd rssh">' + rsIco(n, 76) + '<div><h2>' + n.n + '</h2><p class="mut">' + tr.n + ' · ' + ROMAN[n.r] + '. kademe · Sv ' + l + '/' + n.mx + '</p></div></div>' +
+      '<div class="rseff"><div><small>Şimdi</small><b>' + (l ? rsEffTxt(n, l) : '—') + '</b></div>' + (mx ? '' : '<div><small>Sv ' + (l + 1) + '</small><b class="gold">' + rsEffTxt(n, l + 1) + '</b></div>') + '</div>' +
+      '<h3 class="sub">Gerekenler</h3><ul class="rsreq">' + req + '</ul>' + cost + btn, 'rs' + k);
+  }
+  function rsIdle() { var t = Date.now(); if (t - rsIdleT > 2000) { rsIdleT = t; rsIdleV = KY.rsAny(st); } return rsIdleV; }
+  var rsIdleT = 0, rsIdleV = false;
   function biCell(it, slot, attr) {
     if (!it) return '<button type="button" class="bslot em"' + (attr || '') + '><img src="' + imgSrc(KY.BSBY[slot].img) + '" alt=""><small>' + KY.BSBY[slot].n + '</small></button>';
     return '<button type="button" class="bslot q' + it.q + '" data-bi="' + it.id + '"><img src="' + imgSrc(KY.BSBY[it.s].img) + '" alt="">' + (it.up ? '<em>+' + it.up + '</em>' : '') + '<small>' + KY.BQ[it.q].n + '</small></button>';
@@ -929,6 +986,8 @@
   function auraTxt(it) { var S = KY.BSBY[it.s], v = KY.biAura(it); return S.t + ' +%' + (Math.round(v * 1000) / 10).toString().replace('.', ','); }
   function beyPic(s) { var y = st.bey; return '<span class="pic pd full" style="width:' + s + 'px;height:' + s + 'px"><img src="' + imgSrc(y.img) + '" alt=""></span>'; }
   function renderBey() {
+    var btab = '<div class="tabs">' + [['bey', 'Bey'], ['rs', 'Araştırma']].map(function (x) { return '<button type="button" data-btab="' + x[0] + '"' + (beyTab === x[0] ? ' class="on"' : '') + '>' + x[1] + (x[0] === 'rs' && !KY.rsState(st).q && rsIdle() ? ' <i class="dot"></i>' : '') + '</button>'; }).join('') + '</div>';
+    if (beyTab === 'rs') return setT($('v-bey'), btab + rsHtml());
     var y = st.bey, rk = KY.beyRank(st), b = KY.bonus(st);
     var eq = KY.BSLOT.map(function (S) { return biCell(y.eq[S.k], S.k); }).join('');
     var au = {}; KY.BSLOT.forEach(function (S) { var it = y.eq[S.k]; if (it) au[S.t] = (au[S.t] || 0) + KY.biAura(it); });
@@ -940,13 +999,13 @@
     }).join('');
     var bag = y.bag.slice().sort(function (a, c) { return KY.biScore(c) - KY.biScore(a); });
     var bagH = bag.length ? bag.map(function (it) { var cur = y.eq[it.s], better = !cur || KY.biScore(it) > KY.biScore(cur); return biCell(it).replace('class="bslot', 'class="bslot' + (better ? ' up' : '')); }).join('') : '<p class="mut sm">Çanta boş.</p>';
-    setT($('v-bey'), '<div class="bhd"><button type="button" class="bp" data-bprof>' + beyPic(84) + '</button><div><h2>' + esc(y.n) + ' <small class="rk">' + rk.n + '</small></h2>' +
+    setT($('v-bey'), btab + '<div class="bhd"><button type="button" class="bp" data-bprof>' + beyPic(84) + '</button><div><h2>' + esc(y.n) + ' <small class="rk">' + rk.n + '</small></h2>' +
       '<p class="mut sm">Saldırı ' + nf(KY.beyAtk(st)) + ' · Güç ' + nf(gp(KY.beyPower(st))) + (rk.next ? ' · Ün ' + rk.p + '/' + rk.next : ' · Ün ' + rk.p) + '</p>' +
       '<p class="sm"><img class="ii" src="' + imgSrc('ikon_demir') + '" alt="">' + nf(y.demir) + ' erime puanı · ' + ssvg('kitap', 16) + ' ' + Object.keys(y.kit).reduce(function (a, k) { return a + y.kit[k]; }, 0) + ' kitap</p></div></div>' +
       '<div class="bgrid">' + eq + '</div>' + (aus ? '<div class="baura">' + aus + '</div>' : '') +
       '' +
       '<h3>Beceriler</h3><div class="bsks">' + sk + '</div>' +
-      '<h3>Çanta <small class="mut">' + y.bag.length + '/' + KY.BAG + '</small></h3>' +
+      '<h3>Çanta <small class="mut">' + y.bag.length + '/' + KY.bagCap(st) + '</small></h3>' +
       '<div class="row2"><button type="button" class="big ghost sm2" data-bauto>' + (y.autoEq ? '✓ Daha iyisini otomatik kuşan' : 'Otomatik kuşanma kapalı') + '</button><button type="button" class="big ghost sm2" data-bsa' + (bag.some(function (x) { return x.q <= 2; }) ? '' : ' disabled') + '>Basit · Sağlam · Nadir’i erit</button></div>' +
       '<div class="bbag">' + bagH + '</div>');
   }
@@ -1009,6 +1068,11 @@
     if ((b = t.closest('[data-ulc]')) && !b.disabled) { var ur = KY.ulClaim(st, +b.dataset.ulc); if (ur) { save(); rwSheet('Ulak döndü', rwChips(ur)); refresh(); } return; }
     if ((b = t.closest('[data-km]')) && !b.disabled) { var kmr = KY.kmClaim(st); if (kmr) { save(); rwSheet('Kımız Şöleni', rwChips(kmr)); refresh(); } return; }
     if ((b = t.closest('[data-bol]')) && !b.disabled) { startMode(KY.bolBattle(st)); return; }
+    if ((b = t.closest('[data-btab]'))) { beyTab = b.dataset.btab; buzz(); renderBey(); $('v-bey').scrollTop = 0; return; }
+    if ((b = t.closest('[data-rtab]'))) { rsTab = b.dataset.rtab; buzz(); renderBey(); return; }
+    if ((b = t.closest('[data-rsn]'))) { buzz(); rsSheet(b.dataset.rsn); return; }
+    if ((b = t.closest('[data-rsgo]')) && !b.disabled) { var rk = b.dataset.rsgo; if (KY.rsStart(st, rk)) { buzz([15, 30]); toast('Araştırma başladı: ' + KY.RSN[rk].n); rsIdleT = 0; save(); refresh(); rsSheet(rk); } return; }
+    if ((b = t.closest('[data-rsx]'))) { var rq = KY.rsState(st).q; if (KY.rsCancel(st)) { toast('Araştırma iptal edildi, her şey iade'); rsIdleT = 0; save(); refresh(); if (sheetK === 'rs' + rq.k) rsSheet(rq.k); } return; }
     if ((b = t.closest('[data-ktab]'))) { kurTab = b.dataset.ktab; buzz(); renderKur(); return; }
     if ((b = t.closest('[data-kt]')) && !b.disabled) { if (KY.ktStart(st, b.dataset.kt)) { buzz([15, 30]); toast('Araştırma başladı: ' + KY.KTN[b.dataset.kt].n); save(); refresh(); } return; }
     if ((b = t.closest('[data-ktx]'))) { if (KY.ktCancel(st)) { toast('Araştırma iptal edildi, her şey iade'); save(); refresh(); } return; }
@@ -1080,7 +1144,8 @@
   W.addEventListener('pagehide', function () { if (!passive) { save(); cloudSave(); } });
   W.addEventListener('resize', function () { setTimeout(resize, 50); });
   setInterval(function () {
-    if (!st) return; var done = KY.ktTick(st); if (done) { buzz([20, 40, 20]); toast('Kut Ağacı: ' + KY.KTN[done.k].n + ' Sv ' + done.lv); save(); refresh(); return; }
+    if (!st) return; var rd = KY.rsTick(st); if (rd) { buzz([20, 40, 20]); toast('Araştırma tamam: ' + KY.RSN[rd.k].n + ' Sv ' + rd.lv); rsIdleT = 0; save(); refresh(); if (sheetK === 'rs' + rd.k) rsSheet(rd.k); return; }
+    var done = KY.ktTick(st); if (done) { buzz([20, 40, 20]); toast('Kut Ağacı: ' + KY.KTN[done.k].n + ' Sv ' + done.lv); save(); refresh(); return; }
     var now = Date.now(), rr = false; D.querySelectorAll('[data-kend]').forEach(function (e) { var l = +e.dataset.kend - now; if (l <= 0 && view === 'etk') rr = true; e.textContent = fmtT(l / 1000); });
     if (rr) { renderEtk(); renderTop(); return; }
     D.querySelectorAll('[data-kbar]').forEach(function (e) { var d = +e.dataset.kdur || 1; e.style.width = Math.min(100, Math.max(0, 100 - (+e.dataset.kbar - now) / d * 100)).toFixed(1) + '%'; });

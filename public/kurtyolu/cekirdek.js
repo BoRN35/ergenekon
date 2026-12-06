@@ -80,7 +80,7 @@
     var b = { atk: 0, def: 0, hp: 0, gold: 0, okAtk: 0, akAtk: 0, onHp: 0, heal: 0, crit: 0, energy: 0, speed: 0, loot: 0, mat: 0, rtime: 0 };
     ITEMS.forEach(function (it) { var x = st.items[it.k]; if (x) b[it.s] += x.lv * it.v; });
     SETS.forEach(function (S) { var L = setLv(st, S); if (L) S.b.forEach(function (x) { b[x[0]] += x[1] * L; }); });
-    b.bsk = 0; beyAura(st, b); ktBonus(st, b); eserBonus(st, b);
+    b.bsk = 0; beyAura(st, b); ktBonus(st, b); eserBonus(st, b); rsBonus(st, b);
     b.crit = Math.min(.5, b.crit); b.speed = Math.min(1, b.speed);
     b.kut = 1 + (st.kut || 0) * P.kutV; b.gold = (1 + b.gold) * b.kut - 1;
     return b;
@@ -123,6 +123,7 @@
     Object.keys(st.hs).forEach(function (k) { var x = st.hs[k]; if (!x || !Array.isArray(x.l) || !Array.isArray(x.b)) { delete st.hs[k]; return; } for (var i = 0; i < 5; i++) { x.l[i] = Math.max(1, Math.floor(fin(x.l[i], 1))); x.b[i] = Math.max(0, Math.floor(fin(x.b[i], 0))); } });
     if (!st.parca || typeof st.parca !== 'object') st.parca = {};
     bolState(st); matState(st); esState(st); st.tugK = Math.max(0, Math.min(.999, fin(st.tugK, 0) || 0)); var kt = ktState(st); Object.keys(kt.lv).forEach(function (k) { if (!KTN[k]) return; kt.lv[k] = Math.max(0, Math.min(P.ktMax, Math.floor(+kt.lv[k] || 0))); }); if (kt.q && (!KTN[kt.q.k] || !isFinite(kt.q.end))) kt.q = null;
+    var rs = rsState(st); Object.keys(rs.lv).forEach(function (k) { var n = RSN[k]; if (!n) return; rs.lv[k] = Math.max(0, Math.min(n.mx, Math.floor(+rs.lv[k] || 0))); }); if (rs.q && (!RSN[rs.q.k] || !isFinite(rs.q.end) || !rs.q.c)) rs.q = null;
     sane(st);
     return st;
   }
@@ -152,9 +153,9 @@
     o = o || st.heroes[k] || { lv: 1, st: 0 };
     b = b || bonus(st);
     var m = Math.pow(P.hLv, o.lv - 1) * mileMul(o.lv, h.r) * (1 + .3 * o.st) * RAR[h.r].m * (b.kut || 1);
-    var atk = 30 * R.atk * m * (1 + b.atk + (h.ro === 'ok' ? b.okAtk : 0) + (h.ro === 'ak' ? b.akAtk : 0));
-    var hp = 300 * R.hp * m * (1 + b.hp + (h.ro === 'on' ? b.onHp : 0));
-    var def = 10 * R.def * m * (1 + b.def);
+    var atk = 30 * R.atk * m * (1 + b.atk + (b[h.ro + 'Atk'] || 0));   // rol saldırısı: okAtk, akAtk (+ araştırmadan onAtk, kamAtk)
+    var hp = 300 * R.hp * m * (1 + b.hp + (b[h.ro + 'Hp'] || 0));
+    var def = 10 * R.def * m * (1 + b.def + (b[h.ro + 'Def'] || 0));
     return { hp: hp, atk: atk, def: def, spd: R.spd / (1 + b.speed) };
   }
   function power(x) { return Math.round(x.hp * .1 + x.atk * 2 + x.def * 1.5); }
@@ -268,15 +269,15 @@
   function biAura(it) { var S = BSBY[it.s]; return S.av * BQ[it.q].m * (1 + .1 * it.up); }
   function biScore(it) { return it ? Math.round(biGear(it) * 100 * (1 + 4 * biAura(it) / BSBY[it.s].av / 10)) : 0; }
   function beyAura(st, b) { var y = st.bey; if (!y || !y.eq) return; BSLOT.forEach(function (S) { var it = y.eq[S.k]; if (it) b[S.au] = (b[S.au] || 0) + biAura(it); }); }
-  function beyAtk(st) { var y = st.bey, g = 0; if (!y) return 0; BSLOT.forEach(function (S) { var it = y.eq[S.k]; if (it) g += biGear(it); }); return fin(g * P.beyK * teamAvgAtk(st), 0); } // Bey takımla birlikte büyür; eşyalar çarpanı belirler
+  function beyAtk(st) { var y = st.bey, g = 0; if (!y) return 0; BSLOT.forEach(function (S) { var it = y.eq[S.k]; if (it) g += biGear(it); }); return fin(g * P.beyK * teamAvgAtk(st) * (1 + rsVal(st, 'beyA')), 0); } // Bey takımla birlikte büyür; eşyalar çarpanı belirler
   function beyPower(st) { return Math.round(beyAtk(st) * 3 + BSK.reduce(function (a, s) { return a + (st.bey.sk[s.k] || 0); }, 0) * beyAtk(st) * .5); }
   function beyRankPts(st) { var y = st.bey, p = 0; BSLOT.forEach(function (S) { var it = y.eq[S.k]; if (it) p += it.q * 3 + it.up; }); BSK.forEach(function (s) { p += (y.sk[s.k] || 0) * 3; }); return p; }
   function beyRank(st) { var p = beyRankPts(st), i = 0; BRANK.forEach(function (r, j) { if (p >= r.p) i = j; }); return { i: i, n: BRANK[i].n, p: p, next: BRANK[i + 1] ? BRANK[i + 1].p : null }; }
   function biSalv(it) { return BQ[it.q].dm + Math.floor((it.dm || 0) * .7); }
-  function beySalvage(st, it) { var g = biSalv(it); st.bey.demir = fin(st.bey.demir + g, st.bey.demir); st.bey.sal++; return g; }
+  function beySalvage(st, it) { var g = Math.floor(biSalv(it) * (1 + rsVal(st, 'melt'))); st.bey.demir = fin(st.bey.demir + g, st.bey.demir); st.bey.sal++; return g; }
   function bagPush(st, it) {
     var y = st.bey; y.bag.push(it);
-    if (y.bag.length > BAG) { var lo = 0; y.bag.forEach(function (x, i) { if (biScore(x) < biScore(y.bag[lo])) lo = i; }); return { salv: beySalvage(st, y.bag.splice(lo, 1)[0]) }; }
+    if (y.bag.length > bagCap(st)) { var lo = 0; y.bag.forEach(function (x, i) { if (biScore(x) < biScore(y.bag[lo])) lo = i; }); return { salv: beySalvage(st, y.bag.splice(lo, 1)[0]) }; }
     return null;
   }
   // yeni eşya: daha iyiyse otomatik kuşan (eski çantaya), değilse çantaya; çanta doluysa en zayıfı erir
@@ -296,7 +297,7 @@
   function beyFind(st, id) { var y = st.bey; for (var k in y.eq) if (y.eq[k] && y.eq[k].id === id) return y.eq[k]; return y.bag.filter(function (x) { return x.id === id; })[0] || null; }
   function beySell(st, id) { var y = st.bey, i = y.bag.findIndex(function (x) { return x.id === id; }); if (i < 0) return 0; return beySalvage(st, y.bag.splice(i, 1)[0]); }
   function beySellAll(st, maxQ) { var y = st.bey, g = 0, keep = []; y.bag.forEach(function (x) { if (x.q <= maxQ) g += beySalvage(st, x); else keep.push(x); }); y.bag = keep; return g; }
-  function upCost(st, it) { return { demir: Math.ceil(P.upB * Math.pow(P.upG, it.up) * (1 + it.q * .25)) }; }   // yalnız eritme puanı (demir)
+  function upCost(st, it) { return { demir: Math.ceil(P.upB * Math.pow(P.upG, it.up) * (1 + it.q * .25) * Math.max(.5, 1 - rsVal(st, 'upc'))) }; }   // yalnız eritme puanı (demir)
   function beyUpgrade(st, id) {
     var it = beyFind(st, id); if (!it) return false; var c = upCost(st, it);
     if (!isFinite(c.demir) || st.bey.demir < c.demir) return false;
@@ -447,7 +448,7 @@
   }
   function hit(B, a, t, mul) {
     var atk = a.atk * (1 + (a.bT > 0 ? a.bA : 0)) * mul, crit = B.R() < (a.side === 0 ? .05 + B.b.crit : .05 + (B.ob ? B.ob.crit : 0)) + (a.cr || 0);
-    var d = atk * atk / (atk + t.def) * (crit ? 1.6 : 1) * (0.92 + B.R() * 0.16);
+    var d = atk * atk / (atk + t.def) * (crit ? 1.6 + (a.side === 0 ? B.b.critD || 0 : 0) : 1) * (0.92 + B.R() * 0.16);
     if (t.sh > 0) { var ab = Math.min(t.sh, d); t.sh -= ab; d -= ab; }
     if (t.inf) { t.dmg = (t.dmg || 0) + d; t.hp = t.max - t.dmg % t.max; } else t.hp -= d; t.en = Math.min(100, t.en + 8);
     B.ev.push({ t: 'hit', a: a, b: t, v: d, c: crit });
@@ -535,15 +536,115 @@
   function ktCancel(st) { var t = ktState(st), q = t.q; if (!q) return false; var m = matState(st); st.akce += q.c.akce || 0; m.tuy += q.c.tuy || 0; m.pos += q.c.pos || 0; m.tas += q.c.tas || 0; t.q = null; return true; } // tam iade
   function ktTick(st, now) { var t = ktState(st), q = t.q; if (!q || (now || Date.now()) < q.end) return null; t.lv[q.k] = (t.lv[q.k] || 0) + 1; t.q = null; return { k: q.k, lv: t.lv[q.k] }; }
   function rollMat(st, R, foe, b) {
-    var ch = foe.big ? P.mBig : foe.boss ? P.mBoss : foe.kervan ? P.mKv : P.mFoe; ch *= 1 + (b.mat || 0); if (R() >= ch) return [];
-    var m = matState(st), out = [];
-    if (foe.big) { out = ['tas', R() < .5 ? 'tuy' : 'pos', R() < .5 ? 'tuy' : 'pos']; }
+    var mt = b.mTuy || 0, mp = b.mPos || 0, pt = (1 + mt) / (2 + mt + mp);   // araştırma: tüy/post şansı, gök taşı şansı
+    var ch = foe.big ? P.mBig : foe.boss ? P.mBoss : foe.kervan ? P.mKv : P.mFoe; ch *= 1 + (b.mat || 0) + (mt + mp) / 2; if (R() >= ch) return [];
+    var m = matState(st), out = [], tp = function () { return R() < pt ? 'tuy' : 'pos'; };
+    if (foe.big) { out = ['tas', tp(), tp()]; if (R() < (b.mTas || 0)) out.push('tas'); }
     else if (foe.kervan) out = ['tas'];
-    else if (foe.boss) { out = [R() < .5 ? 'tuy' : 'pos']; if (R() < .25) out.push('tas'); }
-    else out = [R() < .5 ? 'tuy' : 'pos'];
+    else if (foe.boss) { out = [tp()]; if (R() < .25 * (1 + (b.mTas || 0))) out.push('tas'); }
+    else out = [tp()];
     out.forEach(function (k) { m[k]++; }); return out;
   }
   KY.MAT = MAT; KY.MBY = MBY; KY.KT = KT; KY.KTN = KTN; KY.ktState = ktState; KY.matState = matState; KY.ktLv = ktLv; KY.ktCost = ktCost; KY.ktCan = ktCan; KY.ktStart = ktStart; KY.ktCancel = ktCancel; KY.ktTick = ktTick; KY.rollMat = rollMat;
+  /* ---------- Bey Araştırması (6.12): Whiteout Survival "Araştırma Merkezi" uyarlaması ----------
+     3 ağaç: Savaş, Büyüme, Ekonomi. Düğümler kademe sıralarında; sıra, rekor dalgayla açılır (WOS'ta Araştırma Merkezi seviyesi).
+     Önkoşul: bağlı önceki düğüm(ler) belli seviyede. Aynı anda tek araştırma (Kut Ağacı'ndan ayrı kuyruk).
+     Bedel: akçe + erime puanı (Bey'in demiri) + üst sıralarda gök taşı + süre. Anında bitirme yok, iptal tam iade. */
+  P.rsAk = 60; P.rsAkG = 1.3; P.rsRowG = 1.25; P.rsDm = 6; P.rsDmG = 1.2; P.rsT = 300; P.rsTG = 1.4; P.rsRowT = 1.5;
+  var RSG = [1, 10, 20, 35, 50, 70, 90, 120, 150, 180];   // sıra kapısı: bu dalgaya ulaşılınca açılır
+  // düğüm: [anahtar, ad, sıra, sütun 0-2, etkiler [[alan, sv başına]], en üst sv, önkoşul [[anahtar, sv]], resim]
+  var RS = [
+    { k: 'sv', n: 'Savaş', d: 'Takımın saldırı, can, savunma ve Bey', nd: [
+      ['sv1', 'Silah Hazırlığı I', 0, 1, [['atk', .01]], 5, [], 'ikon_guc'],
+      ['sv2', 'Öncü Zırhı I', 1, 0, [['onDef', .03]], 5, [['sv1', 2]], 'ikon_kalkan'],
+      ['sv3', 'Akıncı Zırhı I', 1, 1, [['akDef', .03]], 5, [['sv1', 2]], 'esya_govde'],
+      ['sv4', 'Okçu Zırhı I', 1, 2, [['okDef', .03]], 5, [['sv1', 2]], 'esya_kafa'],
+      ['sv5', 'Hayatta Kalma I', 2, 1, [['hp', .01]], 5, [['sv2', 2], ['sv3', 2], ['sv4', 2]], 'ky/sk_y_on'],
+      ['sv6', 'Öncü Bileme I', 3, 0, [['onAtk', .03]], 5, [['sv5', 2]], 'ky/sk_w_on'],
+      ['sv7', 'Akıncı Bileme I', 3, 1, [['akAtk', .03]], 5, [['sv5', 2]], 'ky/sk_w_ak'],
+      ['sv8', 'Keskin Nişan I', 3, 2, [['okAtk', .03]], 5, [['sv5', 2]], 'ky/sk_w_ok'],
+      ['sv9', 'Alay Genişletme I', 4, 1, [['beyA', .05]], 5, [['sv6', 3], ['sv7', 3], ['sv8', 3]], 'dekor_bayrak_kirmizi'],
+      ['sv10', 'Yakın Dövüş I', 5, 0, [['onHp', .03], ['akHp', .03]], 5, [['sv9', 2]], 'ky/sk_t_on'],
+      ['sv11', 'Atış Düzeni I', 5, 2, [['okHp', .03], ['kamHp', .03]], 5, [['sv9', 2]], 'ky/sk_t_ok'],
+      ['sv12', 'Ölümcül Vuruş I', 6, 0, [['critD', .05]], 5, [['sv10', 3]], 'ky/sk_big'],
+      ['sv13', 'Kam Muhafızları I', 6, 1, [['kamAtk', .03], ['heal', .02]], 5, [['sv10', 3], ['sv11', 3]], 'ky/sk_w_kam'],
+      ['sv14', 'Karşılık Taktiği I', 6, 2, [['crit', .005]], 5, [['sv11', 3]], 'ky/sk_t_ak'],
+      ['sv15', 'Silah Hazırlığı II', 7, 1, [['atk', .02]], 5, [['sv12', 3], ['sv13', 3], ['sv14', 3]], 'ikon_guc'],
+      ['sv16', 'Kalkan Düzeni', 8, 0, [['def', .02]], 5, [['sv15', 3]], 'ky/sk_shield'],
+      ['sv17', 'Hayatta Kalma II', 8, 2, [['hp', .02]], 5, [['sv15', 3]], 'ky/sk_y_on'],
+      ['sv18', 'Hücum Teknikleri', 9, 1, [['atk', .03]], 10, [['sv16', 5], ['sv17', 5]], 'ky/sk_aoe']] },
+    { k: 'by', n: 'Büyüme', d: 'Araştırma hızı, beceriler, Bey çantası ve yükseltme', nd: [
+      ['by1', 'Otağ Genişletme I', 0, 0, [['bag', 2]], 5, [], 'dekor_cadir'],
+      ['by2', 'Revir Genişletme I', 0, 2, [['hp', .01]], 5, [], 'bina_sifa_t4'],
+      ['by3', 'Alet Geliştirme I', 1, 1, [['rtime', .02]], 5, [['by1', 1], ['by2', 1]], 'bina_demirci_t4'],
+      ['by4', 'Eğitmen Aletleri I', 2, 0, [['energy', .01]], 5, [['by3', 2]], 'bina_kisla_t4'],
+      ['by5', 'Sargı I', 2, 2, [['heal', .03]], 5, [['by3', 2]], 'ky/sk_heal'],
+      ['by6', 'Komuta Taktikleri I', 3, 1, [['bsk', .05]], 3, [['by4', 2], ['by5', 2]], 'dekor_bayrak_mavi'],
+      ['by7', 'Ustalık I', 4, 0, [['upc', .04]], 5, [['by6', 1]], 'ikon_demir'],
+      ['by8', 'Alet Geliştirme II', 4, 2, [['rtime', .02]], 5, [['by6', 1]], 'bina_demirci_t4'],
+      ['by9', 'Otağ Genişletme II', 5, 0, [['bag', 3]], 5, [['by7', 3]], 'dekor_cadir'],
+      ['by10', 'Eğitmen Aletleri II', 5, 2, [['energy', .015]], 5, [['by8', 3]], 'bina_kisla_t4'],
+      ['by11', 'Rüzgâr Eğitimi', 6, 1, [['speed', .01]], 5, [['by9', 2], ['by10', 2]], 'ikon_enerji'],
+      ['by12', 'Komuta Taktikleri II', 7, 0, [['bsk', .05]], 3, [['by11', 3]], 'dekor_bayrak_mavi'],
+      ['by13', 'Sargı II', 7, 2, [['heal', .04]], 5, [['by11', 3]], 'ky/sk_heal'],
+      ['by14', 'Ustalık II', 8, 1, [['upc', .04]], 5, [['by12', 2], ['by13', 3]], 'ikon_demir'],
+      ['by15', 'Alet Geliştirme III', 9, 1, [['rtime', .03]], 5, [['by14', 3]], 'bina_demirci_t4']] },
+    { k: 'ek', n: 'Ekonomi', d: 'Akçe, ganimet, malzeme, erime puanı', nd: [
+      ['ek1', 'Akçe Çıktısı I', 0, 1, [['gold', .03]], 5, [], 'kafile'],
+      ['ek2', 'Kartal Avcılığı I', 1, 0, [['mTuy', .08]], 5, [['ek1', 2]], 'ky/sk_y_ok'],
+      ['ek3', 'Kurt Avcılığı I', 1, 2, [['mPos', .08]], 5, [['ek1', 2]], 'bina_avci_t4'],
+      ['ek4', 'Hazine Avı I', 2, 1, [['loot', .01]], 5, [['ek2', 2], ['ek3', 2]], 'sandik'],
+      ['ek5', 'Ocak Ustalığı I', 3, 0, [['melt', .05]], 5, [['ek4', 2]], 'ikon_erime'],
+      ['ek6', 'Bey Hazinesi I', 3, 2, [['bdrop', .05]], 5, [['ek4', 2]], 'esya_kupe'],
+      ['ek7', 'Akçe Çıktısı II', 4, 1, [['gold', .04]], 5, [['ek5', 2], ['ek6', 2]], 'kafile'],
+      ['ek8', 'Gök Taşı Arayıcılığı', 5, 0, [['mTas', .1]], 5, [['ek7', 2]], 'ikon_kutsal_yer'],
+      ['ek9', 'Bilge Kitaplar I', 5, 2, [['kit', .08]], 5, [['ek7', 2]], 'tuketim_kitap'],
+      ['ek10', 'Hazine Avı II', 6, 1, [['loot', .015]], 5, [['ek8', 2], ['ek9', 2]], 'sandik'],
+      ['ek11', 'Kartal Avcılığı II', 7, 0, [['mTuy', .1]], 5, [['ek10', 3]], 'ky/sk_y_ok'],
+      ['ek12', 'Kurt Avcılığı II', 7, 2, [['mPos', .1]], 5, [['ek10', 3]], 'bina_avci_t4'],
+      ['ek13', 'Akçe Çıktısı III', 8, 1, [['gold', .05]], 5, [['ek11', 3], ['ek12', 3]], 'kafile'],
+      ['ek14', 'Ocak Ustalığı II', 9, 1, [['melt', .06]], 5, [['ek13', 3]], 'bina_ocak_t4']] }
+  ], RSN = {}, RSL = [];
+  RS.forEach(function (tr) { tr.nd = tr.nd.map(function (a) { var n = { k: a[0], n: a[1], r: a[2], c: a[3], e: a[4], mx: a[5], req: a[6], im: a[7], tr: tr.k }; RSN[n.k] = n; RSL.push(n); return n; }); });
+  // etki adları (arayüz); düz (yüzde olmayan) etkiler: bag
+  var RSD = { rtime: 1, upc: 1 }, RSF = { bag: 1 };   // RSD: azaltan etki (−%), RSF: düz sayı
+  var RSE = { atk: 'Takım saldırısı', hp: 'Takım canı', def: 'Takım savunması', onDef: 'Öncü savunması', akDef: 'Akıncı savunması', okDef: 'Okçu savunması',
+    onAtk: 'Öncü saldırısı', akAtk: 'Akıncı saldırısı', okAtk: 'Okçu saldırısı', kamAtk: 'Kam saldırısı', onHp: 'Öncü canı', akHp: 'Akıncı canı', okHp: 'Okçu canı', kamHp: 'Kam canı',
+    beyA: 'Bey saldırısı', critD: 'Kritik hasarı', crit: 'Kritik şansı', heal: 'İyileştirme', bag: 'Bey çanta yeri', rtime: 'Araştırma süresi', energy: 'Beceri dolumu',
+    bsk: 'Bey becerileri', upc: 'Bey eşya yükseltme bedeli', speed: 'Saldırı hızı', gold: 'Akçe', mTuy: 'Kartal tüyü şansı', mPos: 'Kurt postu şansı', mTas: 'Gök taşı şansı',
+    loot: 'Eşya şansı', melt: 'Erime puanı', bdrop: 'Bey eşyası şansı', kit: 'Kitap şansı' };
+  function rsState(st) { var r = st.brs; if (!r || typeof r !== 'object' || Array.isArray(r)) r = st.brs = { lv: {}, q: null }; /* st.rs sıfırlama işareti; araştırma st.brs'de */ if (!r.lv || typeof r.lv !== 'object' || Array.isArray(r.lv)) r.lv = {}; if (r.q === undefined) r.q = null; return r; }
+  function rsLv(st, k) { return rsState(st).lv[k] || 0; }
+  function rsVal(st, s) { var lv = rsState(st).lv, v = 0; RSL.forEach(function (n) { var l = lv[n.k]; if (l) n.e.forEach(function (e) { if (e[0] === s) v += l * e[1]; }); }); return v; }
+  function rsBonus(st, b) { var lv = rsState(st).lv; RSL.forEach(function (n) { var l = lv[n.k]; if (l) n.e.forEach(function (e) { b[e[0]] = (b[e[0]] || 0) + l * e[1]; }); }); }
+  function rsDone(st) { var lv = rsState(st).lv; return RSL.reduce(function (a, n) { return a + Math.min(n.mx, lv[n.k] || 0); }, 0); }
+  function rsMax() { return RSL.reduce(function (a, n) { return a + n.mx; }, 0); }
+  function rsCost(st, k, b) {
+    var n = RSN[k], l = rsLv(st, k), r = n.r; b = b || bonus(st);
+    return { akce: Math.floor(goldPerKill(Math.max(1, (st.maxWave || 1) - 1)) * P.rsAk * Math.pow(P.rsRowG, r) * Math.pow(P.rsAkG, l)),
+      dm: Math.ceil(P.rsDm * (1 + r) * Math.pow(P.rsDmG, l)), tas: r >= 5 ? Math.ceil((r - 4) * (1 + l) / 3) : 0,
+      secs: Math.round(Math.min(P.ktCap, P.rsT * Math.pow(P.rsRowT, r) * Math.pow(P.rsTG, l)) * Math.max(.4, 1 - (b.rtime || 0))) };
+  }
+  // neden yapılamaz: '' = yapılabilir
+  function rsCan(st, k, b) {
+    var n = RSN[k]; if (!n) return 'yok'; var l = rsLv(st, k);
+    if (l >= n.mx) return 'en üst'; if ((st.maxWave || 1) < RSG[n.r]) return 'dalga';
+    for (var i = 0; i < n.req.length; i++) if (rsLv(st, n.req[i][0]) < n.req[i][1]) return 'kilit';
+    if (rsState(st).q) return 'meşgul';
+    var c = rsCost(st, k, b), m = matState(st); if (st.akce < c.akce) return 'akçe'; if ((st.bey.demir || 0) < c.dm) return 'erime'; if (m.tas < c.tas) return 'taş'; return '';
+  }
+  function rsStart(st, k, now) {
+    if (rsCan(st, k)) return false; var c = rsCost(st, k), m = matState(st); now = now || Date.now();
+    st.akce -= c.akce; st.bey.demir -= c.dm; m.tas -= c.tas;
+    rsState(st).q = { k: k, st: now, end: now + c.secs * 1000, c: { akce: c.akce, dm: c.dm, tas: c.tas } }; dAdd(st, 'kt', 1); return true;
+  }
+  function rsCancel(st) { var r = rsState(st), q = r.q; if (!q) return false; var m = matState(st); st.akce += q.c.akce || 0; st.bey.demir += q.c.dm || 0; m.tas += q.c.tas || 0; r.q = null; return true; } // tam iade
+  function rsTick(st, now) { var r = rsState(st), q = r.q; if (!q || (now || Date.now()) < q.end) return null; r.lv[q.k] = (r.lv[q.k] || 0) + 1; r.q = null; return { k: q.k, lv: r.lv[q.k] }; }
+  // yapılabilecek bir araştırma var mı (rozet için; bonus bir kez hesaplanır)
+  function rsAny(st) { if (rsState(st).q) return false; var b = bonus(st); for (var i = 0; i < RSL.length; i++) if (!rsCan(st, RSL[i].k, b)) return true; return false; }
+  function bagCap(st) { return BAG + Math.floor(rsVal(st, 'bag')); }
+  KY.RS = RS; KY.RSN = RSN; KY.RSL = RSL; KY.RSG = RSG; KY.RSE = RSE; KY.RSD = RSD; KY.RSF = RSF; KY.rsState = rsState; KY.rsLv = rsLv; KY.rsVal = rsVal; KY.rsCost = rsCost; KY.rsCan = rsCan; KY.rsStart = rsStart;
+  KY.rsCancel = rsCancel; KY.rsTick = rsTick; KY.rsAny = rsAny; KY.rsDone = rsDone; KY.rsMax = rsMax; KY.bagCap = bagCap;
 
   function lootFor(st, B, foe) {
     var b = B.b, g = goldPerKill(B.wave, b) * (foe.big ? 30 : foe.boss ? 12 : foe.kervan ? 10 : 1), drops = rollDrops(B.R, B.wave, foe, b, st.maxWave), ups = [];
@@ -551,10 +652,10 @@
     drops.forEach(function (d) { var u = addItem(st, d.k, d.p); d.lv = st.items[d.k].lv; d.src = foe.big ? 'Büyük Boss' : foe.boss ? 'Boss' : foe.kervan ? 'Kervan' : foe.n; if (u) ups.push({ k: d.k, lv: d.lv }); });
     st.drops += drops.length; dAdd(st, 'kill', 1); dAdd(st, 'drop', drops.length); if (foe.boss) { st.bosses++; dAdd(st, 'boss', 1); }
     var bey = [], kit = [];
-    if (!foe.kervan && B.R() < (foe.big ? P.beyBig : foe.boss ? P.beyBoss : P.beyDrop * (1 + b.loot))) bey.push(beyGain(st, mkBeyItem(B.R, B.wave, foe.big ? BDROP.big : foe.boss ? BDROP.boss : BDROP.foe)));
-    if (foe.boss && B.R() < (foe.big ? P.kitBig : P.kitBoss)) { var bk = rollBook(B.R); st.bey.kit[bk] = (st.bey.kit[bk] || 0) + 1; kit.push(bk); }
+    if (!foe.kervan && B.R() < (foe.big ? P.beyBig : foe.boss ? P.beyBoss : P.beyDrop * (1 + b.loot)) * (1 + (b.bdrop || 0))) bey.push(beyGain(st, mkBeyItem(B.R, B.wave, foe.big ? BDROP.big : foe.boss ? BDROP.boss : BDROP.foe)));
+    if (foe.boss && B.R() < (foe.big ? P.kitBig : P.kitBoss) * (1 + (b.kit || 0))) { var bk = rollBook(B.R); st.bey.kit[bk] = (st.bey.kit[bk] || 0) + 1; kit.push(bk); }
     var hb = [], cards = [];
-    if (B.R() < (foe.big ? P.hbBig : foe.boss ? P.hbBoss : P.hbFoe)) hb.push(rollBookFor(st, B.R));
+    if (B.R() < (foe.big ? P.hbBig : foe.boss ? P.hbBoss : P.hbFoe) * (1 + (b.kit || 0))) hb.push(rollBookFor(st, B.R));
     if (!foe.kervan && B.R() < (foe.big ? P.cBig : foe.boss ? P.cBoss : P.cFoe)) cards.push(rollCard(st, B.R));
     var mat = rollMat(st, B.R, foe, b);
     return { g: g, drops: drops, ups: ups, bey: bey, kit: kit, hb: hb, cards: cards, mat: mat };

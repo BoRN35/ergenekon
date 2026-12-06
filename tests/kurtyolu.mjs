@@ -335,4 +335,30 @@ KY.dailies(dg, T0 + 864e5); assert.equal(KY.dailies(dg, T0 + 864e5).find(x => x.
   const bad = Object.assign(KY.fresh(), { toy: 'x', bs: 5, kz: null, ul: [], eser: 'y' }); const NB = KY.normalize(JSON.parse(JSON.stringify(bad)));
   assert.equal(KY.toyState(NB).i, 0); assert.equal(KY.bsQuiz(NB, D).length, 3); assert.equal(KY.kzState(NB, D).left, 6); assert.ok(KY.ulState(NB, D).m.length >= 4); assert.deepEqual(KY.esState(NB), {}); }
 
+// Bey Araştırması (6.12, WOS Araştırma Merkezi): sıra kapısı (rekor dalga), önkoşul, tek kuyruk, tam iade, bonuslar; st.rs sıfırlama işaretine dokunmaz
+{ const s = KY.fresh(); s.maxWave = 5; s.akce = 1e15; s.bey.demir = 0; const m = KY.matState(s); const now = 1e12;
+  assert.equal(KY.RS.length, 3); assert.equal(KY.RSL.length, 47); assert.ok(KY.RSL.every(n => n.req.every(r => KY.RSN[r[0]] && KY.RSN[r[0]].r < n.r)), 'önkoşul önceki sırada');
+  assert.equal(KY.rsCan(s, 'sv1'), 'erime'); s.bey.demir = 1e6; assert.equal(KY.rsCan(s, 'sv1'), ''); assert.equal(KY.rsCan(s, 'sv2'), 'dalga'); s.maxWave = 200;
+  assert.equal(KY.rsCan(s, 'sv2'), 'kilit'); assert.equal(KY.rsCan(s, 'sv10'), 'kilit'); assert.equal(KY.rsCan(s, 'nope'), 'yok');
+  const a0 = KY.bonus(s).atk, ak = s.akce, dm = s.bey.demir;
+  assert.ok(KY.rsStart(s, 'sv1', now)); assert.ok(s.akce < ak && s.bey.demir < dm); assert.equal(KY.rsCan(s, 'ek1'), 'meşgul');
+  assert.equal(KY.ktCan(s, 'k1') === 'meşgul', false, 'Kut Ağacı ayrı kuyruk');
+  assert.equal(KY.rsTick(s, now + 1000), null); assert.ok(KY.rsTick(s, now + 1e9)); assert.equal(KY.rsLv(s, 'sv1'), 1); assert.ok(Math.abs(KY.bonus(s).atk - a0 - .01) < 1e-9);
+  const t1 = s.akce, d1 = s.bey.demir; KY.rsStart(s, 'sv1', now); KY.rsCancel(s); assert.equal(s.akce, t1); assert.equal(s.bey.demir, d1, 'tam iade');
+  for (let i = 0; i < 4; i++) { KY.rsStart(s, 'sv1', now); KY.rsTick(s, now + 1e9); } assert.equal(KY.rsCan(s, 'sv1'), 'en üst'); assert.equal(KY.rsLv(s, 'sv1'), 5);
+  // gök taşı: 6. sıradan sonra
+  assert.equal(KY.rsCost(s, 'sv1').tas, 0); assert.ok(KY.rsCost(s, 'sv10').tas >= 1); assert.equal(KY.rsCost(s, 'sv18').secs <= 43200, true);
+  // etkiler: çanta, Bey saldırısı, rol saldırısı, eritme, yükseltme bedeli
+  s.brs.lv.by1 = 5; assert.equal(KY.bagCap(s), 40); const ba = KY.beyAtk(s); s.brs.lv.sv9 = 5; assert.ok(KY.beyAtk(s) > ba * 1.2);
+  const hk = s.team[0], ro = KY.HBY[hk].ro, h0 = KY.heroStats(s, hk).atk; s.brs.lv[{ on: 'sv6', ak: 'sv7', ok: 'sv8', kam: 'sv13' }[ro]] = 5; assert.ok(KY.heroStats(s, hk).atk > h0 * 1.1, 'rol saldırısı');
+  s.brs.lv.by3 = 5; s.brs.lv.by8 = 5; s.brs.lv.by15 = 5; assert.ok(KY.rsCost(s, 'sv2').secs < KY.rsCost(KY.fresh(), 'sv2').secs, 'araştırma hızı');
+  // kayıt: st.rs (sıfırlama işareti) değişmez, araştırma st.brs'de; bozuk değerler düzelir, bilinmeyen anahtar korunur
+  s.brs.lv.zz9 = 3; s.brs.lv.sv2 = 99; const N = KY.normalize(JSON.parse(JSON.stringify(s))); assert.equal(N.rs, KY.SIFIR); assert.equal(N.brs.lv.sv2, 5); assert.equal(N.brs.lv.zz9, 3); assert.equal(N.brs.lv.by1, 5);
+  const bad = Object.assign(KY.fresh(), { brs: 'x' }); assert.deepEqual(KY.normalize(JSON.parse(JSON.stringify(bad))).brs, { lv: {}, q: null });
+  const bq = Object.assign(KY.fresh(), { brs: { lv: {}, q: { k: 'nope', end: 5 } } }); assert.equal(KY.normalize(JSON.parse(JSON.stringify(bq))).brs.q, null);
+  // malzeme şansı: Kartal Avcılığı tüyü öne çıkarır
+  const d = KY.fresh(); d.wave = 20; d.maxWave = 20; d.brs = { lv: { ek2: 5, ek11: 5 }, q: null }; let tu = 0, po = 0;
+  for (let i = 0; i < 400; i++) { const Bx = KY.newBattle(d, i + 1); for (const k of KY.lootFor(d, Bx, { big: true, boss: true }).mat) { if (k === 'tuy') tu++; if (k === 'pos') po++; } }
+  assert.ok(tu > po * 1.4, 'tüy ağırlıklı: ' + tu + '/' + po); }
+
 console.log('kurtyolu: tamam');
