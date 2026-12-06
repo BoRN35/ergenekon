@@ -596,3 +596,4 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 - **Metal Türk motifli CSS** (stil.css sonu): kilim şeridi (`--kilim`), Selçuklu yıldızı zemin (`--star`), koçboynuzu köşeler (`--ctl/--ctr`), Kayı tamgası başlık (`--tamga`), dövme demir paneller (`--metal`), dövme altın / çini turkuaz / çelik düğmeler. Animasyon yok.
 - Etkinlikler denge simülasyonunda yok (sim değişmedi: 1 sa 60 · 1 g 280 · 1 hf 570). Tahmini ek tuğ ≈ 6–7/gün (Toy ~1, Harami 1, Bilge ~0,7, Kımız ~0,4, Ulak ~1,6, Av ~2).
 - Sürümler: stil.css v16, cekirdek.js v27, oyun.js v24, sw CACHE kurtyolu-v30. Testler: tests/kurtyolu.mjs "6.12 etkinlikler" bloğu.
+- **6.12 (ek, kullanıcı "Yap"):** etkinlik tuğları yarıya: `P.etkTug = .5`, `giveRw` yarımları `st.tugK`'da biriktirir (iki yarım = 1 tuğ; normalize 0–0,999). Arayüzde `tugTxt` → ½, 1½; Kurultay sayacında ½ görünür. Ek tuğ ≈ 3,3/gün. Sürümler: cekirdek v28, oyun v25, CACHE kurtyolu-v31.

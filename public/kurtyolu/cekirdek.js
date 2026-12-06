@@ -122,7 +122,7 @@
     if (!st.hs || typeof st.hs !== 'object') st.hs = {};
     Object.keys(st.hs).forEach(function (k) { var x = st.hs[k]; if (!x || !Array.isArray(x.l) || !Array.isArray(x.b)) { delete st.hs[k]; return; } for (var i = 0; i < 5; i++) { x.l[i] = Math.max(1, Math.floor(fin(x.l[i], 1))); x.b[i] = Math.max(0, Math.floor(fin(x.b[i], 0))); } });
     if (!st.parca || typeof st.parca !== 'object') st.parca = {};
-    bolState(st); matState(st); esState(st); var kt = ktState(st); Object.keys(kt.lv).forEach(function (k) { if (!KTN[k]) return; kt.lv[k] = Math.max(0, Math.min(P.ktMax, Math.floor(+kt.lv[k] || 0))); }); if (kt.q && (!KTN[kt.q.k] || !isFinite(kt.q.end))) kt.q = null;
+    bolState(st); matState(st); esState(st); st.tugK = Math.max(0, Math.min(.999, fin(st.tugK, 0) || 0)); var kt = ktState(st); Object.keys(kt.lv).forEach(function (k) { if (!KTN[k]) return; kt.lv[k] = Math.max(0, Math.min(P.ktMax, Math.floor(+kt.lv[k] || 0))); }); if (kt.q && (!KTN[kt.q.k] || !isFinite(kt.q.end))) kt.q = null;
     sane(st);
     return st;
   }
@@ -891,7 +891,7 @@
   function giveRw(st, rw, R) {
     var r = { akce: 0, tug: 0, mat: {}, books: [], cards: [], bk: [] }, m = matState(st), i, k;
     if (rw.a) { r.akce = Math.floor(gpkNow(st) * rw.a); st.akce = fin(st.akce + r.akce, st.akce); }
-    if (rw.tug) { r.tug = rw.tug; st.tug += rw.tug; }
+    if (rw.tug) { var tk = fin(st.tugK, 0) + rw.tug * P.etkTug, tw = Math.floor(tk + 1e-9); r.tug = rw.tug * P.etkTug; st.tug += tw; st.tugK = Math.max(0, tk - tw); }
     if (rw.mat) Object.keys(rw.mat).forEach(function (x) { m[x] += rw.mat[x]; r.mat[x] = (r.mat[x] || 0) + rw.mat[x]; });
     for (i = 0; i < (rw.matN || 0); i++) { k = rMat(R); m[k]++; r.mat[k] = (r.mat[k] || 0) + 1; }
     for (i = 0; i < (rw.book || 0); i++) if (ownedKeys(st).length) r.books.push(rollBookFor(st, R));
@@ -899,6 +899,7 @@
     for (i = 0; i < (rw.bk || 0); i++) { k = rollBook(R); st.bey.kit[k] = (st.bey.kit[k] || 0) + 1; r.bk.push(k); }
     return r;
   }
+  P.etkTug = .5; // 6.12: kullanıcı isteğiyle etkinlik tuğları yarıya; yarım tuğ st.tugK'da birikir, iki yarım = 1 tuğ
   function seedOf(s) { return s || (Date.now() & 0x7fffffff); }
 
   // 1) Yedi Gün Toyu: her yeni gün bir sofra; kaçan gün birikmez, sıra kaldığı yerden sürer

@@ -677,11 +677,12 @@
   /* ---------- ETKİNLİKLER (6.12): kartlı merkez + 10 etkinlik ---------- */
   function gpkU() { return KY.goldPerKill(Math.max(1, st.maxWave - 1)); }
   var TUGI = '<img src="../assets/img/dekor_bayrak_kirmizi.webp" alt="">';
+  function tugTxt(x) { var w = Math.floor(x + 1e-9), h = x - w > .01; return w ? w + (h ? '½' : '') : '½'; }
   function chip(ic, t) { return '<span class="chip">' + ic + '<b>' + t + '</b></span>'; }
   function rwChips(r) {
     if (!r) return ''; var h = '';
     if (r.akce) h += chip('<i class="ic-akce"></i>', '+' + nf(r.akce));
-    if (r.tug) h += chip(TUGI, '+' + r.tug);
+    if (r.tug) h += chip(TUGI, '+' + tugTxt(r.tug));
     Object.keys(r.mat || {}).forEach(function (k) { h += chip(micon(k, 18), '+' + r.mat[k] + ' ' + KY.MBY[k].n); });
     (r.books || []).forEach(function (x) { h += chip(ssvg('kitap', 18), esc(KY.HBY[x.k].s[x.i])); });
     (r.cards || []).forEach(function (c) { h += chip(hpic(c.k, 20), (c.isNew ? 'Yeni: ' : '+1 kart ') + esc(KY.HBY[c.k].n)); });
@@ -691,7 +692,7 @@
   function rwPrev(rw) {
     var h = '';
     if (rw.a) h += chip('<i class="ic-akce"></i>', nf(Math.floor(gpkU() * rw.a)));
-    if (rw.tug) h += chip(TUGI, rw.tug);
+    if (rw.tug) h += chip(TUGI, tugTxt(rw.tug * KY.P.etkTug));
     if (rw.mat) Object.keys(rw.mat).forEach(function (k) { h += chip(micon(k, 16), rw.mat[k]); });
     if (rw.matN) h += chip(micon('tuy', 16), rw.matN);
     if (rw.book) h += chip(ssvg('kitap', 16), rw.book);
@@ -733,7 +734,7 @@
     var h = KY.hrState(st), g = gpkU();
     return evHead('Harami Baskını', 'Kervanı savun · 40 sn · dalga dalga sertleşir') +
       '<div class="ebx">' + evIcon('hr', 54) + '<div><b>Rekor ' + h.best + ' dalga</b><small>İlk dalga ' + KY.hrWave(st) + '. dalga gücünde</small></div></div>' +
-      '<div class="rwl"><span>Harami başına</span><b><i class="ic-akce"></i>' + nf(g * 12) + '</b><span>Dalga başına</span><b><i class="ic-akce"></i>' + nf(g * 40) + '</b><span>Her 2 dalga</span><b>' + micon('tuy', 16) + ' 1</b><span>Günde ilk 3 dalga</span><b>' + TUGI + ' 1' + (h.clr ? ' ✓' : '') + '</b></div>' +
+      '<div class="rwl"><span>Harami başına</span><b><i class="ic-akce"></i>' + nf(g * 12) + '</b><span>Dalga başına</span><b><i class="ic-akce"></i>' + nf(g * 40) + '</b><span>Her 2 dalga</span><b>' + micon('tuy', 16) + ' 1</b><span>Günde ilk 3 dalga</span><b>' + TUGI + ' ' + tugTxt(KY.P.etkTug) + (h.clr ? ' ✓' : '') + '</b></div>' +
       '<button type="button" class="big" data-hr' + (h.left > 0 ? '' : ' disabled') + '>' + (h.left > 0 ? 'Savun · hak ' + h.left + '/' + KY.HR_DAILY : 'Yarın yeni hak') + '</button>';
   }
   var AVN = { kill: 'Canavar ×100', boss: 'Boss', yurt: 'Yurt', bol: 'Bölüm', zd: 'Zindan', kule: 'Kule', eb: 'Dünya Boss', ar: 'Er Meydanı', hr: 'Harami', sk: 'Beceri +1', kt: 'Kut araştırması', kz: 'Kazma', bs: 'Bilge sorusu' };
@@ -805,7 +806,7 @@
     if (kurTab === 'agac') return setT($('v-kur'), kt + ktHtml());
     var res = lastSum ? '<div class="sumres">' + lastSum.map(function (r) { var h = KY.HBY[r.k]; return '<span class="sr r' + h.r + '">' + hpic(r.k, 58) + '<small>' + (r.isNew ? 'Yeni!' : r.kart ? '+1 kart' : '<i class="ic-akce"></i>' + nf(r.akce)) + '</small></span>'; }).join('') + '</div>' : '';
     setT($('v-kur'), kt + '<div class="vh"><h2>Kurultay</h2></div>' +
-      '<div class="kur"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>' + nf(st.tug) + ' tuğ</b><small>Dalga ve bosslardan gelir</small></div>' +
+      '<div class="kur"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>' + nf(st.tug) + (st.tugK >= .5 ? '½' : '') + ' tuğ</b><small>Dalga ve bosslardan gelir</small></div>' +
       '<div class="row2"><button type="button" class="big alt" data-sum="1"' + (st.tug >= 1 ? '' : ' disabled') + '>1 çağrı · 1 tuğ</button><button type="button" class="big" data-sum="10"' + (st.tug >= 10 ? '' : ' disabled') + '>10 çağrı · 10 tuğ</button></div>' +
       '<p class="mut sm c">Destansı %' + Math.round(KY.P.dRate * 100) + ' · Seçkin %' + Math.round(KY.P.sRate * 100) + ' · Nadir %' + Math.round(KY.P.nRate * 100) + ' · Yiğit %' + Math.round((1 - KY.P.dRate - KY.P.sRate - KY.P.nRate) * 100) + '<br>' + (KY.P.pity - st.pity) + ' çağrıda kesin destansı' + '</p>' + res + reborn());
   }
