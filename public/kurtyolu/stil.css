@@ -446,3 +446,16 @@ body { background: var(--star) 0 0 / 56px 56px, radial-gradient(120% 60% at 50% 
 .ulm u { display: block; height: 5px; margin-top: 6px; border-radius: 3px; background: #0c0d14; overflow: hidden; } .ulm u i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #17605b, #6fd3ca); }
 .ulm.rd { border-color: var(--gold); box-shadow: var(--mshadow), 0 0 0 1px rgba(232,198,106,.4); } .ulm.got { opacity: .5; }
 .ulr { display: flex; flex-direction: column; align-items: center; gap: 5px; } .ulr small { color: #7fe0d6; font-weight: 700; font-size: 12px; }
+
+/* 4. paket: gerçekçi beceri resimleri, tam boy kahraman resimleri */
+.ski { overflow: hidden; }
+.ski img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.cd img { display: block; width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
+.pic.ky { background: radial-gradient(circle at 50% 30%, #3a3f57, #161822 75%); }
+.pic.ky img { width: 165%; height: auto; max-width: none; margin: -2% 0 0 -32.5%; object-fit: fill; }
+.hfig { flex: none; position: relative; display: grid; place-items: end center; width: 92px; height: 148px; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 96%, rgba(232,198,106,.32), rgba(232,198,106,0) 58%), linear-gradient(180deg, #2b3046, #12141d);
+  box-shadow: 0 0 0 1px #0c0d14, 0 0 0 2px var(--rc, #8d93a8), 0 4px 10px rgba(0,0,0,.45); }
+.hfig img { display: block; height: 96%; width: auto; max-width: 125%; object-fit: contain; object-position: 50% 100%; }
+.hfig.rd { --rc: var(--gold); } .hfig.rs { --rc: var(--amb); } .hfig.rn { --rc: var(--tq); } .hfig.ry { --rc: #8d93a8; }
+.hd.hd2 { align-items: flex-end; }
