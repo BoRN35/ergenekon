@@ -299,6 +299,9 @@ KY.dailies(dg, T0 + 864e5); assert.equal(KY.dailies(dg, T0 + 864e5).find(x => x.
   assert.ok(KY.toyClaim(s, D, 1)); assert.equal(KY.toyClaim(s, D, 1), null, 'aynı gün ikinci sofra yok');
   assert.equal(s.toy.i, 1); assert.ok(KY.toyClaim(s, D + 5 * 864e5, 1)); assert.equal(s.toy.i, 2, 'atlanan günler birikmez');
   for (let i = 2; i < 7; i++) KY.toyClaim(s, D + (4 + i) * 864e5, 1); assert.equal(s.toy.i, 0); assert.equal(s.toy.c, 1);
+  // döngü: 1. gün sabit 1 milyon akçe, 2. gün 10 tuğ (yarılanmaz), 7. gün 15 tuğ
+  { const a0 = s.akce, r1 = KY.toyClaim(s, D + 20 * 864e5, 1); assert.equal(r1.day, 0); assert.equal(r1.akce, 1e6); assert.equal(s.akce - a0, 1e6);
+    const t0 = s.tug, r2 = KY.toyClaim(s, D + 21 * 864e5, 1); assert.equal(r2.tug, 10); assert.equal(s.tug - t0, 10); assert.equal(KY.TOY[6].tt, 15); }
   // Harami: günde 3 hak, dalga dalga
   const h0 = KY.fresh(); h0.maxWave = 12; h0.wave = 12; for (const k of h0.team) h0.heroes[k].lv = 60;
   let n = 0; for (let i = 0; i < 3; i++) { const B = KY.hrBattle(h0, 5 + i); let g = 0; while ((!B.done || KY.hrNext(B)) && g++ < 2e5) KY.step(B, .05); const r = KY.hrEnd(h0, B); if (r.waves >= 3) n++; assert.ok(r.waves >= 1 && r.akce > 0); }

@@ -692,6 +692,8 @@
   function rwPrev(rw) {
     var h = '';
     if (rw.a) h += chip('<i class="ic-akce"></i>', nf(Math.floor(gpkU() * rw.a)));
+    if (rw.ak) h += chip('<i class="ic-akce"></i>', nf(rw.ak));
+    if (rw.tt) h += chip(TUGI, tugTxt(rw.tt));
     if (rw.tug) h += chip(TUGI, tugTxt(rw.tug * KY.P.etkTug));
     if (rw.mat) Object.keys(rw.mat).forEach(function (k) { h += chip(micon(k, 16), rw.mat[k]); });
     if (rw.matN) h += chip(micon('tuy', 16), rw.matN);
@@ -725,7 +727,7 @@
   }
   function toyHtml() {
     var t = KY.toyState(st), can = KY.toyCan(st);
-    return evHead('Yedi Gün Toyu', 'Her gün bir sofra · kaçan gün birikmez') + '<div class="toy">' + KY.TOY.map(function (rw, i) {
+    return evHead('Yedi Gün Toyu', (t.c || 0) + 1 + '. tur · 7. günden sonra yeniden 1. gün · kaçan gün birikmez') + '<div class="toy">' + KY.TOY.map(function (rw, i) {
       var done = i < t.i, cur = i === t.i;
       return '<div class="td' + (done ? ' ok' : cur ? (can ? ' cur' : ' nx') : '') + (i === 6 ? ' d7' : '') + '"><small>' + (i + 1) + '. gün</small><div class="prz">' + rwPrev(rw) + '</div>' + (done ? '<i>✓</i>' : '') + '</div>';
     }).join('') + '</div><button type="button" class="big" data-toy' + (can ? '' : ' disabled') + '>' + (can ? (t.i + 1) + '. gün sofrasını al' : 'Yarın ' + (t.i + 1) + '. gün') + '</button>';

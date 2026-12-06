@@ -597,3 +597,9 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 - Etkinlikler denge simülasyonunda yok (sim değişmedi: 1 sa 60 · 1 g 280 · 1 hf 570). Tahmini ek tuğ ≈ 6–7/gün (Toy ~1, Harami 1, Bilge ~0,7, Kımız ~0,4, Ulak ~1,6, Av ~2).
 - Sürümler: stil.css v16, cekirdek.js v27, oyun.js v24, sw CACHE kurtyolu-v30. Testler: tests/kurtyolu.mjs "6.12 etkinlikler" bloğu.
 - **6.12 (ek, kullanıcı "Yap"):** etkinlik tuğları yarıya: `P.etkTug = .5`, `giveRw` yarımları `st.tugK`'da biriktirir (iki yarım = 1 tuğ; normalize 0–0,999). Arayüzde `tugTxt` → ½, 1½; Kurultay sayacında ½ görünür. Ek tuğ ≈ 3,3/gün. Sürümler: cekirdek v28, oyun v25, CACHE kurtyolu-v31.
+
+### 6.12 Kurt Yolu: Yedi Gün Toyu döngüsü
+- Toy sürekli döngü: 7. günden sonra yeniden 1. gün (`st.toy.c` tur sayacı, başlıkta "N. tur").
+- 1. gün sabit **1.000.000 akçe** (`giveRw` yeni alan `ak`).
+- Toy tuğları ×10 ve yarılamadan muaf (yeni alan `tt` = tam tuğ): 2. gün 10, 6. gün 10, 7. gün 15 → tur başına 35 tuğ (≈5/gün).
+- Sürümler: cekirdek v29, oyun v26, sw kurtyolu-v32. Test: toy döngüsü (1Mn, 10 tuğ, TOY[6].tt=15).

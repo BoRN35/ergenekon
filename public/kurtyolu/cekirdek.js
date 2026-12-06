@@ -891,7 +891,9 @@
   function giveRw(st, rw, R) {
     var r = { akce: 0, tug: 0, mat: {}, books: [], cards: [], bk: [] }, m = matState(st), i, k;
     if (rw.a) { r.akce = Math.floor(gpkNow(st) * rw.a); st.akce = fin(st.akce + r.akce, st.akce); }
-    if (rw.tug) { var tk = fin(st.tugK, 0) + rw.tug * P.etkTug, tw = Math.floor(tk + 1e-9); r.tug = rw.tug * P.etkTug; st.tug += tw; st.tugK = Math.max(0, tk - tw); }
+    if (rw.ak) { r.akce += rw.ak; st.akce = fin(st.akce + rw.ak, st.akce); }   // sabit akçe
+    if (rw.tt) { r.tug += rw.tt; st.tug += rw.tt; }                             // tam tuğ (yarıya inmez)
+    if (rw.tug) { var tk = fin(st.tugK, 0) + rw.tug * P.etkTug, tw = Math.floor(tk + 1e-9); r.tug += rw.tug * P.etkTug; st.tug += tw; st.tugK = Math.max(0, tk - tw); }
     if (rw.mat) Object.keys(rw.mat).forEach(function (x) { m[x] += rw.mat[x]; r.mat[x] = (r.mat[x] || 0) + rw.mat[x]; });
     for (i = 0; i < (rw.matN || 0); i++) { k = rMat(R); m[k]++; r.mat[k] = (r.mat[k] || 0) + 1; }
     for (i = 0; i < (rw.book || 0); i++) if (ownedKeys(st).length) r.books.push(rollBookFor(st, R));
@@ -903,7 +905,8 @@
   function seedOf(s) { return s || (Date.now() & 0x7fffffff); }
 
   // 1) Yedi Gün Toyu: her yeni gün bir sofra; kaçan gün birikmez, sıra kaldığı yerden sürer
-  var TOY = [{ a: 300 }, { tug: 2 }, { book: 2 }, { mat: { tas: 2 } }, { card: 2 }, { a: 600, tug: 2 }, { card: 3, tug: 3, bk: 1 }];
+  // 6.12 (kullanıcı): sürekli döngü; 1. gün sabit 1 milyon akçe, Toy tuğları 10 katı (etkinlik yarılamasından muaf)
+  var TOY = [{ ak: 1e6 }, { tt: 10 }, { book: 2 }, { mat: { tas: 2 } }, { card: 2 }, { a: 600, tt: 10 }, { card: 3, tt: 15, bk: 1 }];
   function toyState(st) { var t = st.toy; if (!t || typeof t !== 'object') t = st.toy = { i: 0, d: -1, c: 0 }; t.i = Math.max(0, Math.min(6, Math.floor(+t.i || 0))); return t; }
   function toyCan(st, now) { return dayNo(now) > toyState(st).d; }
   function toyClaim(st, now, seed) {
