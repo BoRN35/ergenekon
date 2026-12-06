@@ -104,7 +104,7 @@ while (!BB.done) KY.step(BB, .1); assert.equal(BB.done, 2); assert.ok(BB.t <= 30
 const kv = KY.fresh(); const KB = KY.newBattle(kv, 1); const foe = { boss: false, kervan: true };
 const gk = KY.lootFor(kv, KB, foe); assert.equal(Math.round(gk.g / KY.goldPerKill(1, KB.b)), 10); assert.ok(gk.drops.length <= 1);
 { let kn = 0, bn = 0, gn = 0; for (let i = 0; i < 4000; i++) { const Bq = KY.newBattle(kv, i + 7); kn += KY.lootFor(kv, Bq, { kervan: true }).drops.length; bn += KY.lootFor(kv, Bq, { boss: true }).drops.length / 3; gn += KY.lootFor(kv, Bq, { big: true }).drops.length / 5; }
-  assert.ok(Math.abs(kn / 4000 - KY.P.dKv) < .012 && Math.abs(bn / 4000 - KY.P.dBoss) < .012 && Math.abs(gn / 4000 - KY.P.dBig) < .015 && KY.P.dKv === .025, 'kervan %2,5, boss %3,75, büyük %5: ' + [kn, bn, gn]); }
+  assert.ok(Math.abs(kn / 4000 - KY.P.dKv) < .012 && Math.abs(bn / 4000 - KY.P.dBoss) < .012 && Math.abs(gn / 4000 - KY.P.dBig) < .015 && KY.P.dKv === .0125, 'kervan %1,25, boss %1,875, büyük %2,5: ' + [kn, bn, gn]); }
 let seenKv = false; for (let i = 1; i < 400 && !seenKv; i++) { const b2 = KY.newBattle(KY.fresh(), i); seenKv = b2.u.some(u => u.kervan && u.atk === 0); } assert.ok(seenKv, 'kervan bazen gelir');
 
 // Er Meydanı: günde 5 hak, birikmez; puan Elo; günlük ödül günde 1; sezon sonu ödül
@@ -198,9 +198,11 @@ KY.dailies(dg, T0 + 864e5); assert.equal(KY.dailies(dg, T0 + 864e5).find(x => x.
   assert.ok(v1.bey.v === 2 && v1.bey.bag.length === 0 && v1.bey.demir === 0 && v1.bey.eq.silah.up === 0 && v1.bey.sk.umay === 3 && v1.bey.kit.ejder === 2);
   v1.bey.demir = 7; KY.normalize(v1); assert.equal(v1.bey.demir, 7);
   assert.equal(KY.BQ.length, 10); for (const t of Object.values(KY.BDROP)) assert.ok(Math.abs(t.reduce((a, x) => a + x, 0) - 1) < 1e-9 && t.length === 10);
-  // otomatik kuşanma: daha iyisi kuşanılır, eskisi çantaya; çanta dolunca en zayıfı erir
+  // otomatik kuşanma (6.12): daha iyisi kuşanılır, eskisi ve daha zayıf gelen otomatik erir (çantaya gitmez)
   const s5 = KY.fresh(), y = s5.bey; const old1 = y.eq.silah; KY.beyGain(s5, { s: 'silah', q: 2, lv: 10, up: 0, dm: 0 });
-  assert.ok(y.eq.silah.q === 2 && y.bag.includes(old1));
+  assert.ok(y.eq.silah.q === 2 && !y.bag.includes(old1) && y.demir > 0);
+  const d0 = y.demir; KY.beyGain(s5, { s: 'silah', q: 0, lv: 1, up: 0, dm: 0 }); assert.ok(y.eq.silah.q === 2 && y.bag.length === 0 && y.demir > d0, 'zayıf gelen erir');
+  y.autoEq = false; KY.beyGain(s5, { s: 'silah', q: 0, lv: 1, up: 0, dm: 0 }); assert.equal(y.bag.length, 1, 'otomatik kapalıysa çantaya'); y.bag.length = 0;
   for (let i = 0; i < 40; i++) KY.beyGain(s5, { s: 'kafa', q: 0, lv: 1, up: 0, dm: 0 }); assert.ok(y.bag.length <= KY.BAG && y.demir > 0);
   // yükseltme: demir + akçe, her zaman tutar; erit demir iade eder
   y.demir = 100; s5.akce = 1e9; const w = y.eq.silah, a0 = KY.biAtk(w); assert.ok(KY.beyUpgrade(s5, w.id)); assert.equal(w.up, 1); assert.ok(KY.biAtk(w) > a0);
@@ -279,5 +281,15 @@ KY.dailies(dg, T0 + 864e5); assert.equal(KY.dailies(dg, T0 + 864e5).find(x => x.
   const d = KY.fresh(); d.wave = 20; d.maxWave = 20; let mt = 0; for (let i = 0; i < 3000; i++) { const Bx = KY.newBattle(d, i + 1); const f = Bx.u.find(u => u.side === 1 && !u.kervan && !u.boss); mt += KY.lootFor(d, Bx, f).mat.length; }
   assert.ok(mt > 3 && mt < 30, 'canavar ~%0,4: ' + mt);
   let gt = 0; for (let i = 0; i < 200; i++) { const Bx = KY.newBattle(d, i + 1); gt += KY.lootFor(d, Bx, { big: true, boss: true }).mat.filter(k => k === 'tas').length; } assert.ok(gt > 80, 'büyük boss gök taşı: ' + gt); }
+
+// Destan Bölümleri (6.12): sırayla aşama, bir kez ödül, 5. aşama tuğ+kitap, 10. aşama sandık
+{ const s = KY.fresh(); assert.equal(KY.bolState(s).g, 1); assert.equal(KY.BOLUM.length, 12);
+  const B = KY.bolBattle(s); assert.equal(B.mode, 'bol'); assert.equal(B.g, 1);
+  B.done = 2; assert.equal(KY.bolEnd(s, B).won, false); assert.equal(s.bol.g, 1, 'yenilgi ilerletmez');
+  s.bol.g = 5; const B5 = KY.bolBattle(s); B5.done = 1; const t0 = s.tug; const r5 = KY.bolEnd(s, B5); assert.equal(s.tug - t0, 2); assert.ok(r5.book); assert.equal(s.bol.g, 6);
+  s.bol.g = 10; const B10 = KY.bolBattle(s); assert.ok(B10.u.some(u => u.boss)); B10.done = 1; const tas = KY.matState(s).tas, t1 = s.tug; const r10 = KY.bolEnd(s, B10);
+  assert.equal(s.tug - t1, 5); assert.equal(KY.matState(s).tas - tas, 2); assert.ok(r10.card && r10.bk); assert.equal(s.bol.g, 11);
+  s.bol.g = 121; assert.equal(KY.bolBattle(s), null, 'hepsi bitti');
+  assert.equal(KY.normalize(JSON.parse(JSON.stringify(s))).bol.g, 121); }
 
 console.log('kurtyolu: tamam');

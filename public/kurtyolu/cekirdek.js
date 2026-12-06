@@ -5,7 +5,7 @@
   'use strict';
   var KY = {};
   // denge katsayıları (testte ve simülasyonda değiştirilebilir)
-  var P = KY.P = { hLv: 1.08, cost0: 12, cost: 1.13, gold0: 1.75, gold: 1.07, foe: 1.08, fhp: 80, fatk: 14, drop: .2, maxSpeed: 3, dRate: .05, sRate: .1, nRate: .25, pity: 50, kartRate: .5, mile: 1.3, bossTime: 30, bigTime: 45, waveTime: 60, kervan: .03, kutV: .03, kutE: 1.4 };
+  var P = KY.P = { hLv: 1.08, cost0: 12, cost: 1.13, gold0: 1.75, gold: 1.07, foe: 1.08, fhp: 80, fatk: 14, drop: .1, maxSpeed: 3, dRate: .05, sRate: .1, nRate: .25, pity: 50, kartRate: .5, mile: 1.3, bossTime: 30, bigTime: 45, waveTime: 60, kervan: .03, kutV: .03, kutE: 1.4 };
 
   /* ---------- kahramanlar ---------- */
   // r: d = destansı, y = yiğit · ro: on = öncü, ak = akıncı, ok = okçu, kam = kam (şifacı)
@@ -122,7 +122,7 @@
     if (!st.hs || typeof st.hs !== 'object') st.hs = {};
     Object.keys(st.hs).forEach(function (k) { var x = st.hs[k]; if (!x || !Array.isArray(x.l) || !Array.isArray(x.b)) { delete st.hs[k]; return; } for (var i = 0; i < 5; i++) { x.l[i] = Math.max(1, Math.floor(fin(x.l[i], 1))); x.b[i] = Math.max(0, Math.floor(fin(x.b[i], 0))); } });
     if (!st.parca || typeof st.parca !== 'object') st.parca = {};
-    matState(st); var kt = ktState(st); Object.keys(kt.lv).forEach(function (k) { if (!KTN[k]) return; kt.lv[k] = Math.max(0, Math.min(P.ktMax, Math.floor(+kt.lv[k] || 0))); }); if (kt.q && (!KTN[kt.q.k] || !isFinite(kt.q.end))) kt.q = null;
+    bolState(st); matState(st); var kt = ktState(st); Object.keys(kt.lv).forEach(function (k) { if (!KTN[k]) return; kt.lv[k] = Math.max(0, Math.min(P.ktMax, Math.floor(+kt.lv[k] || 0))); }); if (kt.q && (!KTN[kt.q.k] || !isFinite(kt.q.end))) kt.q = null;
     sane(st);
     return st;
   }
@@ -204,7 +204,7 @@
 
   /* ---------- ganimet ---------- */
   // Düşme oranları (açık tablo; Hazine'de gösterilir). q: [Sıradan, Nadir, Destansı]
-  P.dKv = .025; P.dBoss = .0375; P.dBig = .05; // 4.12: kervan/boss/büyük boss eşya şansı (önce %100, sonra %5/7,5/10, sonra yarısı)
+  P.dKv = .0125; P.dBoss = .01875; P.dBig = .025; // 4.12: kervan/boss/büyük boss eşya şansı (önce %100, sonra %5/7,5/10, sonra yarısı)
   var DROP = { foe: { n: 'Canavar', q: [.82, .155, .025] }, kervan: { n: 'Altın Kervan', q: [0, .8, .2] }, boss: { n: 'Boss (3 eşya)', q: [.25, .5, .25] }, big: { n: 'Büyük Boss (5 eşya)', q: [0, .5, .5] } };
   function rollQ(R, q) { var x = R(); return x < q[2] ? 2 : x < q[2] + q[1] ? 1 : 0; }
   function rollDrops(R, w, foe, b, maxWave) {
@@ -243,8 +243,8 @@
   var BSKBY = {}; BSK.forEach(function (x) { BSKBY[x.k] = x; });
   var BAG = 30, BPORT = ['npc_alper', 'npc_atli', 'npc_okcu', 'npc_avci', 'npc_kam', 'npc_demirci'];
   var BRANK = [{ n: 'Er', p: 0 }, { n: 'Alp', p: 20 }, { n: 'Batur', p: 60 }, { n: 'Tarhan', p: 130 }, { n: 'Yabgu', p: 230 }, { n: 'Kağan', p: 380 }];
-  P.beyK = .04; P.upB = 5; P.upG = 1.22; P.beyUp = .06; P.beyDrop = .01; P.beyBoss = .12; P.beyBig = .5; P.kitBoss = .08; P.kitBig = .35;
-  P.hbFoe = .0015; P.hbBoss = .05; P.hbBig = .25; P.cFoe = .003; P.cBoss = .06; P.cBig = .3; P.skAk = 200; P.skG = 1.12;
+  P.beyK = .04; P.upB = 5; P.upG = 1.22; P.beyUp = .06; P.beyDrop = .01; P.beyBoss = .12; P.beyBig = .5; P.kitBoss = .04; P.kitBig = .175;
+  P.hbFoe = .00075; P.hbBoss = .025; P.hbBig = .125; /* 6.12: yarıya */ P.cFoe = .003; P.cBoss = .06; P.cBig = .3; P.skAk = 200; P.skG = 1.12;
   function beyFresh() { return { n: 'Bey', img: 'npc_alper', eq: { silah: { id: 1, s: 'silah', q: 0, lv: 1, up: 0, dm: 0 } }, bag: [], demir: 0, kit: {}, sk: { gokkurt: 1 }, autoEq: true, uid: 1, got: 0, sal: 0, v: 2 }; }
   function beyNorm(st) {
     var f = beyFresh(), b = st.bey;
@@ -283,7 +283,9 @@
   function beyGain(st, it) {
     var y = st.bey; it.id = ++y.uid; y.got++;
     var cur = y.eq[it.s];
-    if (y.autoEq && (!cur || biScore(it) > biScore(cur))) { y.eq[it.s] = it; it.eqd = 1; if (cur) bagPush(st, cur); }
+    // 6.12: otomatik kuşanmada en iyisi takılır, bir altı (eskisi ya da daha zayıf yeni gelen) otomatik erir
+    if (y.autoEq && (!cur || biScore(it) > biScore(cur))) { y.eq[it.s] = it; it.eqd = 1; if (cur) { cur.eqd = 0; it.mg = beySalvage(st, cur); } }
+    else if (y.autoEq) { it.melt = beySalvage(st, it); }
     else bagPush(st, it);
     return it;
   }
@@ -793,6 +795,26 @@
   }
 
   /* ---------- Demir Dağ Kulesi: sonsuz kat, her kat bir kez ödül (AFK Arena'daki King's Tower gibi) ---------- */
+  /* ---------- Destan Bölümleri (6.12): 12 bölüm × 10 aşama; her aşama bir kez ödül, 5. aşama tuğ+kitap, 10. aşama bölüm sandığı ---------- */
+  var BOLUM = ['Ergenekon’dan Çıkış', 'Oğuz Kağan', 'Alp Er Tunga', 'Göktürk Yazıtları', 'Ötüken', 'Dede Korkut', 'Manas', 'Köroğlu', 'Altay Dağları', 'Tanrı Dağı', 'Bozkurt Yolu', 'Gök Tengri'];
+  var BOL_TH = ['dag', 'bozkir', 'kis', 'orman'];
+  function bolState(st) { if (!st.bol || typeof st.bol !== 'object') st.bol = { g: 1 }; st.bol.g = Math.max(1, Math.min(BOLUM.length * 10 + 1, Math.floor(+st.bol.g || 1))); return st.bol; }
+  function bolWave(g) { return Math.round(6 + g * 5.5); }
+  function bolPrize(st, g) { var w = bolWave(g), s = (g - 1) % 10 + 1; return { akce: Math.floor(goldPerKill(w) * 20), mat: s === 10 ? 'tas' : g % 2 ? 'tuy' : 'pos', tug: s === 10 ? 5 : s === 5 ? 2 : 0, book: s === 5 || s === 10, card: s === 10, tas: s === 10 ? 2 : 0, bk: s === 10 }; }
+  function bolBattle(st) {
+    var b = bolState(st), g = b.g; if (g > BOLUM.length * 10) return null; var w = bolWave(g), R = rng(g * 7331 + 5), c = Math.floor((g - 1) / 10);
+    return challengeBattle(st, waveFoes(w, R, g % 10 === 0), 45, { mode: 'bol', g: g, wave: w, theme: BOL_TH[c % 4], seed: g * 7331 + 5 });
+  }
+  function bolEnd(st, B) {
+    if (B.done !== 1) return { won: false, g: B.g };
+    var b = bolState(st), p = bolPrize(st, B.g), R = rng(B.g * 97 + 3), m = matState(st), r = { won: true, g: B.g, prize: p, akce: p.akce, tug: p.tug };
+    st.akce = fin(st.akce + p.akce, st.akce); st.tug += p.tug; m[p.mat] += p.tas || 1;
+    if (p.book) r.book = rollBookFor(st, R);
+    if (p.card) r.card = rollCard(st, R);
+    if (p.bk) { var bk = rollBook(R); st.bey.kit[bk] = (st.bey.kit[bk] || 0) + 1; r.bk = bk; }
+    if (B.g === b.g) b.g++; dAdd(st, 'bol', 1); return r;
+  }
+  KY.BOLUM = BOLUM; KY.bolState = bolState; KY.bolWave = bolWave; KY.bolPrize = bolPrize; KY.bolBattle = bolBattle; KY.bolEnd = bolEnd;
   function kuleWave(f) { return Math.round(4 + f * 2.6); }
   function kuleBattle(st) {
     st.kule = st.kule || { f: 1 }; var f = st.kule.f, w = kuleWave(f), R = rng(f * 977 + 13);

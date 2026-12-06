@@ -281,3 +281,13 @@ body { background: radial-gradient(120% 60% at 50% 0%, #1d2133 0%, #14161f 55%, 
 .ktcs { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 3px; } .ktc { display: inline-flex; align-items: center; gap: 2px; font-size: 11.5px; color: var(--tx); } .ktc.no { color: #e07a6a; }
 .ktc .ic-akce { width: 13px; height: 13px; vertical-align: -2px; box-shadow: inset 0 0 0 1px #b8862e, inset 0 0 0 3px #e8c66a, inset 0 0 0 4px #9a6b22; }
 .mic { vertical-align: middle; flex: none; }
+/* Etkinlik › Destan Bölümleri (6.12) */
+.bol { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; margin-bottom: 6px; border-radius: 12px; background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 45%), var(--pn); border: 1px solid rgba(120,126,160,.32); }
+.bol b { font: 700 15px Georgia, serif; } .bol small { color: var(--mut); font-size: 12px; }
+.bol.ok { opacity: .6; } .bol.ok small { color: var(--tq); } .bol.lk { opacity: .45; }
+.bol.on { border-color: rgba(232,198,106,.7); background: radial-gradient(ellipse at 30% 0%, rgba(232,198,106,.13), var(--pn) 70%); padding: 12px; }
+.bol.on b { color: var(--gold); font-size: 17px; } .bol .big { margin-top: 6px; } .bol .prz { margin: 4px 0 0; }
+.bdots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 6px 0 2px; }
+.bdots i { display: grid; place-items: center; height: 26px; border-radius: 8px; background: #0c0d14; color: var(--mut); font: 700 11px system-ui; font-style: normal; border: 1px solid rgba(120,126,160,.25); }
+.bdots i.mk { border-color: rgba(232,198,106,.45); } .bdots i.ok { background: linear-gradient(180deg, #3fb8af, #1f6f69); color: #06201e; border-color: transparent; }
+.bdots i.cur { background: linear-gradient(180deg, #f0cd85, #93621f); color: #2b1704; border-color: #f7dc9f; }

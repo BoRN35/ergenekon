@@ -569,3 +569,9 @@ Ana oyun koduna dokunmadan, `index.html` sonunda tek `<script>` ve `<head>` sonu
 
 ## 4.12.2026 Kurt Yolu: Kut Ağacı en üst Sv 50
 - `P.ktMax` 10→50 (12 düğüm × 50 = 600 sv). Sv 10 sonrası: süre en çok 12 saat (`P.ktCap`), malzeme +3/sv doğrusal, akçe ×1.1/sv. Sim: 1h 118 sv, 2h 146 sv; dalga ilerlemesi aynı.
+
+## 6.12.2026 Kurt Yolu: düşmeler yarıya, Bey oto eritme, Etkinlik sekmesi + Destan Bölümleri
+- Yarıya: kahraman kitabı (`P.hbFoe` .00075, boss .025, büyük .125), Bey kitabı (`kitBoss` .04, `kitBig` .175), Hazine eşyası (`P.drop` .1, kervan %1,25, boss %1,875, büyük %2,5). Sim 1g 280, 1h 570.
+- `beyGain`: otomatik kuşanma açıkken daha iyisi takılır, eskisi ve daha zayıf yeni gelen otomatik erir (`it.mg`/`it.melt`); kapalıysa çantaya.
+- Alt menüde Hazine yerine **Etkinlik** (`v-etk`, `renderEtk`): Görevler (eski görev penceresi artık sayfa: `questHtml`), Bölümler, Dünya Boss (Meydan’dan taşındı). Hazine sol üst sandıktan (`#lootc` → `go(haz)`), düşen eşyalar oraya uçar.
+- Destan Bölümleri (`BOLUM`, `st.bol.g`): 12 bölüm × 10 aşama, güç `bolWave(g)=6+5,5g`; her aşama bir kez: akçe + 1 malzeme; 5. aşama +2 tuğ + kahraman kitabı; 10. aşama (boss) +5 tuğ, 2 Gök Taşı, kart, Bey kitabı. Hak sınırsız.

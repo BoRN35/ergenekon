@@ -45,7 +45,7 @@
   if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
 </script>
-<link rel="stylesheet" href="./stil.css?v=13">
+<link rel="stylesheet" href="./stil.css?v=15">
 </head>
 <body>
 <div id="app">
@@ -65,7 +65,7 @@
           <button type="button" id="b-auto" aria-label="Otomatik ilerle"></button>
           <button type="button" id="b-hiz" aria-label="Hız">1×</button>
         </div>
-        <button type="button" id="lootc" aria-label="Bu oturumun ganimeti"><img src="../assets/img/sandik.webp" alt=""><b>0</b></button>
+        <button type="button" id="lootc" aria-label="Hazine"><img src="../assets/img/sandik.webp" alt=""><b>0</b></button>
         <div id="feed"></div>
         <div id="quest"></div>
       </div>
@@ -76,21 +76,22 @@
     <section id="v-kah" class="view"></section>
     <section id="v-haz" class="view"></section>
     <section id="v-mey" class="view"></section>
+    <section id="v-etk" class="view"></section>
     <section id="v-kur" class="view"></section>
   </main>
   <nav id="nav">
     <button type="button" data-v="akin" class="on"><img src="../assets/img/ikon_guc.webp" alt=""><b>Akın</b></button>
     <button type="button" data-v="bey" class="bnav"><img src="../assets/img/npc_alper.webp" alt=""><b>Bey</b><em hidden></em></button>
     <button type="button" data-v="kah"><img src="../assets/img/ikon_migfer.webp" alt=""><b>Kahraman</b><em hidden></em></button>
-    <button type="button" data-v="haz"><img src="../assets/img/sandik.webp" alt=""><b>Hazine</b><em hidden></em></button>
+    <button type="button" data-v="etk"><img src="../assets/img/kafile.webp" alt=""><b>Etkinlik</b><em hidden></em></button>
     <button type="button" data-v="mey"><img src="../assets/img/ikon_kalkan.webp" alt=""><b>Meydan</b><em hidden></em></button>
     <button type="button" data-v="kur"><img src="../assets/img/dekor_bayrak_kirmizi.webp" alt=""><b>Kurultay</b><em hidden></em></button>
   </nav>
   <div id="sheet" hidden></div>
   <div id="toast" hidden></div>
 </div>
-<script src="./cekirdek.js?v=23"></script>
-<script src="./oyun.js?v=21"></script>
+<script src="./cekirdek.js?v=24"></script>
+<script src="./oyun.js?v=23"></script>
 <script>
 if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(function(){})})}
 </script>
